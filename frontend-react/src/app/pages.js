@@ -3,5 +3,6 @@ export const loadRecipes = () => import("../features/recipes/RecipesPage.jsx");
 export const loadRecipe = () => import("../features/recipes/RecipePage.jsx");
 export const loadSharedRecipe = () => import("../features/recipes/SharedRecipePage.jsx");
 export const loadShopping = () => import("../features/shopping/ShoppingPage.jsx");
+export const loadShoppingIndex = () => import("../features/shopping/ShoppingIndexPage.jsx");
 export const loadPlan = () => import("../features/mealplan/PlanPage.jsx");
 export const loadToday = () => import("../features/today/TodayPage.jsx");

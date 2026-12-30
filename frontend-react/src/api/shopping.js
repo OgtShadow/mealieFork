@@ -1,64 +1,115 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
 import { t } from "../i18n/i18n.js";
+import { applyChanges } from "../lib/shoppingChanges.js";
+import { chooseList } from "../lib/shoppingItems.js";
+import { uuid } from "../lib/uuid.js";
 import { api, unwrap } from "./client.js";
+import { listOptions, shopping } from "./shoppingClient.js";
+import { dropList, dropRejected, enqueue, useQueue } from "./shoppingQueue.js";
+import { useConnected } from "./shoppingSync.js";
+import { useUser } from "./user.js";
 
-const LIST = ["shopping", "list"];
-const CHECK = ["shopping", "check"];
+const LISTS = ["shopping", "lists"];
+const LAST_LIST = "mealie.shopping.list";
+const POLL_MS = 10_000;
 
-/** For now the app uses the oldest list. The choice of a list comes with the full shopping screen. */
-async function firstList() {
-  const { items } = await unwrap(api.shopping.lists.getAll(1, 1, { orderBy: "created_at", orderDirection: "asc" }));
-  return items[0] ?? null;
-}
-
-const firstListId = async () =>
-  (await firstList() ?? await unwrap(api.shopping.lists.createOne({ name: t("shopping-list.shopping-list") }))).id;
-
-/** The shopping list with its items, or null when there is no list yet. */
-export const useShoppingList = () =>
+/** All lists of the household. */
+export const useShoppingLists = () =>
   useQuery({
-    queryKey: LIST,
-    queryFn: async () => {
-      const list = await firstList();
-      return list && unwrap(api.shopping.lists.getOne(list.id));
-    },
+    queryKey: LISTS,
+    queryFn: () => unwrap(shopping.lists.getAll(1, -1, { orderBy: "name", orderDirection: "asc" })),
+    networkMode: "always",
+    select: data => data.items,
   });
 
-/** Shows the change at once and takes it back when the server refuses it. */
-export function useCheckItem() {
+export const rememberList = listId => localStorage.setItem(LAST_LIST, listId);
+
+/** The list that new things go to, or undefined when there is none. */
+export function useCurrentList(lists) {
+  const userId = useUser().id;
+  const [lastId] = useState(() => localStorage.getItem(LAST_LIST));
+  return chooseList(lists, lastId, userId);
+}
+
+/** One list with the waiting changes already on it. Others may shop at the same time, so it refreshes itself. */
+export function useShoppingList(listId) {
+  const queue = useQueue(useUser().id);
+  return useQuery({
+    ...listOptions(listId),
+    staleTime: 0,
+    refetchInterval: POLL_MS,
+    select: list => ({ ...list, listItems: applyChanges(list.listItems, queue.filter(waiting => waiting.listId === listId)) }),
+  });
+}
+
+/** What the user should know about unsaved changes. */
+export function useSyncState() {
+  const queue = useQueue(useUser().id);
+  const rejected = queue.filter(waiting => waiting.rejected).length;
+  return { connected: useConnected(), waiting: queue.length - rejected, rejected };
+}
+
+/** Changes of items show at once and reach the server when it answers (see shoppingSync.js). */
+export function useItemActions(list) {
+  const userId = useUser().id;
+  const send = (type, itemId, changes) => enqueue(userId, { listId: list.id, itemId, type, changes });
+  const now = () => new Date().toISOString();
+  return {
+    add: note => send("create", uuid(), {
+      note, quantity: 0, checked: false, createdAt: now(),
+      position: Math.max(-1, ...list.listItems.map(item => item.position ?? 0)) + 1,
+    }),
+    update: (item, changes) => send("update", item.id, { ...changes, updatedAt: now() }),
+    remove: items => items.forEach(item => send("delete", item.id)),
+    dropRejected: () => dropRejected(userId),
+  };
+}
+
+/** Changes of the lists themselves need a connection. */
+function useListMutation(mutationFn, onSuccess) {
   const client = useQueryClient();
-  const patch = (id, checked) => client.setQueryData(LIST, list => list && {
-    ...list,
-    listItems: list.listItems.map(item => (item.id === id ? { ...item, checked } : item)),
-  });
-
   return useMutation({
-    mutationKey: CHECK,
-    mutationFn: ({ item, checked }) => unwrap(api.shopping.items.updateOne(item.id, { ...item, checked })),
-    onMutate: async ({ item, checked }) => {
-      await client.cancelQueries({ queryKey: LIST });
-      patch(item.id, checked);
-    },
-    onError: (_, { item, checked }) => patch(item.id, !checked),
-    // While other changes are on their way, a refetch would bring back their old state
-    onSettled: () => {
-      if (client.isMutating({ mutationKey: CHECK }) === 1) client.invalidateQueries({ queryKey: LIST });
+    mutationFn,
+    onSuccess: (data, variables) => {
+      onSuccess?.(data, variables);
+      return client.invalidateQueries({ queryKey: LISTS });
     },
   });
 }
 
-/** Both mutations create the first list when there is none. */
-function useAddToList(add) {
+export const useCreateList = () =>
+  useListMutation(name => unwrap(api.shopping.lists.createOne({ name })), list => rememberList(list.id));
+
+export function useRenameList() {
   const client = useQueryClient();
-  return useMutation({
-    mutationFn: async variables => unwrap(add(await firstListId(), variables)),
-    onSuccess: () => client.invalidateQueries({ queryKey: LIST }),
-  });
+  return useListMutation(async ({ id, name }) => {
+    // The server replaces the whole list, so send the newest one
+    const list = await unwrap(api.shopping.lists.getOne(id));
+    return unwrap(api.shopping.lists.updateOne(id, { ...list, name }));
+  }, (_, { id }) => client.invalidateQueries({ queryKey: listOptions(id).queryKey }));
 }
 
-export const useAddItem = () =>
-  useAddToList((shoppingListId, note) => api.shopping.items.createOne({ shoppingListId, note, quantity: 0 }));
+export function useDeleteList() {
+  const userId = useUser().id;
+  return useListMutation(id => unwrap(api.shopping.lists.deleteOne(id)), (_, id) => dropList(userId, id));
+}
 
-export const useAddRecipe = () =>
-  useAddToList((listId, { recipeId, scale }) =>
-    api.shopping.lists.addRecipes(listId, [{ recipeId, recipeIncrementQuantity: scale }]));
+/**
+ * Adds recipes to a list: { listId, recipes: [{ recipeId, recipeIncrementQuantity, recipeIngredients }] }.
+ * Without a list it creates the first one. Without `recipeIngredients` the server adds everything except
+ * the food that is always at home.
+ */
+export function useAddRecipes() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ listId, recipes }) => {
+      const id = listId ?? (await unwrap(api.shopping.lists.createOne({ name: t("shopping-list.shopping-list") }))).id;
+      return unwrap(api.shopping.lists.addRecipes(id, recipes));
+    },
+    onSuccess: (list) => {
+      rememberList(list.id);
+      return client.invalidateQueries({ queryKey: ["shopping"] });
+    },
+  });
+}

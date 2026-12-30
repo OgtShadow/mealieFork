@@ -1,0 +1,83 @@
+import { Button, Menu, Modal, Stack, TextInput } from "@mantine/core";
+import { mdiChevronDown } from "@mdi/js";
+import { useState } from "react";
+import { useNavigate } from "react-router";
+import { listPath } from "../../api/paths.js";
+import { useCreateList, useDeleteList, useRenameList, useShoppingLists } from "../../api/shopping.js";
+import { t } from "../../i18n/i18n.js";
+import { ConfirmDialog } from "../../ui/ConfirmDialog.jsx";
+import { ErrorText } from "../../ui/ErrorText.jsx";
+import { Icon } from "../../ui/Icon.jsx";
+
+/** Switches between the lists and changes them. */
+export function ListMenu({ list }) {
+  const { data: lists = [] } = useShoppingLists();
+  const [dialog, setDialog] = useState(null);
+  const navigate = useNavigate();
+  const remove = useDeleteList();
+  const close = () => setDialog(null);
+
+  return (
+    <>
+      <Menu position="bottom-end" width={240}>
+        <Menu.Target>
+          <Button variant="default" rightSection={<Icon path={mdiChevronDown} />}>{t("home.shopping.lists")}</Button>
+        </Menu.Target>
+        <Menu.Dropdown>
+          <Menu.RadioGroup value={list.id} onChange={id => navigate(listPath(id))}>
+            {lists.map(({ id, name }) => <Menu.RadioItem key={id} value={id} closeMenuOnClick>{name || t("shopping-list.shopping-list")}</Menu.RadioItem>)}
+          </Menu.RadioGroup>
+          <Menu.Divider />
+          <Menu.Item onClick={() => setDialog("new")}>{t("shopping-list.new-list")}</Menu.Item>
+          <Menu.Item onClick={() => setDialog("rename")}>{t("home.shopping.rename")}</Menu.Item>
+          <Menu.Item color="danger" onClick={() => setDialog("delete")}>{t("home.shopping.delete-list")}</Menu.Item>
+        </Menu.Dropdown>
+      </Menu>
+      <Modal
+        opened={dialog === "new" || dialog === "rename"}
+        onClose={close}
+        title={t(dialog === "rename" ? "home.shopping.rename" : "shopping-list.new-list")}
+        closeButtonProps={{ "aria-label": t("general.close") }}
+      >
+        <ListNameForm list={dialog === "rename" ? list : null} onDone={close} />
+      </Modal>
+      <ConfirmDialog
+        opened={dialog === "delete"}
+        title={t("home.shopping.delete-list")}
+        text={t("home.shopping.delete-list-text", { name: list.name || t("shopping-list.shopping-list") })}
+        action={t("home.shopping.delete-list")}
+        loading={remove.isPending}
+        error={remove.isError ? t("home.shopping.needs-connection") : null}
+        onConfirm={() => remove.mutate(list.id, { onSuccess: () => navigate("/shopping-lists", { replace: true }) })}
+        onClose={close}
+      />
+    </>
+  );
+}
+
+/** Creates a list, or renames the given one. */
+export function ListNameForm({ list, onDone }) {
+  const [name, setName] = useState(list?.name ?? "");
+  const navigate = useNavigate();
+  const create = useCreateList();
+  const rename = useRenameList();
+  const save = list ? rename : create;
+
+  const submit = (event) => {
+    event.preventDefault();
+    const text = name.trim();
+    if (!text) return;
+    if (list) rename.mutate({ id: list.id, name: text }, { onSuccess: onDone });
+    else create.mutate(text, { onSuccess: ({ id }) => { onDone?.(); navigate(listPath(id)); } });
+  };
+
+  return (
+    <form onSubmit={submit}>
+      <Stack gap="md" align="flex-start">
+        <TextInput label={t("home.shopping.list-name")} value={name} onChange={event => setName(event.currentTarget.value)} w="100%" data-autofocus />
+        {save.isError ? <ErrorText>{t("home.shopping.needs-connection")}</ErrorText> : null}
+        <Button type="submit" loading={save.isPending}>{t(list ? "general.save" : "shopping-list.create-shopping-list")}</Button>
+      </Stack>
+    </form>
+  );
+}

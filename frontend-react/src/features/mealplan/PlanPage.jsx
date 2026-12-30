@@ -5,6 +5,7 @@ import { nextDays } from "../../lib/days.js";
 import { DayList } from "../../shared/DayList.jsx";
 import { PageState } from "../../ui/PageState.jsx";
 import { PageTitle } from "../../ui/PageTitle.jsx";
+import { AddWeek } from "./AddWeek.jsx";
 
 export function PlanPage() {
   const days = nextDays(7);
@@ -12,7 +13,14 @@ export function PlanPage() {
   return (
     <Stack gap="lg" maw="var(--width-text)">
       <PageTitle>{t("home.plan.title")}</PageTitle>
-      <PageState query={query}>{entries => <DayList days={days} entries={entries} />}</PageState>
+      <PageState query={query}>
+        {entries => (
+          <>
+            <AddWeek entries={entries} />
+            <DayList days={days} entries={entries} />
+          </>
+        )}
+      </PageState>
     </Stack>
   );
 }

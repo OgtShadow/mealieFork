@@ -2,6 +2,8 @@ export const recipePath = (groupSlug, slug) => `/g/${groupSlug}/r/${slug}`;
 
 export const sharedRecipePath = (groupSlug, shareId) => `/g/${groupSlug}/shared/r/${shareId}`;
 
+export const listPath = listId => `/shopping-lists/${listId}`;
+
 /** The list of recipes, for example with { tags: "id" } */
 export const recipesPath = (groupSlug, filters) => `/g/${groupSlug}?${new URLSearchParams(filters)}`;
 

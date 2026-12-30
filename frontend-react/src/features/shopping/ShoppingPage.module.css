@@ -1,5 +1,46 @@
+.page {
+  max-width: var(--width-text);
+  padding-bottom: calc(var(--size-touch) + var(--space-8)); /* room for the fixed field */
+}
+
+.add {
+  position: fixed;
+  inset: auto 0 calc(var(--size-nav) + env(safe-area-inset-bottom));
+  z-index: var(--layer-nav);
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4) var(--space-3);
+  border-top: var(--border-width) solid var(--color-border);
+  background: var(--color-surface);
+}
+
 .field {
   flex: 1;
+}
+
+/* Stays on the screen while people scroll the list */
+.sync {
+  position: sticky;
+  top: var(--space-2);
+  z-index: 1;
+}
+
+/* Takes back the gap of the page when there is nothing to say */
+.sync:empty {
+  margin-top: calc(-1 * var(--space-5));
+}
+
+.warning {
+  margin: 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+}
+
+.warning p {
+  margin: 0 0 var(--space-3);
 }
 
 .label {
@@ -25,12 +66,20 @@
 }
 
 .item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   border-bottom: var(--border-width) solid var(--color-border);
 }
 
 .item[data-checked="true"] {
   color: var(--color-text-muted);
   text-decoration: line-through;
+}
+
+.check {
+  flex: 1;
+  min-width: 0;
 }
 
 /* The whole row is the touch target */
@@ -51,7 +100,36 @@
   cursor: pointer;
 }
 
+.name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.recipes {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
 .quantity {
   flex: none;
   color: var(--color-text-muted);
+}
+
+/* md in theme.js */
+@media (min-width: 60em) {
+  .page {
+    padding-bottom: 0;
+  }
+
+  .sync {
+    top: calc(var(--size-nav) + var(--space-2));
+  }
+
+  .add {
+    position: static;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
 }

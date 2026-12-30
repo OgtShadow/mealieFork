@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { http } from "../api/http.js";
+import { clearQueues } from "../api/shoppingQueue.js";
 import { nextRefreshDelay, readClaims, readToken, removeToken } from "../lib/token.js";
 import { queryClient } from "./queryClient.js";
 
@@ -122,6 +123,7 @@ export async function signOut() {
   catch {
     // The token may have expired already
   }
+  clearQueues();
   endSession();
   // An OIDC server wants to end its own session too
   if (redirectUrl) window.location.assign(redirectUrl);

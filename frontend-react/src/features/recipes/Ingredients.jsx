@@ -41,11 +41,12 @@ export function Ingredients({ items, scale, checks, children }) {
   );
 }
 
-export function Ingredient({ item, scale }) {
+/** With `plain` a linked recipe is only text, for places where people should not leave. */
+export function Ingredient({ item, scale, plain = false }) {
   const { groupSlug, shareId } = useParams();
   const { amount, name, note, plural } = ingredientParts(item, scale, locale);
   const substitutes = (item.substitutions ?? []).map(({ substituteFood, note: hint }) => [foodName(substituteFood, plural), hint].filter(Boolean).join(" ")).join(", ");
-  const linked = !shareId && item.referencedRecipe?.slug;
+  const linked = !shareId && !plain && item.referencedRecipe?.slug;
   return (
     <>
       {amount ? <strong>{amount} </strong> : null}

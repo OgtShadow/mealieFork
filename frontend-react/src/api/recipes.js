@@ -1,18 +1,11 @@
 import { keepPreviousData, useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import { api, unwrap } from "./client.js";
+import { api, findOne, unwrap } from "./client.js";
 import { requests } from "./http.js";
 import { PublicApi } from "./mealie/index.ts";
 import { useSource } from "./source.js";
 
 const PAGE_SIZE = 24;
 const shared = new PublicApi(requests).shared;
-
-/** Gives null when the server does not have it. */
-async function findOne(request) {
-  const { data, error } = await request;
-  if (error && error.response?.status !== 404) throw error;
-  return data;
-}
 
 /** Recipes page by page. For `query` see lib/recipeFilters.js. */
 export function useRecipes(query) {

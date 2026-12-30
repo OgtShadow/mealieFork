@@ -139,6 +139,11 @@
   flex: 1;
 }
 
+.chooseLabel {
+  flex: 1;
+}
+
+.chooseLabel label,
 .checkLabel label {
   display: block;
   padding-block: var(--space-2);

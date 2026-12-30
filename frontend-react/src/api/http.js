@@ -19,11 +19,13 @@ const settle = request => request.then(
   error => ({ response: null, data: null, error }),
 );
 
-/** The interface that Mealie's API client expects. Its methods never throw. */
-export const requests = {
-  get: (url, params = {}, config) => settle(http.get(url, { ...config, params })),
-  post: (url, data, config) => settle(http.post(url, data, config)),
-  put: (url, data, config) => settle(http.put(url, data, config)),
-  patch: (url, data, config) => settle(http.patch(url, data, config)),
-  delete: (url, config) => settle(http.delete(url, config)),
-};
+/** The interface that Mealie's API client expects. Its methods never throw. `defaults` is an axios config. */
+export const createRequests = defaults => ({
+  get: (url, params = {}, config) => settle(http.get(url, { ...defaults, ...config, params })),
+  post: (url, data, config) => settle(http.post(url, data, { ...defaults, ...config })),
+  put: (url, data, config) => settle(http.put(url, data, { ...defaults, ...config })),
+  patch: (url, data, config) => settle(http.patch(url, data, { ...defaults, ...config })),
+  delete: (url, config) => settle(http.delete(url, { ...defaults, ...config })),
+});
+
+export const requests = createRequests();

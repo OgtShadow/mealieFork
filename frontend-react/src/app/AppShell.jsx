@@ -1,6 +1,7 @@
 import { Button } from "@mantine/core";
 import { mdiCalendarWeek, mdiCartOutline, mdiPotSteamOutline, mdiSilverwareForkKnife } from "@mdi/js";
 import { generatePath, Link, NavLink, Outlet, ScrollRestoration, useLocation } from "react-router";
+import { useShoppingSync } from "../api/shoppingSync.js";
 import { useUser } from "../api/user.js";
 import { t } from "../i18n/i18n.js";
 import { Icon } from "../ui/Icon.jsx";
@@ -20,6 +21,7 @@ const preload = load => () => void load().catch(() => {});
 
 export function AppShell() {
   const user = useUser();
+  useShoppingSync();
   const { pathname, search } = useLocation();
 
   return (

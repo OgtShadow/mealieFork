@@ -4,16 +4,15 @@ import { useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
 import { recipesPath } from "../../api/paths.js";
 import { useRecipe } from "../../api/recipes.js";
-import { useAddRecipe } from "../../api/shopping.js";
 import { useSource } from "../../api/source.js";
 import { locale, t } from "../../i18n/i18n.js";
 import { recipeTime } from "../../lib/duration.js";
 import { formatNumber } from "../../lib/quantity.js";
 import { RecipeImage } from "../../shared/RecipeCard.jsx";
 import { SafeMarkdown } from "../../shared/SafeMarkdown.jsx";
-import { ErrorText } from "../../ui/ErrorText.jsx";
 import { Message, PageState } from "../../ui/PageState.jsx";
 import { PageTitle } from "../../ui/PageTitle.jsx";
+import { AddToShopping } from "./AddToShopping.jsx";
 import { Amount } from "./Amount.jsx";
 import { Extras } from "./Extras.jsx";
 import { Ingredients } from "./Ingredients.jsx";
@@ -66,7 +65,7 @@ export function Recipe({ recipe }) {
               {t(cooking ? "home.recipe.stop-cooking" : "home.recipe.cook")}
             </Button>
             {/* The key brings the button back when the recipe was added with another amount */}
-            {own && !cooking ? <AddToShopping key={scale} recipeId={recipe.id} scale={scale} /> : null}
+            {own && !cooking ? <AddToShopping key={scale} recipe={recipe} scale={scale} /> : null}
             {own && !cooking ? <ShareButton recipe={recipe} /> : null}
           </Group>
         </Stack>
@@ -116,18 +115,6 @@ function Organizers({ groupSlug, recipe }) {
     <Group gap="md">
       {links.map(({ name, to }) => <Anchor key={to} className={classes.organizer} component={Link} to={to}>{name}</Anchor>)}
     </Group>
-  );
-}
-
-function AddToShopping({ recipeId, scale }) {
-  const addRecipe = useAddRecipe();
-  return (
-    <div>
-      <Button variant="outline" loading={addRecipe.isPending} disabled={addRecipe.isSuccess} onClick={() => addRecipe.mutate({ recipeId, scale })}>
-        {t(addRecipe.isSuccess ? "home.recipe.added" : "home.recipe.add")}
-      </Button>
-      {addRecipe.isError ? <ErrorText>{t("home.recipe.add-failed")}</ErrorText> : null}
-    </div>
   );
 }
 
