@@ -9,7 +9,7 @@ Ten skill opisuje, jak pisać kod w `frontend-react/`. Kolejność prac i decyzj
 `dev/plans/` (plik `FRONTEND_PLAN`). Gdy kod i skill się różnią, ustal, co jest prawdą, i popraw jedno z nich.
 
 **Stan:** działają logowanie hasłem, sesja, klient API, przepisy (lista z filtrami, widok, gotowanie, udostępnianie,
-przeglądanie bez konta), zakupy z kolejką zmian i proste wersje planu i „Dziś”. Nie ma jeszcze OIDC, edycji
+przeglądanie bez konta), zakupy z kolejką zmian, plan posiłków i „Dziś”. Nie ma jeszcze OIDC, edycji
 przepisów, uprawnień, uruchamiania aplikacji bez sieci (PWA) ani Playwright; te części opisują ustalenia dla przyszłego kodu.
 
 Uruchamianie w `frontend-react/`: `pnpm install`, potem `pnpm dev` (port 3001), `pnpm lint`, `pnpm test`,
@@ -156,9 +156,9 @@ frontend-react/src/
   zmienić jego nazwę; domyślny wygląd ustaw w `theme.js`.
 - Gotowe w `ui/`: `PageTitle` (nagłówek strony i tytuł karty przeglądarki), `PageState` (ładowanie, błąd, brak
   dostępu), `Message` (pusty stan), `ErrorText` (błąd przy akcji), `ConfirmDialog` (pytanie przed
-  usunięciem), `Icon`. Powiadomienia dodaj tu przy pierwszym ekranie, który ich potrzebuje.
-- Gotowe w `shared/`: `RecipeGrid`, `RecipeImage`, `RecipeMeta`, `DayList`, `AddRecipesDialog` (dodawanie do listy
-  zakupów), `ListSelect`, `SafeMarkdown` i `SafeInlineMarkdown`.
+  usunięciem), `CopyButton` (kopiowanie, także bez https), `OrderList` (ustawianie kolejności), `Icon`. Powiadomienia dodaj tu przy pierwszym ekranie, który ich potrzebuje.
+- Gotowe w `shared/`: `RecipeGrid`, `RecipeImage`, `RecipeMeta`, `Days` i `DayRow` (dni planu), `PlanEntryDialog`
+  (dodawanie i zmiana posiłku), `AddRecipesDialog` (dodawanie do listy zakupów), `ListSelect`, `SafeMarkdown` i `SafeInlineMarkdown`.
 - Strony dopisuj do `pages` w `app/router.jsx`: awaria jednej nie zabiera wtedy nawigacji. Test całej aplikacji
   zaczynaj od `openApp()` z `test/app.jsx` i `fakeServer()` z `test/server.js`.
 - Obliczenia (skalowanie, ułamki, łączenie pozycji) to czyste funkcje w `lib/`, z testami, poza komponentami.
@@ -244,6 +244,8 @@ Każdy ekran z danymi ma cztery stany: ładowanie (szkielet w kształcie treści
 
 W sklepie zasięg znika, więc to najważniejsze miejsce na błędy.
 
+- Wpis planu z `endDate` dotyczy całego tygodnia, a nie dni po kolei. Dni i wpisy wybieraj funkcjami z
+  `lib/mealPlan.js`. Pierwszy dzień tygodnia jest w ustawieniach gospodarstwa (`useHousehold()`).
 - Zmiany produktów idą tylko przez `useItemActions()` z `api/shopping.js`: trafiają do kolejki w `localStorage`
   (`shoppingQueue.js`), widać je od razu (`applyChanges`), a wysyła je `shoppingSync.js`.
 - Kolejka trzyma tylko zmienione pola. Przed zapisem pobieramy aktualny produkt, bo serwer podmienia go w całości,
