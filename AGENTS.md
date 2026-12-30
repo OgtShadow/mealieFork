@@ -257,9 +257,13 @@ This repository is a fork of `mealie-recipes/mealie`; the default branch is `mea
 |---|---|
 | `commit` | Commit, push, or merge |
 | `frontend-e2e` | Run the app and check the UI in a browser |
+| `mealie-frontend` | Write the new React frontend in `frontend-react/` |
+| `react-best-practices` | Performance rules for `frontend-react/`, adapted from Vercel; `mealie-frontend` wins on conflict |
 | `mealie-plan` | Plan a feature larger than one commit, before you write code |
 | `mealie-przeglad` | Review the whole app for optimizations and defects |
 | `mealie-context` | Save what a session learned and tidy this file and the skills |
+
+`frontend-react/` will replace `frontend/`. Until then `frontend/` is the app that runs, and the frontend rules in this file apply only to it.
 
 ## Key Files to Reference
 

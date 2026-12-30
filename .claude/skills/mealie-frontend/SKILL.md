@@ -1,0 +1,262 @@
+---
+name: mealie-frontend
+description: How to write the new Mealie frontend in frontend-react/ — React with JavaScript, Mantine, React Router, TanStack Query and design tokens. Covers the main navigation, folder layout, tokens and styling, components, API calls, sessions, permissions, translations, forms, safe HTML, mobile and offline use, tests, and how to port a screen from the old Vue frontend. Load before writing, changing or reviewing anything in frontend-react/, and when the author says "frontend", "nowy frontend", "ekran", "komponent", "wygląd", "styl", "kolory", "tokeny", "przepisz na Reacta". Not for the old Vue code in frontend/.
+---
+
+# Mealie: nowy frontend w React
+
+Ten skill opisuje, jak pisać kod w `frontend-react/`. Kolejność prac i decyzje autora są w lokalnym planie
+`dev/plans/` (plik `FRONTEND_PLAN`). Gdy kod i skill się różnią, ustal, co jest prawdą, i popraw jedno z nich.
+
+**Stan:** gotowe są tokeny, motyw, nawigacja, tłumaczenia i układ głównych ekranów. API nie jest podłączone
+(`src/api/client.js` zwraca błąd, więc ekrany pokazują stan błędu). Nie ma też logowania, kolejki zakupów bez
+internetu ani lintera; te części opisują ustalenia dla przyszłego kodu.
+
+Uruchamianie w `frontend-react/`: `pnpm install`, potem `pnpm dev` (port 3001), `pnpm test`, `pnpm build`. Node
+według `mise.toml`; React Router wymaga co najmniej 22.22.
+
+Wydajność opisuje osobny skill `react-best-practices`. Wczytaj go, gdy ekran pobiera dane, ma długą listę albo
+dodajesz zależność. Gdy oba mówią co innego, obowiązuje ten.
+
+## 1. Najważniejsze zasady
+
+1. **Stary `frontend/` zostaje nietknięty** do końcowej zamiany. Nowy kod niczego z niego nie importuje, poza
+   plikami tłumaczeń.
+2. **Backend się nie zmienia.** Gdy ekran potrzebuje czegoś, czego API nie daje, zaproponuj to autorowi.
+3. **Kolory i rozmiary tylko z tokenów** (§4).
+4. **Obecne adresy muszą działać**: ludzie mają zapisane i udostępnione linki (§3).
+5. **Najpierw telefon**, potem komputer. Wszystko działa dotykiem i z klawiatury, bez najeżdżania kursorem.
+6. **Teksty zawsze przez tłumaczenia**, po polsku i angielsku (§8).
+
+## 2. Technologie
+
+| Obszar | Wybór |
+|---|---|
+| Język | JavaScript (`.js`, `.jsx`), bez TypeScriptu w nowym kodzie |
+| Budowanie | Vite, pliki wynikowe w `dist/`, zasoby w `_nuxt/` (backend ustawia dla tego katalogu cache) |
+| Komponenty | Mantine + CSS Modules |
+| Adresy | React Router |
+| Dane z serwera | TanStack Query |
+| Formularze | `@mantine/form` |
+| Tłumaczenia | `@intlify/core-base` |
+| Przeciąganie | dnd-kit |
+| Testy | Vitest, Testing Library, Playwright |
+
+Nowa zależność wymaga powodu: najpierw sprawdź, czy nie ma tego Mantine albo przeglądarka. Wersje przypinaj dokładnie.
+
+### JavaScript bez typów
+
+- Klient API skopiowany z `frontend/app/lib/api/` zostaje w `.ts` razem z typami generowanymi z backendu. Vite je
+  usuwa, nikt ich nie sprawdza, a edytor dalej podpowiada pola. Dzięki temu zmiany API z upstreamu można przenosić
+  przez kopiowanie. Nie przepisuj go i nie poprawiaj w nim typów.
+- Skoro nikt nie sprawdza typów, pilnują nas testy i proste zasady: nazwy pól bierz z typów API, a nie z pamięci;
+  pola opcjonalne czytaj przez `?.` i `??`; funkcjom z logiką daj krótki komentarz JSDoc, gdy argumenty nie są
+  oczywiste.
+- Komponenty jako funkcje z nazwanym eksportem. Jeden główny komponent na plik.
+
+## 3. Nawigacja i adresy
+
+Kolejność na pasku jest stała: **Przepisy, Zakupy, Plan, Dziś**. Panelem głównym i ekranem startowym są **Przepisy**.
+
+| Miejsce | Adres |
+|---|---|
+| Przepisy | `/g/:groupSlug` (a `/` przekierowuje tutaj) |
+| Przepis | `/g/:groupSlug/r/:slug` |
+| Udostępniony przepis | `/g/:groupSlug/shared/r/:id` |
+| Zakupy | `/shopping-lists`, `/shopping-lists/:id` |
+| Plan | `/household/mealplan/planner/view` |
+| Dziś | `/today` (nowy adres) |
+
+- Telefon: pasek na dole. Komputer: ten sam pasek u góry. Reszta (książki kucharskie, dane, ustawienia,
+  administracja) jest w menu konta.
+- Filtry, wyszukiwanie i strona wyników są w adresie, żeby działały „wstecz” i udostępnianie.
+- Adresy `/r/create/url` i skróty z `mealie/routes/spa/manifest.py` otwiera system telefonu. Muszą działać.
+- Strony ładuj przez `lazy`. Aplikacja musi działać też pod ścieżką inną niż `/` (`SUB_PATH`).
+
+## 4. Tokeny i styl
+
+Źródłem prawdy jest `frontend-react/src/theme/tokens.css`. `frontend-react/src/theme/theme.js` tylko podłącza je do
+Mantine, a `global.css` poprawia miejsca, których motyw Mantine nie obejmuje.
+
+| Token | Do czego |
+|---|---|
+| `--color-bg`, `--color-surface`, `--color-surface-hover` | tło strony; karty, okna i pola; najechanie i elementy wyłączone |
+| `--color-text`, `--color-text-muted` | tekst główny i pomocniczy |
+| `--color-border`, `--color-border-strong` | linie ozdobne; krawędzie pól i checkboxów |
+| `--color-primary`, `--color-primary-soft` | główna akcja i zaznaczenie; tło zaznaczenia |
+| `--color-accent` | oceny i małe znaczniki, **nigdy tekst** |
+| `--color-danger`, `-success`, `-warning`, `-info` | stany, każdy z tłem `-soft` |
+| `--color-on-*` | tekst na wypełnieniu danym kolorem |
+| `--space-1` … `--space-8` | odstępy |
+| `--text-xs` … `--text-2xl` | wielkości tekstu |
+| `--radius-sm`, `-md`, `-lg` | checkboxy i etykiety; przyciski i pola; karty i okna |
+| `--size-touch` | najmniejszy cel dotyku, 44 px |
+| `--width-text`, `--width-page` | szerokość kroków i formularzy; szerokość strony |
+
+Zasady:
+
+- Poza `tokens.css` nie wpisuj kolorów ani własnych odstępów, promieni i wielkości tekstu. Dozwolone wartości
+  liczbowe to `0`, `100%`, proporcje i siatka (`1fr`).
+- Wybieraj token według **roli**, nie wyglądu. Czerwony przycisk usuwania to `danger`, nie „ten czerwony”.
+- Gdy brakuje tokenu, dodaj go do `tokens.css` w obu trybach, a do sprawdzanych par w skrypcie dopisz jego kontrast.
+  Nie twórz tokenu dla jednego miejsca.
+- Tryb ciemny wynika z tokenów. Jeśli piszesz osobną regułę dla trybu ciemnego, najpewniej brakuje tokenu.
+- Nie używaj odcieni Mantine (`blue.6`, `c="gray"`, `--mantine-color-*`). Z nazw kolorów dozwolone są `brand`,
+  `danger`, `success`, `warning`, `info` i `dimmed`.
+- Kolor etykiety zakupów ustawia użytkownik, więc to dane, a nie styl. Tekst na nim dobieraj według jasności tła.
+- Punkty zmiany układu są w `theme.js`, bo zmienne CSS nie działają w `@media`.
+
+Po każdej zmianie stylu:
+
+```bash
+node frontend-react/scripts/check-tokens.mjs
+```
+
+Skrypt sprawdza kontrast, kompletność obu trybów, surowe kolory w kodzie i nazwy tokenów. Nie wykryje źle dobranej
+roli ani brzydkiego układu, więc ekran i tak trzeba obejrzeć. Linię z uzasadnionym wyjątkiem oznacz komentarzem
+`token-check-ignore`.
+
+### Wygląd
+
+- Jeden główny przycisk (wypełniony) na ekran. Pozostałe: `light`, `outline` lub `subtle`.
+- Usuwanie jest w kolorze `danger` i zawsze z potwierdzeniem albo możliwością cofnięcia.
+- Karty tylko dla rzeczy, które się otwiera lub przesuwa. Zwykłe sekcje oddziela odstęp i nagłówek.
+- Cienie tylko pod menu i oknami. Animacja tylko wtedy, gdy pokazuje zmianę stanu.
+- Zdjęcie potrawy ma stałe proporcje i miejsce zastępcze w `--color-primary-soft`, żeby układ nie skakał.
+- Tryb gotowania: tekst co najmniej `--text-lg`, ekran nie gaśnie, a kroki odhacza się dużym polem.
+
+## 5. Układ katalogów
+
+```text
+frontend-react/src/
+  app/        start aplikacji, router, dostawcy, nawigacja
+  api/        klient API, hooki z zapytaniami, adresy przepisów
+  features/   recipes, shopping, mealplan, today, account, admin
+  shared/     komponenty Mealie używane przez kilka funkcji, np. karta przepisu
+  ui/         komponenty bez wiedzy o Mealie
+  i18n/       tłumaczenia i formatowanie
+  lib/        czysta logika, bez Reacta
+  theme/      tokeny i motyw
+```
+
+- `features/<nazwa>/` trzyma razem stronę, komponenty, hooki i testy. Jedna funkcja nie importuje wnętrza drugiej;
+  wspólne rzeczy przenieś do `shared/`, `ui/`, `lib/` lub `api/`.
+- Do `ui/` coś trafia dopiero, gdy używają tego dwa miejsca. Nie opakowuj komponentu Mantine tylko po to, żeby
+  zmienić jego nazwę; domyślny wygląd ustaw w `theme.js`.
+- Obliczenia (skalowanie, ułamki, łączenie pozycji) to czyste funkcje w `lib/`, z testami, poza komponentami.
+
+## 6. Dane z serwera
+
+Klient API nie rzuca błędów, tylko zwraca `{ data, error }`. TanStack Query potrzebuje wyjątku, więc każde wywołanie
+przechodzi przez `unwrap`:
+
+```js
+export async function unwrap(request) {
+  const { data, error } = await request;
+  if (error) throw error;
+  return data;
+}
+```
+
+```jsx
+export function useRecipe(slug) {
+  const api = useUserApi();
+  return useQuery({
+    queryKey: ["recipes", "detail", slug],
+    queryFn: () => unwrap(api.recipes.getOne(slug)),
+  });
+}
+```
+
+- Danych z serwera nie kopiuj do `useState`. Wyjątkiem jest formularz edycji.
+- Klucze zapytań zaczynają się od dziedziny (`recipes`, `shopping`, `mealplan`). Po zapisie unieważnij dziedzinę,
+  której dotyczył.
+- Nie pobieraj całej listy (`perPage: -1`), gdy ekran pokazuje jej część.
+- Zmianę pokazuj od razu, przed odpowiedzią serwera, tylko tam, gdzie liczy się szybkość (odhaczanie zakupów),
+  i cofaj ją po błędzie.
+- `useEffect` służy do synchronizacji z czymś poza Reactem. Nie pobieraj nim danych i nie licz nim wartości, którą
+  da się wyliczyć podczas renderowania.
+
+Każdy ekran z danymi ma cztery stany: ładowanie (szkielet w kształcie treści), pusto (co zrobić dalej), błąd
+(z przyciskiem ponowienia) i brak uprawnień.
+
+## 7. Sesja, uprawnienia, bezpieczeństwo
+
+- Logowanie, odświeżanie i wylogowanie są w jednym miejscu w `app/`. Zachowaj zasady starego kodu z
+  `frontend/app/plugins/axios.ts` i `frontend/app/composables/use-auth-backend.ts`: jedno wspólne odświeżenie przy
+  równoległych błędach 401, jedna ponowna próba, brak pętli przy logowaniu.
+- Ekran logowania pokazuje metody zwrócone przez `/api/app/about` (hasło, OIDC) i nie zakłada żadnej na stałe. Pola
+  mają `autocomplete` `username` i `current-password`, żeby działały managery haseł.
+- Sekrety nigdy nie trafiają do frontendu ani repozytorium: wszystko, co wejdzie do paczki Vite, jest publiczne.
+- Wylogowanie czyści pamięć TanStack Query i lokalne kolejki. Następna osoba na tym samym urządzeniu nie może
+  zobaczyć cudzych danych.
+- Uprawnienia (`canOrganize`, `canManage`, `canManageHousehold`, `canInvite`, `admin`) tylko ukrywają akcje.
+  Prawdziwą kontrolę robi backend, więc 403 też trzeba obsłużyć.
+- Przepis z innego gospodarstwa w grupie może być widoczny, ale nie do edycji. Zasady są w `use-recipe-permissions.ts`.
+- Ciasteczko sesji czyta JavaScript, więc wstrzyknięty HTML oznacza przejęcie konta. HTML od użytkownika pokazuj
+  wyłącznie przez `SafeMarkdown` i `SafeInlineHtml`, które korzystają z przeniesionego `lib/sanitize`.
+  `dangerouslySetInnerHTML` nie może pojawić się nigdzie indziej.
+- Adres powrotu po logowaniu przechodzi przez `isSafeRedirectTarget`.
+- Żadnych zasobów z zewnętrznych serwerów: czcionek, skryptów, analityki.
+
+## 8. Teksty
+
+- Teksty Mealie czytamy z `frontend/app/lang/messages/`. Najpierw poszukaj istniejącego klucza. Tych plików nie
+  zmieniamy na potrzeby nowego frontendu.
+- Nowe teksty forka trafiają do osobnych plików `pl` i `en` w `i18n/`, zawsze do obu naraz, z kluczami od `home.`.
+- Liczbę mnogą zapisuj formami oddzielonymi `|`. Teksty `home.*` mają
+  po polsku cztery formy: zero | 1 produkt | 2 produkty | 5 produktów, a po angielsku trzy. Formę wybiera
+  `i18n/plural.js`. Teksty Mealie mają najwyżej trzy (0 | 1 | wiele), więc po polsku bywają niegramatyczne.
+- Daty i liczby formatuj przez `Intl` w języku użytkownika. Ułamki i jednostki przez przeniesioną logikę Mealie.
+- Pisz tak, jak mówi się w domu: „Dodaj do zakupów”, nie „Utwórz pozycję listy”. Przycisk nazywa to, co się stanie.
+  Błąd mówi, co się stało i co zrobić.
+
+## 9. Formularze i dostępność
+
+- Każde pole ma widoczną etykietę; sam placeholder nie wystarcza. Błąd jest przy polu.
+- Liczby przyjmują przecinek i kropkę oraz ułamki (`1/2`), jak `BaseNumberInput` w starej wersji.
+- Ostrzegaj przed wyjściem z niezapisanego formularza. Przycisk zapisu blokuj na czas wysyłania.
+- Akcja to `button`, przejście to link. Przycisk z samą ikoną ma `aria-label`.
+- Po otwarciu okna fokus jest w środku, po zamknięciu wraca. Mantine to robi, nie psuj tego.
+- Kolor nigdy nie jest jedyną informacją: błąd ma tekst, a odhaczona pozycja znaczek i przekreślenie.
+- Przeciąganie zawsze ma zamiennik, na przykład „Przenieś wyżej”.
+
+## 10. Zakupy bez internetu
+
+W sklepie zasięg znika, więc to najważniejsze miejsce na błędy.
+
+- Zmiany trafiają do kolejki w `localStorage` i wysyłają się po powrocie sieci. Dane z serwera nie mogą nadpisać
+  zmian, które czekają.
+- Pokaż, że zmiany czekają. Nie udawaj, że są zapisane.
+- Dwie osoby odhaczają naraz, więc wysyłaj pojedyncze pozycje, a nie całą listę.
+- Zachowanie bierz ze starego kodu w `frontend/app/composables/shopping-list-page/` i z jego testów.
+
+## 11. Przenoszenie ekranu
+
+1. Przeczytaj starą stronę, jej komponenty, composables i testy. Wypisz zachowania, także te niewidoczne:
+   uprawnienia, skróty klawiszowe, zapamiętane ustawienia, druk.
+2. Porównaj z planem: co zostaje, co upraszczamy, co pomijamy. Usunięcie funkcji to decyzja autora.
+3. Przenieś czystą logikę z testami. Kod Vue (`ref`, `computed`, `watch`) zapisz na nowo, zamiast tłumaczyć
+   linia po linii.
+4. Zbuduj ekran od danych i czterech stanów, potem układ na telefon, na końcu na komputer.
+5. Porównaj ze starą wersją na tych samych danych.
+
+Według zaleceń przyjętych przez autora nie przenosimy ogłoszeń, publicznej rejestracji i stron debugowania.
+
+## 12. Testy i kontrola przed oddaniem
+
+- Testuj zachowanie widoczne dla użytkownika: szukaj elementów po roli i tekście, nie po klasach.
+- Test obowiązkowo dostają: logika w `lib/`, sesja, kolejka zakupów, uprawnienia i każdy naprawiony błąd.
+- W Playwright są tylko główne ścieżki: logowanie, znalezienie przepisu, dodanie do zakupów, odhaczenie.
+
+Przed oddaniem ekranu:
+
+- [ ] szerokości 390 i 1280 px, tryb jasny i ciemny;
+- [ ] ładowanie, pusto, błąd i brak uprawnień;
+- [ ] sama klawiatura; długie polskie nazwy; tekst powiększony do 200%;
+- [ ] brak błędów w konsoli;
+- [ ] `node frontend-react/scripts/check-tokens.mjs`, linter i testy przechodzą;
+- [ ] stary adres otwiera właściwy ekran.
+
+Ogólną obsługę przeglądarki opisuje skill `frontend-e2e` (porty i uruchamianie dotyczą w nim starej wersji), a commity
+skill `commit`. W raporcie napisz wprost, czego nie sprawdzono.
