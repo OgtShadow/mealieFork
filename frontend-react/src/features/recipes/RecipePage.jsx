@@ -3,7 +3,7 @@ import { mdiMinus, mdiPlus } from "@mdi/js";
 import { useEffect, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
 import { useRecipe } from "../../api/recipes.js";
-import { useAddItems } from "../../api/shopping.js";
+import { useAddRecipe } from "../../api/shopping.js";
 import { locale, t } from "../../i18n/i18n.js";
 import { ingredientText } from "../../lib/quantity.js";
 import { RecipeImage, RecipeMeta } from "../../shared/RecipeCard.jsx";
@@ -25,18 +25,22 @@ export function RecipePage() {
 function Recipe({ recipe }) {
   const [params, setParams] = useSearchParams();
   const cooking = params.has("cook");
+  const addRecipe = useAddRecipe();
   const [servings, setServings] = useState(recipe.recipeServings);
-  const addItems = useAddItems();
+  const changeServings = (value) => {
+    setServings(value);
+    // The recipe was added with the old number of servings
+    addRecipe.reset();
+  };
   useWakeLock(cooking);
 
-  const scale = servings / recipe.recipeServings;
-  const addToShopping = () =>
-    addItems.mutate(recipe.recipeIngredient.map(item => ({ ...item, quantity: item.quantity * scale })));
+  // Many imported recipes do not say how many servings they give
+  const scale = recipe.recipeServings ? servings / recipe.recipeServings : 1;
 
   return (
     <article className={cooking ? `${classes.recipe} ${classes.cooking}` : classes.recipe}>
       <header className={classes.header}>
-        {cooking ? null : <div className={classes.image}><RecipeImage /></div>}
+        {cooking ? null : <div className={classes.image}><RecipeImage recipe={recipe} /></div>}
         <Stack gap="sm" align="flex-start">
           <Title>{recipe.name}</Title>
           {cooking ? null : <Text>{recipe.description}</Text>}
@@ -46,22 +50,18 @@ function Recipe({ recipe }) {
               {t(cooking ? "home.recipe.stop-cooking" : "home.recipe.cook")}
             </Button>
             {cooking ? null : (
-              <Button variant="outline" loading={addItems.isPending} disabled={addItems.isSuccess} onClick={addToShopping}>
-                {t(addItems.isSuccess ? "home.recipe.added" : "home.recipe.add")}
+              <Button variant="outline" loading={addRecipe.isPending} disabled={addRecipe.isSuccess} onClick={() => addRecipe.mutate({ recipeId: recipe.id, scale })}>
+                {t(addRecipe.isSuccess ? "home.recipe.added" : "home.recipe.add")}
               </Button>
             )}
           </Group>
-          {addItems.isError ? <Text c="danger" role="alert">{t("home.recipe.add-failed")}</Text> : null}
+          {addRecipe.isError ? <Text c="danger" role="alert">{t("home.recipe.add-failed")}</Text> : null}
         </Stack>
       </header>
 
       <section aria-labelledby="ingredients">
         <Title order={2} id="ingredients">{t("recipe.ingredients")}</Title>
-        <Group gap="xs" my="sm">
-          <ActionIcon aria-label={t("home.recipe.fewer")} disabled={servings <= 1} onClick={() => setServings(servings - 1)}><Icon path={mdiMinus} /></ActionIcon>
-          <span role="status">{t("home.recipe.servings", servings)}</span>
-          <ActionIcon aria-label={t("home.recipe.more")} onClick={() => setServings(servings + 1)}><Icon path={mdiPlus} /></ActionIcon>
-        </Group>
+        {recipe.recipeServings ? <Servings value={servings} onChange={changeServings} /> : null}
         <ul className={classes.ingredients}>
           {recipe.recipeIngredient.map(item => <li key={item.referenceId}>{ingredientText(item, scale, locale)}</li>)}
         </ul>
@@ -74,6 +74,16 @@ function Recipe({ recipe }) {
         </ol>
       </section>
     </article>
+  );
+}
+
+function Servings({ value, onChange }) {
+  return (
+    <Group gap="xs" my="sm">
+      <ActionIcon aria-label={t("home.recipe.fewer")} disabled={value <= 1} onClick={() => onChange(value - 1)}><Icon path={mdiMinus} /></ActionIcon>
+      <span role="status">{t("home.recipe.servings", value)}</span>
+      <ActionIcon aria-label={t("home.recipe.more")} onClick={() => onChange(value + 1)}><Icon path={mdiPlus} /></ActionIcon>
+    </Group>
   );
 }
 

@@ -1,24 +1,27 @@
 import { mdiPotSteamOutline, mdiStar } from "@mdi/js";
 import { Link } from "react-router";
-import { recipePath } from "../api/paths.js";
+import { recipeImageUrl, recipePath } from "../api/paths.js";
+import { useUser } from "../api/user.js";
 import { locale, t } from "../i18n/i18n.js";
 import { formatQuantity } from "../lib/quantity.js";
 import { Icon } from "../ui/Icon.jsx";
 import classes from "./RecipeCard.module.css";
 
-/** Placeholder until the API client is connected and can give the photo address. */
-export function RecipeImage() {
+/** The photo of a recipe, or an icon of the same size. The name next to it says what it shows. */
+export function RecipeImage({ recipe }) {
   return (
     <div className={classes.image}>
-      <Icon path={mdiPotSteamOutline} size="var(--space-7)" />
+      {recipe.image ? <img src={recipeImageUrl(recipe)} alt="" loading="lazy" /> : <Icon path={mdiPotSteamOutline} size="var(--space-7)" />}
     </div>
   );
 }
 
 export function RecipeMeta({ recipe }) {
+  // Mealie keeps the time as free text and adds the seconds only when it understands it
+  const time = recipe.totalTimeSeconds ? t("home.minutes", { n: Math.round(recipe.totalTimeSeconds / 60) }) : recipe.totalTime;
   return (
     <p className={classes.meta}>
-      {recipe.totalTimeSeconds ? <span>{t("home.minutes", { n: Math.round(recipe.totalTimeSeconds / 60) })}</span> : null}
+      {time ? <span>{time}</span> : null}
       {recipe.rating ? (
         <span className={classes.rating} role="img" aria-label={t("home.rating", { n: formatQuantity(recipe.rating, 1, locale) })}>
           <Icon path={mdiStar} size="1em" />
@@ -30,12 +33,13 @@ export function RecipeMeta({ recipe }) {
 }
 
 export function RecipeGrid({ recipes }) {
+  const { groupSlug } = useUser();
   return (
     <ul className={classes.grid}>
       {recipes.map(recipe => (
         <li key={recipe.id}>
-          <Link className={classes.card} to={recipePath(recipe.slug)}>
-            <RecipeImage />
+          <Link className={classes.card} to={recipePath(groupSlug, recipe.slug)}>
+            <RecipeImage recipe={recipe} />
             <div className={classes.body}>
               <h3 className={classes.name}>{recipe.name}</h3>
               <RecipeMeta recipe={recipe} />

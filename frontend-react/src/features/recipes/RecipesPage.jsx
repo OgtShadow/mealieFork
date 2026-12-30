@@ -1,8 +1,8 @@
 import { Button, Group, Skeleton, Stack, Text, TextInput, Title } from "@mantine/core";
+import { useDebouncedValue } from "@mantine/hooks";
 import { mdiMagnify } from "@mdi/js";
-import { useDeferredValue } from "react";
 import { useSearchParams } from "react-router";
-import { useRecipes } from "../../api/recipes.js";
+import { useCategories, useRecipes } from "../../api/recipes.js";
 import { t } from "../../i18n/i18n.js";
 import { RecipeGrid } from "../../shared/RecipeCard.jsx";
 import cardClasses from "../../shared/RecipeCard.module.css";
@@ -16,10 +16,11 @@ const skeleton = (
 );
 
 export function RecipesPage() {
-  const query = useRecipes();
   const [params, setParams] = useSearchParams();
   const search = params.get("search") ?? "";
   const category = params.get("category") ?? "";
+  const [phrase] = useDebouncedValue(search.trim(), 300);
+  const recipes = useRecipes({ search: phrase, category });
 
   const setParam = (name, value) => setParams((current) => {
     const next = new URLSearchParams(current);
@@ -39,53 +40,46 @@ export function RecipesPage() {
         leftSection={<Icon path={mdiMagnify} />}
         maw="var(--width-text)"
       />
-      <PageState query={query} skeleton={skeleton}>
-        {recipes => (
-          <Results
-            recipes={recipes}
-            search={search}
-            category={category}
-            onCategory={value => setParam("category", value)}
-            onReset={() => setParams({}, { replace: true })}
-          />
-        )}
+      <Categories selected={category} onSelect={slug => setParam("category", slug)} />
+      <PageState query={recipes} skeleton={skeleton}>
+        {({ pages }) => pages[0].total > 0 ? (
+          <>
+            <Text c="dimmed" role="status">{t("home.recipes.count", pages[0].total)}</Text>
+            <RecipeGrid recipes={pages.flatMap(page => page.items)} />
+            {recipes.hasNextPage ? (
+              <Button variant="outline" loading={recipes.isFetchingNextPage} onClick={() => recipes.fetchNextPage()}>
+                {t("home.recipes.more")}
+              </Button>
+            ) : null}
+          </>
+        ) : <NoRecipes filtered={!!(phrase || category)} onReset={() => setParams({}, { replace: true })} />}
       </PageState>
     </Stack>
   );
 }
 
-function Results({ recipes, search, category, onCategory, onReset }) {
-  const phrase = useDeferredValue(search).trim().toLocaleLowerCase();
-  const categories = [...new Set(recipes.flatMap(recipe => recipe.recipeCategory.map(({ name }) => name)))];
-  const found = recipes.filter(recipe => matches(recipe, phrase, category));
-
+function NoRecipes({ filtered, onReset }) {
+  if (!filtered) return <Message title={t("home.recipes.empty")} />;
   return (
-    <>
-      <Group gap="xs">
-        {["", ...categories].map(name => (
-          <Button key={name} variant={name === category ? "light" : "default"} aria-pressed={name === category} onClick={() => onCategory(name)}>
-            {name || t("home.recipes.all")}
-          </Button>
-        ))}
-      </Group>
-      {found.length > 0 ? (
-        <>
-          <Text c="dimmed" role="status">{t("home.recipes.count", found.length)}</Text>
-          <RecipeGrid recipes={found} />
-        </>
-      ) : (
-        <Message
-          title={t("home.recipes.none-title")}
-          text={t("home.recipes.none-text")}
-          action={<Button onClick={onReset}>{t("home.recipes.show-all")}</Button>}
-        />
-      )}
-    </>
+    <Message
+      title={t("home.recipes.none-title")}
+      text={t("home.recipes.none-text")}
+      action={<Button onClick={onReset}>{t("home.recipes.show-all")}</Button>}
+    />
   );
 }
 
-function matches(recipe, phrase, category) {
-  if (category && !recipe.recipeCategory.some(({ name }) => name === category)) return false;
-  return [recipe.name, ...recipe.recipeIngredient.map(({ food }) => food?.name ?? "")]
-    .some(text => text.toLocaleLowerCase().includes(phrase));
+/** Only a filter, so the page works without it when it cannot load. */
+function Categories({ selected, onSelect }) {
+  const { data: categories = [] } = useCategories();
+  if (categories.length === 0) return null;
+  return (
+    <Group gap="xs">
+      {[{ slug: "", name: t("home.recipes.all") }, ...categories].map(({ slug, name }) => (
+        <Button key={slug} variant={slug === selected ? "light" : "default"} aria-pressed={slug === selected} onClick={() => onSelect(slug)}>
+          {name}
+        </Button>
+      ))}
+    </Group>
+  );
 }

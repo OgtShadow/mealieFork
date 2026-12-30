@@ -1,7 +1,13 @@
 {
   "home": {
     "skip": "Przejdź do treści",
-    "nav": { "label": "Główne menu", "recipes": "Przepisy", "shopping": "Zakupy", "plan": "Plan", "today": "Dziś" },
+    "nav": {
+      "label": "Główne menu",
+      "recipes": "Przepisy",
+      "shopping": "Zakupy",
+      "plan": "Plan",
+      "today": "Dziś"
+    },
     "switch-language": "Przełącz na angielski",
     "light-mode": "Włącz tryb jasny",
     "dark-mode": "Włącz tryb ciemny",
@@ -14,11 +20,13 @@
     "rating": "Ocena {n} na 5",
     "recipes": {
       "count": "Brak przepisów | {n} przepis | {n} przepisy | {n} przepisów",
-      "search": "Szukaj przepisu lub składnika",
+      "search": "Szukaj przepisu",
       "all": "Wszystkie",
       "none-title": "Nic nie pasuje",
       "none-text": "Zmień wyszukiwanie albo pokaż wszystkie przepisy.",
-      "show-all": "Pokaż wszystkie"
+      "show-all": "Pokaż wszystkie",
+      "more": "Pokaż więcej",
+      "empty": "Nie masz jeszcze żadnych przepisów"
     },
     "recipe": {
       "missing": "Nie ma takiego przepisu",
@@ -38,14 +46,28 @@
       "add": "Dodaj",
       "in-cart": "W koszyku",
       "other": "Inne",
-      "save-failed": "Nie zapisano zmiany. Spróbuj ponownie."
+      "save-failed": "Nie zapisano zmiany. Spróbuj ponownie.",
+      "empty": "Lista jest pusta. Dodaj pierwszy produkt."
     },
-    "plan": { "title": "Najbliższe 7 dni", "today": "Dziś", "empty": "Nic nie zaplanowano" },
+    "plan": {
+      "title": "Najbliższe 7 dni",
+      "today": "Dziś",
+      "empty": "Nic nie zaplanowano"
+    },
     "today": {
       "nothing": "Na dziś nic nie zaplanowano",
       "choose": "Wybierz przepis",
       "next": "Kolejne dni",
       "forgotten": "Dawno nie gotowane"
-    }
+    },
+    "login": {
+      "title": "Zaloguj się do Mealie",
+      "submit": "Zaloguj się",
+      "show-password": "Pokaż lub ukryj hasło",
+      "wrong": "Zła nazwa użytkownika lub hasło. Spróbuj ponownie.",
+      "oidc": "Serwer pozwala też zalogować się przez {provider}, ale ta wersja aplikacji jeszcze tego nie obsługuje.",
+      "no-method": "Serwer nie pozwala na logowanie hasłem, a innych sposobów ta wersja aplikacji jeszcze nie obsługuje."
+    },
+    "account": "Konto: {name}"
   }
 }

@@ -49,3 +49,7 @@
   color: var(--color-text);
   font-weight: var(--weight-medium);
 }
+
+.note {
+  font-weight: var(--weight-medium);
+}

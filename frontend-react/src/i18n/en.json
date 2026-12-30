@@ -1,7 +1,13 @@
 {
   "home": {
     "skip": "Skip to content",
-    "nav": { "label": "Main menu", "recipes": "Recipes", "shopping": "Shopping", "plan": "Plan", "today": "Today" },
+    "nav": {
+      "label": "Main menu",
+      "recipes": "Recipes",
+      "shopping": "Shopping",
+      "plan": "Plan",
+      "today": "Today"
+    },
     "switch-language": "Switch to Polish",
     "light-mode": "Use light mode",
     "dark-mode": "Use dark mode",
@@ -14,11 +20,13 @@
     "rating": "Rated {n} out of 5",
     "recipes": {
       "count": "No recipes | {n} recipe | {n} recipes",
-      "search": "Search for a recipe or ingredient",
+      "search": "Search for a recipe",
       "all": "All",
       "none-title": "Nothing matches",
       "none-text": "Change the search or show all recipes.",
-      "show-all": "Show all"
+      "show-all": "Show all",
+      "more": "Show more",
+      "empty": "You have no recipes yet"
     },
     "recipe": {
       "missing": "This recipe does not exist",
@@ -38,14 +46,28 @@
       "add": "Add",
       "in-cart": "In the cart",
       "other": "Other",
-      "save-failed": "The change was not saved. Try again."
+      "save-failed": "The change was not saved. Try again.",
+      "empty": "The list is empty. Add the first item."
     },
-    "plan": { "title": "Next 7 days", "today": "Today", "empty": "Nothing planned" },
+    "plan": {
+      "title": "Next 7 days",
+      "today": "Today",
+      "empty": "Nothing planned"
+    },
     "today": {
       "nothing": "Nothing is planned for today",
       "choose": "Choose a recipe",
       "next": "Coming up",
       "forgotten": "Not cooked for a while"
-    }
+    },
+    "login": {
+      "title": "Sign in to Mealie",
+      "submit": "Sign in",
+      "show-password": "Show or hide the password",
+      "wrong": "Wrong user name or password. Try again.",
+      "oidc": "The server also allows a login with {provider}, but this version of the app does not support it yet.",
+      "no-method": "The server does not allow a login with a password, and this version of the app does not support other ways yet."
+    },
+    "account": "Account: {name}"
   }
 }

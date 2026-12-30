@@ -11,13 +11,13 @@
 
 /* sm in theme.js */
 @media (min-width: 40em) {
-  .meal {
+  .withImage {
     display: grid;
     grid-template-columns: 18rem minmax(0, 1fr);
   }
 
   /* The image fills the height of the card */
-  .meal > :first-child {
+  .withImage > :first-child {
     aspect-ratio: auto;
   }
 

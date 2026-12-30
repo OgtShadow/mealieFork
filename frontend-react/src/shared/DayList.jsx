@@ -1,11 +1,11 @@
 import { Link } from "react-router";
 import { recipePath } from "../api/paths.js";
+import { useUser } from "../api/user.js";
 import { formatDay, formatWeekday, t } from "../i18n/i18n.js";
-import { nextDays } from "../lib/days.js";
+import { entriesOn, nextDays } from "../lib/days.js";
 import classes from "./DayList.module.css";
 
 export function DayList({ days, entries }) {
-  const byDate = Map.groupBy(entries, entry => entry.date);
   const [today] = nextDays(1);
 
   return (
@@ -16,15 +16,25 @@ export function DayList({ days, entries }) {
             <h2 className={classes.weekday}>{date === today ? t("home.plan.today") : formatWeekday(date)}</h2>
             <span className={classes.date}>{formatDay(date)}</span>
           </div>
-          <ul className={classes.meals}>
-            {(byDate.get(date) ?? []).map(entry => (
-              <li key={entry.id}>
-                <span className={classes.type}>{t(`meal-plan.${entry.entryType}`)}</span>
-                <Link className={classes.recipe} to={recipePath(entry.recipe.slug)}>{entry.recipe.name}</Link>
-              </li>
-            ))}
-            {byDate.has(date) ? null : <li className={classes.empty}>{t("home.plan.empty")}</li>}
-          </ul>
+          <Meals entries={entriesOn(entries, date)} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Meals({ entries }) {
+  const { groupSlug } = useUser();
+  if (entries.length === 0) return <span className={classes.empty}>{t("home.plan.empty")}</span>;
+
+  return (
+    <ul className={classes.meals}>
+      {entries.map(({ id, entryType, recipe, title, text }) => (
+        <li key={id}>
+          <span className={classes.type}>{t(`meal-plan.${entryType}`)}</span>
+          {recipe
+            ? <Link className={classes.recipe} to={recipePath(groupSlug, recipe.slug)}>{recipe.name}</Link>
+            : <span className={classes.note}>{title || text}</span>}
         </li>
       ))}
     </ul>

@@ -6,11 +6,12 @@ import { DayList } from "../../shared/DayList.jsx";
 import { PageState } from "../../ui/PageState.jsx";
 
 export function PlanPage() {
-  const query = useMealPlan();
+  const days = nextDays(7);
+  const query = useMealPlan(days[0], days.at(-1));
   return (
     <Stack gap="lg" maw="var(--width-text)">
       <Title>{t("home.plan.title")}</Title>
-      <PageState query={query}>{entries => <DayList days={nextDays(7)} entries={entries} />}</PageState>
+      <PageState query={query}>{entries => <DayList days={days} entries={entries} />}</PageState>
     </Stack>
   );
 }

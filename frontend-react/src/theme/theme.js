@@ -39,6 +39,7 @@ export const theme = createTheme({
     Button: { defaultProps: { size: "md" }, styles: { root: { minHeight: "var(--size-touch)" } } },
     ActionIcon: { defaultProps: { size: "var(--size-touch)", variant: "subtle" } },
     TextInput: { defaultProps: { size: "md" } },
+    PasswordInput: { defaultProps: { size: "md" } },
     Textarea: { defaultProps: { size: "md" } },
     Select: { defaultProps: { size: "md" } },
     Checkbox: { defaultProps: { size: "md", radius: "sm", iconColor: "var(--color-on-primary)" } },

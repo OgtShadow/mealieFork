@@ -4,9 +4,13 @@ export function formatQuantity(quantity, scale, locale) {
   return new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(quantity * scale);
 }
 
+/** The food and the note of an ingredient or a shopping item: "papryka czerwona" */
+export const ingredientName = ({ food, note }) => [food?.name, note].filter(Boolean).join(" ");
+
+/** "300 g", "2" or "" */
+export const ingredientAmount = ({ quantity, unit }, scale, locale) =>
+  [formatQuantity(quantity, scale, locale), quantity ? unit?.name : ""].filter(Boolean).join(" ");
+
 /** "300 g mąka", "2 jajka", "sól" */
-export function ingredientText(ingredient, scale, locale) {
-  return [formatQuantity(ingredient.quantity, scale, locale), ingredient.unit?.name, ingredient.food?.name, ingredient.note]
-    .filter(Boolean)
-    .join(" ");
-}
+export const ingredientText = (ingredient, scale, locale) =>
+  [ingredientAmount(ingredient, scale, locale), ingredientName(ingredient)].filter(Boolean).join(" ");
