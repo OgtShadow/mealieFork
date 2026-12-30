@@ -76,7 +76,8 @@ Kolejność na pasku jest stała: **Przepisy, Zakupy, Plan, Dziś**. Panelem gł
 | Dziś | `/today` (nowy adres) |
 
 - Telefon: pasek na dole. Komputer: ten sam pasek u góry. Reszta (książki kucharskie, dane, ustawienia,
-  administracja) jest w menu konta.
+  administracja) jest w menu konta (`app/AccountMenu.jsx`), razem z motywem i językiem. Nie dodawaj tam linków do
+  stron, których jeszcze nie ma.
 - Filtry, wyszukiwanie i strona wyników są w adresie, żeby działały „wstecz” i udostępnianie.
 - Adresy `/r/create/url` i skróty z `mealie/routes/spa/manifest.py` otwiera system telefonu. Muszą działać.
 - Strony ładuj przez `lazy`. Aplikacja musi działać też pod ścieżką inną niż `/` (`SUB_PATH`).
@@ -151,6 +152,11 @@ frontend-react/src/
   wspólne rzeczy przenieś do `shared/`, `ui/`, `lib/` lub `api/`.
 - Do `ui/` coś trafia dopiero, gdy używają tego dwa miejsca. Nie opakowuj komponentu Mantine tylko po to, żeby
   zmienić jego nazwę; domyślny wygląd ustaw w `theme.js`.
+- Gotowe w `ui/`: `PageTitle` (nagłówek strony i tytuł karty przeglądarki), `PageState` (ładowanie, błąd, brak
+  dostępu), `Message` (pusty stan), `ErrorText` (błąd przy akcji), `Icon`. Okno potwierdzenia i powiadomienia dodaj
+  tu przy pierwszym ekranie, który ich potrzebuje.
+- Strony dopisuj do `pages` w `app/router.jsx`: awaria jednej nie zabiera wtedy nawigacji. Test całej aplikacji
+  zaczynaj od `openApp()` z `test/app.jsx` i `fakeServer()` z `test/server.js`.
 - Obliczenia (skalowanie, ułamki, łączenie pozycji) to czyste funkcje w `lib/`, z testami, poza komponentami.
 
 ## 6. Dane z serwera
