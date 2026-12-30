@@ -21,6 +21,14 @@ For each PID, see which checkout it belongs to:
 lsof -a -p <PID> -d cwd -Fn | tail -1
 ```
 
+On Windows without `lsof`, use PowerShell. It shows the command line instead of the cwd; if that doesn't identify the checkout, treat the process as someone else's:
+
+```powershell
+Get-NetTCPConnection -State Listen -LocalPort 9000,3000 -ErrorAction SilentlyContinue |
+  ForEach-Object { Get-CimInstance Win32_Process -Filter "ProcessId=$($_.OwningProcess)" } |
+  Select-Object ProcessId, CommandLine
+```
+
 - Process cwd is inside this repo: reuse it.
 - Process cwd is another checkout: leave it alone and use other ports (step 2).
 - Never kill a server you didn't start in this session without asking.
@@ -138,7 +146,8 @@ Run a spec against the dev servers:
 
 ```bash
 cd tests/e2e
-pnpm install && pnpm exec playwright install chromium   # once; `mise run setup:e2e` installs every browser plus OS deps && E2E_BASE_URL=http://localhost:3000 PLAYWRIGHT_HTML_OPEN=never pnpm playwright test recipe-card.spec.ts --project chromium
+pnpm install && pnpm exec playwright install chromium   # once; `mise run setup:e2e` installs every browser plus OS deps
+E2E_BASE_URL=http://localhost:3000 PLAYWRIGHT_HTML_OPEN=never pnpm playwright test recipe-card.spec.ts --project chromium
 ```
 
 `login.spec.ts` and `oidc-native.spec.ts` need the LDAP and OIDC mock servers, so they only pass against the full stack. CI runs that with `mise run e2e`, which builds the production Docker image and serves the app on port 9000 -- it takes several minutes, and it fails if a dev backend already holds port 9000. Run it only when asked or when the change touches auth.
