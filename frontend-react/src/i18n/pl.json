@@ -13,7 +13,6 @@
     "error-title": "Nie udało się wczytać danych",
     "error-text": "Sprawdź połączenie z serwerem i spróbuj ponownie.",
     "not-found": "Nie ma takiej strony",
-    "minutes": "{n} min",
     "rating": "Ocena {n} na 5",
     "recipes": {
       "count": "Brak przepisów | {n} przepis | {n} przepisy | {n} przepisów",
@@ -23,7 +22,17 @@
       "none-text": "Zmień wyszukiwanie albo pokaż wszystkie przepisy.",
       "show-all": "Pokaż wszystkie",
       "more": "Pokaż więcej",
-      "empty": "Nie masz jeszcze żadnych przepisów"
+      "empty": "Nie masz jeszcze żadnych przepisów",
+      "filters": "Filtry",
+      "filters-active": "Filtry ({n})",
+      "foods": "Składniki",
+      "only-favorites": "Tylko ulubione",
+      "link-filter": "Filtr z zapisanego linku",
+      "clear-filters": "Wyczyść filtry",
+      "sort-newest": "Najnowsze",
+      "sort-rating": "Najwyżej ocenione",
+      "sort-time": "Najszybsze",
+      "sort-made": "Ostatnio gotowane"
     },
     "recipe": {
       "missing": "Nie ma takiego przepisu",
@@ -34,7 +43,16 @@
       "add-failed": "Nie udało się dodać. Spróbuj ponownie.",
       "servings": "Brak porcji | {n} porcja | {n} porcje | {n} porcji",
       "fewer": "Mniej porcji",
-      "more": "Więcej porcji"
+      "more": "Więcej porcji",
+      "batches": "Ilość: ×{n}",
+      "step": "Krok {n}",
+      "substitutes": "Zamiennik: {names}",
+      "your-rating": "Twoja ocena",
+      "stars": "Bez oceny | {n} gwiazdka | {n} gwiazdki | {n} gwiazdek",
+      "average": "Średnia ocen: {n}",
+      "source": "Źródło: {name}",
+      "save-failed": "Nie zapisano. Spróbuj ponownie.",
+      "favorite": "Ulubiony przepis"
     },
     "shopping": {
       "left": "Wszystko w koszyku | Został {n} produkt | Zostały {n} produkty | Zostało {n} produktów",
@@ -74,6 +92,18 @@
     "crash-text": "Odśwież stronę. Jeśli to nie pomoże, sprawdź, czy serwer działa.",
     "reload": "Odśwież stronę",
     "no-access-title": "Nie masz dostępu",
-    "no-access-text": "Poproś administratora o uprawnienia."
+    "no-access-text": "Poproś administratora o uprawnienia.",
+    "share": {
+      "text": "Każdy, kto ma link, zobaczy ten przepis bez logowania.",
+      "valid": "Link działa przez",
+      "days": "0 dni | {n} dzień | {n} dni | {n} dni",
+      "create": "Utwórz link",
+      "until": "Działa do: {date}",
+      "copied": "Skopiowano",
+      "delete": "Usuń link",
+      "expired-title": "Ten link już nie działa",
+      "expired-text": "Link wygasł albo ktoś go usunął. Poproś o nowy.",
+      "confirm": "Na pewno usunąć?"
+    }
   }
 }

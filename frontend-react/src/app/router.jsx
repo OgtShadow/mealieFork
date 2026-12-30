@@ -3,13 +3,14 @@ import { AppShell } from "./AppShell.jsx";
 import { HomeRedirect } from "./HomeRedirect.jsx";
 import { LoginPage } from "./LoginPage.jsx";
 import { NotFoundPage } from "./NotFoundPage.jsx";
-import { loadPlan, loadRecipe, loadRecipes, loadShopping, loadToday } from "./pages.js";
+import { loadPlan, loadRecipe, loadRecipes, loadSharedRecipe, loadShopping, loadToday } from "./pages.js";
 import { RequireSession } from "./RequireSession.jsx";
 import { RouteError } from "./RouteError.jsx";
 
 const pages = [
   { path: "/g/:groupSlug", lazy: async () => ({ Component: (await loadRecipes()).RecipesPage }) },
   { path: "/g/:groupSlug/r/:slug", lazy: async () => ({ Component: (await loadRecipe()).RecipePage }) },
+  { path: "/g/:groupSlug/shared/r/:shareId", lazy: async () => ({ Component: (await loadSharedRecipe()).SharedRecipePage }) },
   { path: "/shopping-lists", lazy: async () => ({ Component: (await loadShopping()).ShoppingPage }) },
   { path: "/household/mealplan/planner/view", lazy: async () => ({ Component: (await loadPlan()).PlanPage }) },
   { path: "/today", lazy: async () => ({ Component: (await loadToday()).TodayPage }) },

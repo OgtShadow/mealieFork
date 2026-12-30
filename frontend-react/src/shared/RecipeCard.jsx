@@ -1,9 +1,11 @@
-import { mdiPotSteamOutline, mdiStar } from "@mdi/js";
+import { mdiHeart, mdiPotSteamOutline, mdiStar } from "@mdi/js";
 import { Link } from "react-router";
 import { recipeImageUrl, recipePath } from "../api/paths.js";
-import { useUser } from "../api/user.js";
+import { useFavoriteIds } from "../api/ratings.js";
+import { useSource } from "../api/source.js";
 import { locale, t } from "../i18n/i18n.js";
-import { formatQuantity } from "../lib/quantity.js";
+import { recipeTime } from "../lib/duration.js";
+import { formatNumber } from "../lib/quantity.js";
 import { Icon } from "../ui/Icon.jsx";
 import classes from "./RecipeCard.module.css";
 
@@ -16,24 +18,25 @@ export function RecipeImage({ recipe }) {
   );
 }
 
-export function RecipeMeta({ recipe }) {
-  // Mealie keeps the time as free text and adds the seconds only when it understands it
-  const time = recipe.totalTimeSeconds ? t("home.minutes", { n: Math.round(recipe.totalTimeSeconds / 60) }) : recipe.totalTime;
+export function RecipeMeta({ recipe, favorite = false }) {
+  const time = recipeTime(recipe.totalTimeSeconds, recipe.totalTime, locale, "short");
   return (
     <p className={classes.meta}>
       {time ? <span>{time}</span> : null}
       {recipe.rating ? (
-        <span className={classes.rating} role="img" aria-label={t("home.rating", { n: formatQuantity(recipe.rating, 1, locale) })}>
+        <span className={classes.rating} role="img" aria-label={t("home.rating", { n: formatNumber(recipe.rating, locale) })}>
           <Icon path={mdiStar} size="1em" />
-          {formatQuantity(recipe.rating, 1, locale)}
+          {formatNumber(recipe.rating, locale)}
         </span>
       ) : null}
+      {favorite ? <span className={classes.favorite} role="img" aria-label={t("home.recipe.favorite")}><Icon path={mdiHeart} size="1.25em" /></span> : null}
     </p>
   );
 }
 
 export function RecipeGrid({ recipes }) {
-  const { groupSlug } = useUser();
+  const { groupSlug } = useSource();
+  const favorites = useFavoriteIds();
   return (
     <ul className={classes.grid}>
       {recipes.map(recipe => (
@@ -42,7 +45,7 @@ export function RecipeGrid({ recipes }) {
             <RecipeImage recipe={recipe} />
             <div className={classes.body}>
               <h3 className={classes.name}>{recipe.name}</h3>
-              <RecipeMeta recipe={recipe} />
+              <RecipeMeta recipe={recipe} favorite={favorites.has(recipe.id)} />
             </div>
           </Link>
         </li>

@@ -5,7 +5,7 @@ import query from "@tanstack/eslint-plugin-query";
 import reactHooks from "eslint-plugin-react-hooks";
 import globals from "globals";
 
-const HTML_MESSAGE = "Show user HTML only with <SafeMarkdown> or <SafeInlineHtml>.";
+const HTML_MESSAGE = "Show user HTML only with <SafeMarkdown> or <SafeInlineMarkdown>.";
 const HTML_PROPS = "/^(innerHTML|outerHTML|srcdoc|srcDoc|dangerouslySetInnerHTML)$/";
 const HTML_CALLS = "/^(insertAdjacentHTML|createContextualFragment|setHTMLUnsafe|parseHTMLUnsafe)$/";
 
@@ -36,6 +36,11 @@ export default [
       ],
       "no-restricted-imports": ["error", { paths: ["dompurify", "marked"].map(name => ({ name, message: HTML_MESSAGE })) }],
     },
+  },
+  {
+    // The two places that may touch user HTML, see .claude/skills/mealie-frontend/SKILL.md
+    files: ["src/shared/SafeMarkdown.jsx", "src/lib/sanitize/**"],
+    rules: { "no-restricted-syntax": "off", "no-restricted-imports": "off", "@eslint-react/dom-no-dangerously-set-innerhtml": "off" },
   },
   {
     // Must keep the names that the copied API client calls

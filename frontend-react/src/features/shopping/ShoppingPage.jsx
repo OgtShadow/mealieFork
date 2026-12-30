@@ -2,7 +2,7 @@ import { Button, Checkbox, Group, Stack, Text, TextInput } from "@mantine/core";
 import { useState } from "react";
 import { useAddItem, useCheckItem, useShoppingList } from "../../api/shopping.js";
 import { locale, t } from "../../i18n/i18n.js";
-import { ingredientAmount, ingredientName } from "../../lib/quantity.js";
+import { ingredientParts } from "../../lib/quantity.js";
 import { ErrorText } from "../../ui/ErrorText.jsx";
 import { PageState } from "../../ui/PageState.jsx";
 import { PageTitle } from "../../ui/PageTitle.jsx";
@@ -83,16 +83,21 @@ function ItemList({ title, color, items, onCheck }) {
               classNames={{ body: classes.checkBody, labelWrapper: classes.checkLabel, label: classes.checkText }}
               checked={item.checked}
               onChange={event => onCheck(item, event.currentTarget.checked)}
-              label={(
-                <>
-                  <span>{ingredientName(item)}</span>
-                  <span className={classes.quantity}>{ingredientAmount(item, 1, locale)}</span>
-                </>
-              )}
+              label={<ItemText item={item} />}
             />
           </li>
         ))}
       </ul>
     </section>
+  );
+}
+
+function ItemText({ item }) {
+  const { amount, name, note } = ingredientParts(item, 1, locale);
+  return (
+    <>
+      <span>{[name, note].filter(Boolean).join(" ")}</span>
+      <span className={classes.quantity}>{amount}</span>
+    </>
   );
 }

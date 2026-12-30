@@ -13,7 +13,6 @@
     "error-title": "Could not load the data",
     "error-text": "Check the connection to the server and try again.",
     "not-found": "This page does not exist",
-    "minutes": "{n} min",
     "rating": "Rated {n} out of 5",
     "recipes": {
       "count": "No recipes | {n} recipe | {n} recipes",
@@ -23,7 +22,17 @@
       "none-text": "Change the search or show all recipes.",
       "show-all": "Show all",
       "more": "Show more",
-      "empty": "You have no recipes yet"
+      "empty": "You have no recipes yet",
+      "filters": "Filters",
+      "filters-active": "Filters ({n})",
+      "foods": "Ingredients",
+      "only-favorites": "Only favorites",
+      "link-filter": "Filter from a saved link",
+      "clear-filters": "Clear filters",
+      "sort-newest": "Newest",
+      "sort-rating": "Highest rated",
+      "sort-time": "Quickest",
+      "sort-made": "Recently cooked"
     },
     "recipe": {
       "missing": "This recipe does not exist",
@@ -34,7 +43,16 @@
       "add-failed": "Could not add the ingredients. Try again.",
       "servings": "No servings | {n} serving | {n} servings",
       "fewer": "Fewer servings",
-      "more": "More servings"
+      "more": "More servings",
+      "batches": "Amount: ×{n}",
+      "step": "Step {n}",
+      "substitutes": "Substitute: {names}",
+      "your-rating": "Your rating",
+      "stars": "No rating | {n} star | {n} stars",
+      "average": "Average rating: {n}",
+      "source": "Source: {name}",
+      "save-failed": "Not saved. Try again.",
+      "favorite": "Favorite recipe"
     },
     "shopping": {
       "left": "Everything is in the cart | {n} item left | {n} items left",
@@ -74,6 +92,18 @@
     "crash-text": "Reload the page. If that does not help, check that the server is running.",
     "reload": "Reload the page",
     "no-access-title": "You do not have access",
-    "no-access-text": "Ask an administrator for the permission."
+    "no-access-text": "Ask an administrator for the permission.",
+    "share": {
+      "text": "Anyone with the link can see this recipe without signing in.",
+      "valid": "The link works for",
+      "days": "0 days | {n} day | {n} days",
+      "create": "Create a link",
+      "until": "Works until: {date}",
+      "copied": "Copied",
+      "delete": "Delete the link",
+      "expired-title": "This link no longer works",
+      "expired-text": "The link expired or someone deleted it. Ask for a new one.",
+      "confirm": "Delete for sure?"
+    }
   }
 }

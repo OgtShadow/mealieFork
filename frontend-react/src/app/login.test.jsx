@@ -22,6 +22,8 @@ const server = (info = INFO) => fakeServer(({ url, data }) => {
     return [200, { access_token: token }];
   }
   if (url === "/api/auth/logout") return [200, {}];
+  // The group is private
+  if (url.startsWith("/api/explore/")) return [404];
   return [200, EMPTY_PAGE];
 });
 

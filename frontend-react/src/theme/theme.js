@@ -24,6 +24,9 @@ const BUTTON_STYLES = {
   label: { height: "auto", whiteSpace: "normal" },
 };
 
+const INPUT_STYLES = { input: { minHeight: "var(--size-touch)" } };
+const OPTION_STYLES = { minHeight: "var(--size-touch)", fontSize: "var(--text-md)" };
+
 export const theme = createTheme({
   primaryColor: "brand",
   colors: {
@@ -45,16 +48,17 @@ export const theme = createTheme({
   components: {
     Button: { defaultProps: { size: "md" }, styles: BUTTON_STYLES },
     ActionIcon: { defaultProps: { size: "var(--size-touch)", variant: "subtle" } },
-    TextInput: { defaultProps: { size: "md" } },
-    PasswordInput: { defaultProps: { size: "md" } },
+    TextInput: { defaultProps: { size: "md" }, styles: INPUT_STYLES },
+    PasswordInput: { defaultProps: { size: "md" }, styles: INPUT_STYLES },
     Textarea: { defaultProps: { size: "md" } },
-    Select: { defaultProps: { size: "md" } },
+    Select: { defaultProps: { size: "md" }, styles: { ...INPUT_STYLES, option: OPTION_STYLES } },
+    MultiSelect: { defaultProps: { size: "md" }, styles: { ...INPUT_STYLES, option: OPTION_STYLES } },
     Checkbox: { defaultProps: { size: "md", radius: "sm", iconColor: "var(--color-on-primary)" } },
-    Switch: { defaultProps: { size: "md" } },
+    Switch: { defaultProps: { size: "md" }, styles: { body: { alignItems: "center" }, label: { paddingBlock: "var(--space-3)" } } },
     Badge: { defaultProps: { variant: "light", size: "lg" } },
     Card: { defaultProps: { radius: "lg", withBorder: true } },
     Menu: { styles: { item: { minHeight: "var(--size-touch)", fontSize: "var(--text-md)" } } },
-    Modal: { defaultProps: { radius: "lg", centered: true } },
+    Modal: { defaultProps: { radius: "lg", centered: true }, styles: { close: { width: "var(--size-touch)", height: "var(--size-touch)" } } },
   },
 });
 

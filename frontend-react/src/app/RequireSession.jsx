@@ -1,17 +1,13 @@
-import { Navigate, Outlet, useLocation } from "react-router";
+import { Outlet } from "react-router";
 import { useUserQuery } from "../api/user.js";
 import { PageState } from "../ui/PageState.jsx";
+import { GuestAccess } from "./GuestAccess.jsx";
 import { useUserId } from "./session.js";
 
-/** Shows the pages below it only to a signed-in user, and sends everyone else to the login page. */
+/** Shows the pages below it to a signed-in user. For everyone else see GuestAccess. */
 export function RequireSession() {
   const userId = useUserId();
-  const { pathname, search } = useLocation();
-
-  if (!userId) {
-    const target = pathname + search;
-    return <Navigate to={target === "/" ? "/login" : `/login?redirect=${encodeURIComponent(target)}`} replace />;
-  }
+  if (!userId) return <GuestAccess />;
   // The key drops the state of all pages when another user signs in
   return <LoadedUser key={userId} />;
 }

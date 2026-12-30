@@ -51,6 +51,7 @@
 
 .meta {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
   margin: 0;
@@ -67,6 +68,11 @@
   background: var(--color-accent);
   color: var(--color-on-accent);
   font-weight: var(--weight-bold);
+}
+
+.favorite {
+  display: inline-flex;
+  color: var(--color-primary);
 }
 
 /* sm and md in theme.js */

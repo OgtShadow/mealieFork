@@ -1,5 +1,6 @@
+import { Button } from "@mantine/core";
 import { mdiCalendarWeek, mdiCartOutline, mdiPotSteamOutline, mdiSilverwareForkKnife } from "@mdi/js";
-import { generatePath, Link, NavLink, Outlet, ScrollRestoration } from "react-router";
+import { generatePath, Link, NavLink, Outlet, ScrollRestoration, useLocation } from "react-router";
 import { useUser } from "../api/user.js";
 import { t } from "../i18n/i18n.js";
 import { Icon } from "../ui/Icon.jsx";
@@ -18,7 +19,8 @@ const LINKS = [
 const preload = load => () => void load().catch(() => {});
 
 export function AppShell() {
-  const { groupSlug } = useUser();
+  const user = useUser();
+  const { pathname, search } = useLocation();
 
   return (
     <>
@@ -26,22 +28,28 @@ export function AppShell() {
       <header className={classes.header}>
         <div className={classes.bar}>
           <Link className={classes.brand} to="/">Mealie</Link>
-          <nav className={classes.nav} aria-label={t("home.nav.label")}>
-            {LINKS.map(({ to, label, icon, load }) => (
-              <NavLink
-                key={to}
-                to={generatePath(to, { groupSlug })}
-                className={classes.link}
-                onPointerEnter={preload(load)}
-                onPointerDown={preload(load)}
-                onFocus={preload(load)}
-              >
-                <Icon path={icon} />
-                {t(label)}
-              </NavLink>
-            ))}
-          </nav>
-          <AccountMenu />
+          {user ? (
+            <>
+              <nav className={classes.nav} aria-label={t("home.nav.label")}>
+                {LINKS.map(({ to, label, icon, load }) => (
+                  <NavLink
+                    key={to}
+                    to={generatePath(to, { groupSlug: user.groupSlug })}
+                    className={classes.link}
+                    onPointerEnter={preload(load)}
+                    onPointerDown={preload(load)}
+                    onFocus={preload(load)}
+                  >
+                    <Icon path={icon} />
+                    {t(label)}
+                  </NavLink>
+                ))}
+              </nav>
+              <AccountMenu />
+            </>
+          ) : (
+            <Button component={Link} variant="outline" to={`/login?redirect=${encodeURIComponent(pathname + search)}`}>{t("home.login.submit")}</Button>
+          )}
         </div>
       </header>
       <main id="content" className={classes.main} tabIndex={-1}>

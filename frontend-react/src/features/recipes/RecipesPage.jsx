@@ -1,14 +1,18 @@
 import { Button, Group, Skeleton, Stack, Text, TextInput } from "@mantine/core";
-import { useDebouncedValue } from "@mantine/hooks";
-import { mdiMagnify } from "@mdi/js";
+import { useDebouncedValue, useDisclosure, useLocalStorage } from "@mantine/hooks";
+import { mdiMagnify, mdiTune } from "@mdi/js";
+import { useState } from "react";
 import { useSearchParams } from "react-router";
-import { useCategories, useRecipes } from "../../api/recipes.js";
+import { useFilterOptions, useRecipes } from "../../api/recipes.js";
+import { useUser } from "../../api/user.js";
 import { t } from "../../i18n/i18n.js";
+import { changeFilters, countFilters, readFilters, toQuery } from "../../lib/recipeFilters.js";
 import { RecipeGrid } from "../../shared/RecipeCard.jsx";
 import cardClasses from "../../shared/RecipeCard.module.css";
 import { Icon } from "../../ui/Icon.jsx";
 import { Message, PageState } from "../../ui/PageState.jsx";
 import { PageTitle } from "../../ui/PageTitle.jsx";
+import { Filters } from "./Filters.jsx";
 
 const skeleton = (
   <div className={cardClasses.grid}>
@@ -18,30 +22,38 @@ const skeleton = (
 
 export function RecipesPage() {
   const [params, setParams] = useSearchParams();
+  const [sort, setSort] = useLocalStorage({ key: "mealie.recipes.sort", defaultValue: "name", getInitialValueInEffect: false });
+  // One order for the whole visit, or the next page would repeat recipes
+  const [seed] = useState(() => String(Math.random()));
+  const [filtersOpen, { toggle: toggleFilters }] = useDisclosure(false);
+  const userId = useUser()?.id;
   const search = params.get("search") ?? "";
-  const category = params.get("category") ?? "";
   const [phrase] = useDebouncedValue(search.trim(), 300);
-  const recipes = useRecipes({ search: phrase, category });
+  const filters = readFilters(params);
+  const active = countFilters(filters);
+  const recipes = useRecipes(toQuery(params, { search: phrase, sort, seed, userId }));
 
-  const setParam = (name, value) => setParams((current) => {
-    const next = new URLSearchParams(current);
-    if (value) next.set(name, value);
-    else next.delete(name);
-    return next;
-  }, { replace: true, preventScrollReset: true });
+  const change = changes => setParams(current => changeFilters(current, changes), { replace: true, preventScrollReset: true });
 
   return (
     <Stack gap="lg">
       <PageTitle>{t("home.nav.recipes")}</PageTitle>
-      <TextInput
-        type="search"
-        label={t("home.recipes.search")}
-        value={search}
-        onChange={event => setParam("search", event.currentTarget.value)}
-        leftSection={<Icon path={mdiMagnify} />}
-        maw="var(--width-text)"
-      />
-      <Categories selected={category} onSelect={slug => setParam("category", slug)} />
+      <Group gap="sm" align="flex-end">
+        <TextInput
+          type="search"
+          label={t("home.recipes.search")}
+          value={search}
+          onChange={event => change({ search: event.currentTarget.value })}
+          leftSection={<Icon path={mdiMagnify} />}
+          flex="1 1 14rem"
+          maw="var(--width-text)"
+        />
+        <Button variant={active > 0 ? "light" : "default"} leftSection={<Icon path={mdiTune} />} aria-expanded={filtersOpen} aria-controls="filters" onClick={toggleFilters}>
+          {active > 0 ? t("home.recipes.filters-active", { n: active }) : t("home.recipes.filters")}
+        </Button>
+      </Group>
+      {filtersOpen ? <Filters filters={filters} onChange={change} sort={phrase ? null : sort} onSort={setSort} onReset={() => setParams({}, { replace: true })} /> : null}
+      <Categories selected={filters.categories} onSelect={categories => change({ categories })} />
       <PageState query={recipes} skeleton={skeleton}>
         {({ pages }) => pages[0].total > 0 ? (
           <>
@@ -53,7 +65,7 @@ export function RecipesPage() {
               </Button>
             ) : null}
           </>
-        ) : <NoRecipes filtered={!!(phrase || category)} onReset={() => setParams({}, { replace: true })} />}
+        ) : <NoRecipes filtered={!!phrase || active > 0} onReset={() => setParams({}, { replace: true })} />}
       </PageState>
     </Stack>
   );
@@ -72,12 +84,13 @@ function NoRecipes({ filtered, onReset }) {
 
 /** Only a filter, so the page works without it when it cannot load. */
 function Categories({ selected, onSelect }) {
-  const { data: categories = [] } = useCategories();
+  const { data: categories = [] } = useFilterOptions("categories");
   if (categories.length === 0) return null;
+  const isSelected = id => (id ? selected.includes(id) : selected.length === 0);
   return (
     <Group gap="xs">
-      {[{ slug: "", name: t("home.recipes.all") }, ...categories].map(({ slug, name }) => (
-        <Button key={slug} variant={slug === selected ? "light" : "default"} aria-pressed={slug === selected} onClick={() => onSelect(slug)}>
+      {[{ id: "", name: t("home.recipes.all") }, ...categories].map(({ id, name }) => (
+        <Button key={id} variant={isSelected(id) ? "light" : "default"} aria-pressed={isSelected(id)} onClick={() => onSelect(id ? [id] : [])}>
           {name}
         </Button>
       ))}
