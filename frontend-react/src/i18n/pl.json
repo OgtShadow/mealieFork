@@ -85,7 +85,23 @@
       "lose-changes": "Wszystko zapisane | {n} zmiana na liście zakupów nie jest jeszcze zapisana i przepadnie. | {n} zmiany na liście zakupów nie są jeszcze zapisane i przepadną. | {n} zmian na liście zakupów nie jest jeszcze zapisanych i przepadnie.",
       "choose-ingredients": "Odznacz to, co macie w domu.",
       "added-to": "Dodano do: {name}",
-      "open-list": "Otwórz listę"
+      "open-list": "Otwórz listę",
+      "order-items": "Zmień kolejność produktów",
+      "order-labels-text": "Ułóż etykiety tak, jak stoją półki w sklepie.",
+      "copy": "Kopiuj listę",
+      "copy-format": "Format",
+      "copy-text": "Zwykły tekst",
+      "copy-left": "Produkty do kupienia",
+      "change-owner": "Zmień właściciela",
+      "owner-text": "Lista zostanie widoczna dla wszystkich domowników.",
+      "recipes": "Przepisy na liście",
+      "remove-recipe": "Zdejmij przepis z listy",
+      "remove-recipe-name": "Zdejmij z listy: {name}",
+      "remove-recipe-text": "Z listy znikną składniki przepisu „{name}”. Zostanie to, co jest w koszyku albo potrzebne do innych przepisów.",
+      "search": "Szukaj na liście",
+      "close-search": "Zamknij szukanie",
+      "found": "Nic nie pasuje | Znaleziono {n} produkt | Znaleziono {n} produkty | Znaleziono {n} produktów",
+      "uncheck-text": "Brak produktów | Na listę do kupienia wróci {n} produkt. | Na listę do kupienia wrócą {n} produkty. | Na listę do kupienia wróci {n} produktów."
     },
     "plan": {
       "title": "Najbliższe 7 dni",
@@ -131,6 +147,11 @@
       "expired-title": "Ten link już nie działa",
       "expired-text": "Link wygasł albo ktoś go usunął. Poproś o nowy.",
       "confirm": "Na pewno usunąć?"
+    },
+    "order": {
+      "up": "Przenieś wyżej: {name}",
+      "down": "Przenieś niżej: {name}",
+      "moved": "{name}: miejsce {place} z {count}"
     }
   }
 }

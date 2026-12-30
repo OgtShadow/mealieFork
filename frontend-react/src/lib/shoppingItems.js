@@ -14,6 +14,49 @@ export function arrangeItems(items, labelSettings = []) {
   return { groups, inCart: items.filter(item => item.checked).toSorted(byChange) };
 }
 
+/** The new positions for items in the order of the array: [{ item, position }], only where one changes. */
+export function moveItems(items) {
+  // Use the same places again, so the items stay in order with the ones that were added in the meantime
+  const places = items.map(item => item.position ?? 0).toSorted((a, b) => a - b);
+  let last = -1;
+  return items
+    .map((item, index) => ({ item, position: last = Math.max(places[index], last + 1) }))
+    .filter(({ item, position }) => item.position !== position);
+}
+
+/** Lower case and without accents, so "zolty" finds "Żółty". */
+const simplify = text => text.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replaceAll("ł", "l");
+
+/** True when the text has every word that people look for. */
+export function matches(text, search) {
+  const simple = simplify(text);
+  return simplify(search).split(/\s+/).every(word => simple.includes(word));
+}
+
+/** The groups from arrangeItems as text. `print` gives the text of one item, `other` names the items without a label. */
+export function listAsText(groups, { markdown, other, print }) {
+  const heading = (label) => {
+    // One heading over everything would say nothing
+    if (groups.length === 1 && !label) return [];
+    const name = label?.name ?? other;
+    return [markdown ? `# ${name}` : `[${name}]`];
+  };
+  return groups
+    .map(({ label, items }) => [...heading(label), ...items.map(item => (markdown ? `- [ ] ${print(item)}` : print(item)))].join("\n"))
+    .join("\n\n");
+}
+
+/**
+ * The recipes that are used inside a recipe, at any depth: [{ recipeId, scale }]. The server puts their
+ * ingredients on a list under their own ids, with the same scale as here.
+ */
+export function innerRecipes(ingredients = [], scale = 1) {
+  return ingredients.filter(({ referencedRecipe }) => referencedRecipe).flatMap(({ quantity, referencedRecipe }) => {
+    const innerScale = (quantity || 1) * scale;
+    return [{ recipeId: referencedRecipe.id, scale: innerScale }, ...innerRecipes(referencedRecipe.recipeIngredient, innerScale)];
+  });
+}
+
 /** The list to open: the one used last on this device, then the user's own, then any. */
 export const chooseList = (lists, lastId, userId) =>
   lists.find(list => list.id === lastId) ?? lists.find(list => list.userId === userId) ?? lists[0];

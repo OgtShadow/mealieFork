@@ -1,0 +1,67 @@
+import { Button, Group, Modal, Stack, Text } from "@mantine/core";
+import { useState } from "react";
+import { useItemActions, useOrderLabels } from "../../api/shopping.js";
+import { t } from "../../i18n/i18n.js";
+import { arrangeItems, moveItems } from "../../lib/shoppingItems.js";
+import { ErrorText } from "../../ui/ErrorText.jsx";
+import { OrderList } from "../../ui/OrderList.jsx";
+import { itemText } from "./itemText.js";
+
+/** Sets the order of the labels, as the shelves go in the shop, or of the items under each label. */
+export function OrderDialog({ list, what, onClose }) {
+  return (
+    <Modal
+      opened={!!what}
+      onClose={onClose}
+      title={t(what === "labels" ? "shopping-list.reorder-labels" : "home.shopping.order-items")}
+      closeButtonProps={{ "aria-label": t("general.close") }}
+    >
+      {what === "labels" ? <Labels list={list} onDone={onClose} /> : null}
+      {what === "items" ? <Items list={list} onDone={onClose} /> : null}
+    </Modal>
+  );
+}
+
+const sortBy = (rows, ids) => ids.map(id => rows.find(row => row.id === id));
+
+function Labels({ list, onDone }) {
+  // A copy, because the list refreshes itself while people work on the order
+  const [settings, setSettings] = useState(() => list.labelSettings.toSorted((a, b) => a.position - b.position));
+  const save = useOrderLabels();
+  return (
+    <Stack gap="md">
+      <Text>{t("home.shopping.order-labels-text")}</Text>
+      <OrderList
+        rows={settings.map(({ id, label }) => ({ id, name: label.name, color: label.color }))}
+        onMove={ids => setSettings(sortBy(settings, ids))}
+      />
+      {save.isError ? <ErrorText>{t("home.shopping.needs-connection")}</ErrorText> : null}
+      <SaveButton loading={save.isPending} onClick={() => save.mutate({ id: list.id, settings }, { onSuccess: onDone })} />
+    </Stack>
+  );
+}
+
+function Items({ list, onDone }) {
+  const [groups, setGroups] = useState(() => arrangeItems(list.listItems, list.labelSettings).groups);
+  const actions = useItemActions(list);
+  const save = () => {
+    groups.flatMap(({ items }) => moveItems(items)).forEach(({ item, position }) => actions.update(item, { position }));
+    onDone();
+  };
+  return (
+    <Stack gap="md">
+      {groups.map(({ label, items }, index) => (
+        <section key={label?.id ?? ""}>
+          <Text component="h3" fw="bold">{label?.name ?? t("home.shopping.other")}</Text>
+          <OrderList
+            rows={items.map(item => ({ id: item.id, name: itemText(item) }))}
+            onMove={ids => setGroups(groups.with(index, { label, items: sortBy(items, ids) }))}
+          />
+        </section>
+      ))}
+      <SaveButton onClick={save} />
+    </Stack>
+  );
+}
+
+const SaveButton = props => <Group justify="flex-end"><Button {...props}>{t("general.save")}</Button></Group>;

@@ -55,6 +55,8 @@ export const theme = createTheme({
     MultiSelect: { defaultProps: { size: "md" }, styles: { ...INPUT_STYLES, option: OPTION_STYLES } },
     Checkbox: { defaultProps: { size: "md", radius: "sm", iconColor: "var(--color-on-primary)" } },
     Switch: { defaultProps: { size: "md" }, styles: { body: { alignItems: "center" }, label: { paddingBlock: "var(--space-3)" } } },
+    SegmentedControl: { defaultProps: { size: "md" }, styles: { label: { display: "grid", placeItems: "center", minHeight: "var(--size-touch)", whiteSpace: "normal" } } },
+    Title: { styles: { root: { overflowWrap: "anywhere" } } },
     Badge: { defaultProps: { variant: "light", size: "lg" } },
     Card: { defaultProps: { radius: "lg", withBorder: true } },
     Menu: { styles: { item: { minHeight: "var(--size-touch)", fontSize: "var(--text-md)" } } },

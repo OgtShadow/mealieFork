@@ -13,6 +13,7 @@ const ITEMS = "/api/households/shopping/items";
 let items;
 let down;
 let refused;
+let recipes;
 let calls;
 
 /** A server that keeps one list. `down` cuts the connection, `refused` makes it refuse every change. */
@@ -22,18 +23,24 @@ beforeEach(() => {
   setCookie(makeToken("u1"));
   startSession();
   [down, refused] = [false, false];
+  recipes = [];
   items = [{ id: "milk", note: "milk", quantity: 1, checked: false, position: 0 }];
   calls = fakeServer(({ method, url, data }) => {
     if (url === "/api/users/self") return [200, { id: "u1", username: "anna", groupSlug: "home" }];
     if (!url.startsWith("/api/households/shopping")) return [200, {}];
     if (down) return [0];
-    if (url === `${LISTS}/l1`) return [200, { id: "l1", name: "Shop", listItems: items, labelSettings: [], recipeReferences: [] }];
+    if (url === `${LISTS}/l1`) return [200, { id: "l1", name: "Shop", listItems: items, labelSettings: [], recipeReferences: recipes }];
     if (method === "get" && url.startsWith(ITEMS)) {
       const item = items.find(({ id }) => url.endsWith(id));
       return item ? [200, item] : [404];
     }
     if (method === "get") return [200, { items: [{ id: "l1", name: "Shop", recipeReferences: [] }] }];
     if (refused) return [422];
+    if (url.endsWith("/delete")) {
+      recipes = [];
+      items = items.filter(item => item.checked);
+      return [200, {}];
+    }
     if (method === "post") items = [...items, JSON.parse(data)];
     if (method === "put") items = items.map(item => (url.endsWith(item.id) ? JSON.parse(data) : item));
     if (method === "delete") items = items.filter(item => !url.includes(item.id));
@@ -104,4 +111,61 @@ test("sign-out leaves nothing for the next person", async () => {
   enqueue("u1", { listId: "l1", itemId: "tea", type: "create", changes: { note: "tea" } });
   await signOut();
   expect(readQueue("u1")).toEqual([]);
+});
+
+const openMenuItem = async (name) => {
+  await userEvent.click(await screen.findByRole("button", { name: t("home.shopping.lists") }));
+  await userEvent.click(await screen.findByRole("menuitem", { name }));
+};
+
+test("reorders items with the buttons", async () => {
+  items = [...items, { id: "tea", note: "tea", quantity: 0, checked: false, position: 1 }];
+  openApp("/shopping-lists/l1");
+  await openMenuItem(t("home.shopping.order-items"));
+  const dialog = await screen.findByRole("dialog");
+  await userEvent.click(within(dialog).getByRole("button", { name: t("home.order.down", { name: "tea" }) }));
+  await userEvent.click(within(dialog).getByRole("button", { name: t("home.order.up", { name: "tea" }) }));
+  expect(within(dialog).getByText(t("home.order.moved", { name: "tea", place: 1, count: 2 }))).toBeTruthy();
+  await userEvent.click(within(dialog).getByRole("button", { name: t("general.save") }));
+  await waitFor(() => expect(items).toMatchObject([{ id: "milk", position: 1 }, { id: "tea", position: 0 }]));
+});
+
+test("search hides the actions for the whole cart, and a new item closes it", async () => {
+  items = [...items, { id: "tea", note: "tea", quantity: 0, checked: true }];
+  openApp("/shopping-lists/l1");
+  expect(await screen.findByRole("button", { name: t("shopping-list.uncheck-all-items") })).toBeTruthy();
+  await userEvent.click(screen.getByRole("button", { name: t("home.shopping.search") }));
+  await userEvent.type(screen.getByRole("searchbox"), "tea");
+  expect(screen.queryByRole("checkbox", { name: /milk/ })).toBeNull();
+  expect(screen.queryByRole("button", { name: t("home.shopping.remove-checked") })).toBeNull();
+  await add("salt");
+  expect(screen.queryByRole("searchbox")).toBeNull();
+  expect(screen.getByRole("checkbox", { name: /milk/ })).toBeTruthy();
+});
+
+test("unchecks everything after a question", async () => {
+  items = [{ ...items[0], checked: true }];
+  openApp("/shopping-lists/l1");
+  await userEvent.click(await screen.findByRole("button", { name: t("shopping-list.uncheck-all-items") }));
+  await userEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: t("shopping-list.uncheck-all-items") }));
+  await waitFor(() => expect(items[0].checked).toBe(false));
+});
+
+test("takes a recipe off only after the server knows what is in the cart", async () => {
+  recipes = [{ id: "ref", recipeId: "r1", recipeQuantity: 2, recipe: { id: "r1", name: "Soup", slug: "soup" } }];
+  openApp("/shopping-lists/l1");
+  const removeSoup = async () => {
+    await userEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: t("home.shopping.remove-recipe") }));
+  };
+  const milk = await screen.findByRole("checkbox", { name: /milk/ });
+  down = true;
+  await userEvent.click(milk);
+  await userEvent.click(screen.getByRole("button", { name: t("home.shopping.remove-recipe-name", { name: "Soup" }) }));
+  await removeSoup();
+  expect(await screen.findByText(t("home.shopping.needs-connection"))).toBeTruthy();
+  expect(calls.some(call => call.endsWith("/delete"))).toBe(false);
+  down = false;
+  await removeSoup();
+  await waitFor(() => expect(recipes).toEqual([]));
+  expect(items).toMatchObject([{ id: "milk", checked: true }]);
 });

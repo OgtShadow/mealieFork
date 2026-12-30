@@ -111,6 +111,16 @@
   font-size: var(--text-sm);
 }
 
+.recipe {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+  min-height: var(--size-touch);
+  color: var(--color-primary);
+  overflow-wrap: anywhere;
+}
+
 .quantity {
   flex: none;
   color: var(--color-text-muted);

@@ -1,12 +1,13 @@
 import { ActionIcon, Button, Group, Modal, Select, Stack, Text, TextInput } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { mdiDeleteOutline } from "@mdi/js";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useHref } from "react-router";
 import { sharedRecipePath } from "../../api/paths.js";
 import { useCreateShareLink, useDeleteShareLink, useShareLinks } from "../../api/share.js";
 import { useUser } from "../../api/user.js";
 import { formatDate, t } from "../../i18n/i18n.js";
+import { CopyButton } from "../../ui/CopyButton.jsx";
 import { ErrorText } from "../../ui/ErrorText.jsx";
 import { Icon } from "../../ui/Icon.jsx";
 import { PageState } from "../../ui/PageState.jsx";
@@ -60,18 +61,15 @@ function ShareLinks({ recipeId }) {
 
 function ShareLink({ link, removing, onRemove }) {
   const { groupSlug } = useUser();
-  const [copied, setCopied] = useState(false);
+  const addressRef = useRef(null);
   const [confirming, setConfirming] = useState(false);
   const address = window.location.origin + useHref(sharedRecipePath(groupSlug, link.id));
   const label = t("home.share.until", { date: formatDate(link.expiresAt) });
 
-  // The clipboard works only on https, and a home server may use http. Then people copy from the field.
-  const copy = () => navigator.clipboard.writeText(address).then(() => setCopied(true), () => {});
-
   return (
     <li className={classes.link}>
-      <TextInput label={label} value={address} readOnly onFocus={event => event.currentTarget.select()} flex="1 1 10rem" />
-      {navigator.clipboard ? <Button variant="outline" onClick={copy}><span role="status">{t(copied ? "home.share.copied" : "general.copy")}</span></Button> : null}
+      <TextInput ref={addressRef} label={label} value={address} readOnly onFocus={event => event.currentTarget.select()} flex="1 1 10rem" />
+      <CopyButton fieldRef={addressRef} variant="outline" />
       {confirming
         ? <Button color="danger" variant="outline" autoFocus loading={removing} onClick={onRemove} onBlur={() => setConfirming(false)}>{t("home.share.confirm")}</Button>
         : <ActionIcon color="danger" aria-label={t("home.share.delete")} onClick={() => setConfirming(true)}><Icon path={mdiDeleteOutline} /></ActionIcon>}

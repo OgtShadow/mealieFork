@@ -1,12 +1,12 @@
 import { ActionIcon, Button, Checkbox, Group, Stack, Text, TextInput } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
-import { mdiPencilOutline } from "@mdi/js";
+import { mdiClose, mdiMagnify, mdiPencilOutline } from "@mdi/js";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import { rememberList, useItemActions, useShoppingList, useSyncState } from "../../api/shopping.js";
 import { locale, t } from "../../i18n/i18n.js";
 import { ingredientParts } from "../../lib/quantity.js";
-import { arrangeItems } from "../../lib/shoppingItems.js";
+import { arrangeItems, matches } from "../../lib/shoppingItems.js";
 import { SafeInlineMarkdown } from "../../shared/SafeMarkdown.jsx";
 import { ConfirmDialog } from "../../ui/ConfirmDialog.jsx";
 import { Icon } from "../../ui/Icon.jsx";
@@ -14,6 +14,8 @@ import { Message, PageState } from "../../ui/PageState.jsx";
 import { PageTitle } from "../../ui/PageTitle.jsx";
 import { ItemEditor } from "./ItemEditor.jsx";
 import { ListMenu } from "./ListMenu.jsx";
+import { ListRecipes } from "./ListRecipes.jsx";
+import { itemText } from "./itemText.js";
 import classes from "./ShoppingPage.module.css";
 
 export function ShoppingPage() {
@@ -28,9 +30,15 @@ export function ShoppingPage() {
 function ShoppingList({ list, offline }) {
   const actions = useItemActions(list);
   const [editedId, setEditedId] = useState(null);
-  const { groups, inCart } = arrangeItems(list.listItems, list.labelSettings);
-  const left = list.listItems.length - inCart.length;
+  // null: the search is closed
+  const [search, setSearch] = useState(null);
+  const searching = !!search?.trim();
   const recipeNames = new Map(list.recipeReferences.map(({ recipeId, recipe }) => [recipeId, recipe.name]));
+  const isFound = item =>
+    matches([itemText(item), ...(item.recipeReferences ?? []).map(({ recipeId }) => recipeNames.get(recipeId))].join(" "), search.trim());
+  const shown = searching ? list.listItems.filter(isFound) : list.listItems;
+  const { groups, inCart } = arrangeItems(shown, list.labelSettings);
+  const left = list.listItems.filter(item => !item.checked).length;
   const listProps = { recipeNames, onEdit: setEditedId, onCheck: (item, checked) => actions.update(item, { checked }) };
 
   useEffect(() => rememberList(list.id), [list.id]);
@@ -39,19 +47,44 @@ function ShoppingList({ list, offline }) {
     <Stack gap="lg" className={classes.page}>
       <Group justify="space-between" align="flex-start" gap="sm">
         <PageTitle>{list.name || t("shopping-list.shopping-list")}</PageTitle>
-        <ListMenu list={list} />
+        <Group gap="xs">
+          <ActionIcon aria-label={t(search === null ? "home.shopping.search" : "home.shopping.close-search")} onClick={() => setSearch(search === null ? "" : null)}>
+            <Icon path={search === null ? mdiMagnify : mdiClose} />
+          </ActionIcon>
+          <ListMenu list={list} />
+        </Group>
       </Group>
       <SyncState offline={offline} onDrop={actions.dropRejected} />
-      <AddItem onAdd={actions.add} />
-      <Text c="dimmed" role="status">{t(list.listItems.length > 0 ? "home.shopping.left" : "home.shopping.empty", left)}</Text>
+      {search === null ? null : (
+        <TextInput
+          type="search"
+          autoFocus
+          label={t("home.shopping.search")}
+          value={search}
+          onChange={event => setSearch(event.currentTarget.value)}
+          onKeyDown={event => event.key === "Escape" && setSearch(null)}
+        />
+      )}
+      {/* The search could hide the new item */}
+      <AddItem onAdd={(name) => { actions.add(name); setSearch(null); }} />
+      <Text c="dimmed" role="status">
+        {searching ? t("home.shopping.found", shown.length) : t(list.listItems.length > 0 ? "home.shopping.left" : "home.shopping.empty", left)}
+      </Text>
       {groups.map(({ label, items }) => (
         <ItemList key={label?.id ?? ""} title={label?.name ?? t("home.shopping.other")} color={label?.color} items={items} {...listProps} />
       ))}
       {inCart.length > 0 ? (
         <ItemList title={t("home.shopping.in-cart")} items={inCart} {...listProps}>
-          <RemoveChecked count={inCart.length} onRemove={() => actions.remove(inCart)} />
+          {/* These work on all checked items, also on the ones that the search hides */}
+          {searching ? null : (
+            <Group gap="sm" mt="md">
+              <Uncheck count={inCart.length} onUncheck={() => inCart.forEach(item => actions.update(item, { checked: false }))} />
+              <RemoveChecked count={inCart.length} onRemove={() => actions.remove(inCart)} />
+            </Group>
+          )}
         </ItemList>
       ) : null}
+      {searching ? null : <ListRecipes list={list} />}
       <ItemEditor
         item={list.listItems.find(item => item.id === editedId)}
         labels={list.labelSettings.map(({ label }) => label)}
@@ -110,11 +143,29 @@ function AddItem({ onAdd }) {
   );
 }
 
+function Uncheck({ count, onUncheck }) {
+  const [opened, { open, close }] = useDisclosure(false);
+  return (
+    <>
+      <Button variant="outline" onClick={open}>{t("shopping-list.uncheck-all-items")}</Button>
+      <ConfirmDialog
+        opened={opened}
+        title={t("shopping-list.uncheck-all-items")}
+        text={t("home.shopping.uncheck-text", count)}
+        action={t("shopping-list.uncheck-all-items")}
+        color="brand"
+        onConfirm={() => { close(); onUncheck(); }}
+        onClose={close}
+      />
+    </>
+  );
+}
+
 function RemoveChecked({ count, onRemove }) {
   const [opened, { open, close }] = useDisclosure(false);
   return (
     <>
-      <Button variant="outline" color="danger" mt="md" onClick={open}>{t("home.shopping.remove-checked")}</Button>
+      <Button variant="outline" color="danger" onClick={open}>{t("home.shopping.remove-checked")}</Button>
       <ConfirmDialog
         opened={opened}
         title={t("home.shopping.remove-checked")}
@@ -138,7 +189,6 @@ function ItemList({ title, color, items, recipeNames, onCheck, onEdit, children 
       <ul className={classes.list}>
         {items.map((item) => {
           const { amount, name, note } = ingredientParts(item, 1, locale);
-          const text = [name, note].filter(Boolean).join(" ");
           const recipes = (item.recipeReferences ?? []).map(({ recipeId }) => recipeNames.get(recipeId)).filter(Boolean).join(", ");
           return (
             <li key={item.id} className={classes.item} data-checked={item.checked}>
@@ -157,7 +207,7 @@ function ItemList({ title, color, items, recipeNames, onCheck, onEdit, children 
                   </>
                 )}
               />
-              <ActionIcon aria-label={t("home.shopping.edit-item", { name: text })} onClick={() => onEdit(item.id)}><Icon path={mdiPencilOutline} /></ActionIcon>
+              <ActionIcon aria-label={t("home.shopping.edit-item", { name: itemText(item) })} onClick={() => onEdit(item.id)}><Icon path={mdiPencilOutline} /></ActionIcon>
             </li>
           );
         })}

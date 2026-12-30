@@ -3,11 +3,14 @@ import { mdiChevronDown } from "@mdi/js";
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { listPath } from "../../api/paths.js";
-import { useCreateList, useDeleteList, useRenameList, useShoppingLists } from "../../api/shopping.js";
+import { useCreateList, useDeleteList, useShoppingLists, useUpdateList } from "../../api/shopping.js";
 import { t } from "../../i18n/i18n.js";
 import { ConfirmDialog } from "../../ui/ConfirmDialog.jsx";
 import { ErrorText } from "../../ui/ErrorText.jsx";
 import { Icon } from "../../ui/Icon.jsx";
+import { CopyDialog } from "./CopyDialog.jsx";
+import { OrderDialog } from "./OrderDialog.jsx";
+import { OwnerDialog } from "./OwnerDialog.jsx";
 
 /** Switches between the lists and changes them. */
 export function ListMenu({ list }) {
@@ -16,6 +19,7 @@ export function ListMenu({ list }) {
   const navigate = useNavigate();
   const remove = useDeleteList();
   const close = () => setDialog(null);
+  const waiting = list.listItems.filter(item => !item.checked).length;
 
   return (
     <>
@@ -28,8 +32,13 @@ export function ListMenu({ list }) {
             {lists.map(({ id, name }) => <Menu.RadioItem key={id} value={id} closeMenuOnClick>{name || t("shopping-list.shopping-list")}</Menu.RadioItem>)}
           </Menu.RadioGroup>
           <Menu.Divider />
+          {waiting > 1 ? <Menu.Item onClick={() => setDialog("items")}>{t("home.shopping.order-items")}</Menu.Item> : null}
+          {list.labelSettings.length > 1 ? <Menu.Item onClick={() => setDialog("labels")}>{t("shopping-list.reorder-labels")}</Menu.Item> : null}
+          {waiting > 0 ? <Menu.Item onClick={() => setDialog("copy")}>{t("home.shopping.copy")}</Menu.Item> : null}
+          {waiting > 0 || list.labelSettings.length > 1 ? <Menu.Divider /> : null}
           <Menu.Item onClick={() => setDialog("new")}>{t("shopping-list.new-list")}</Menu.Item>
           <Menu.Item onClick={() => setDialog("rename")}>{t("home.shopping.rename")}</Menu.Item>
+          <Menu.Item onClick={() => setDialog("owner")}>{t("home.shopping.change-owner")}</Menu.Item>
           <Menu.Item color="danger" onClick={() => setDialog("delete")}>{t("home.shopping.delete-list")}</Menu.Item>
         </Menu.Dropdown>
       </Menu>
@@ -41,6 +50,9 @@ export function ListMenu({ list }) {
       >
         <ListNameForm list={dialog === "rename" ? list : null} onDone={close} />
       </Modal>
+      <OrderDialog list={list} what={dialog === "labels" || dialog === "items" ? dialog : null} onClose={close} />
+      <CopyDialog list={list} opened={dialog === "copy"} onClose={close} />
+      <OwnerDialog list={list} opened={dialog === "owner"} onClose={close} />
       <ConfirmDialog
         opened={dialog === "delete"}
         title={t("home.shopping.delete-list")}
@@ -60,14 +72,14 @@ export function ListNameForm({ list, onDone }) {
   const [name, setName] = useState(list?.name ?? "");
   const navigate = useNavigate();
   const create = useCreateList();
-  const rename = useRenameList();
+  const rename = useUpdateList();
   const save = list ? rename : create;
 
   const submit = (event) => {
     event.preventDefault();
     const text = name.trim();
     if (!text) return;
-    if (list) rename.mutate({ id: list.id, name: text }, { onSuccess: onDone });
+    if (list) rename.mutate({ id: list.id, changes: { name: text } }, { onSuccess: onDone });
     else create.mutate(text, { onSuccess: ({ id }) => { onDone?.(); navigate(listPath(id)); } });
   };
 

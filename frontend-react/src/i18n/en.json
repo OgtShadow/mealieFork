@@ -85,7 +85,23 @@
       "lose-changes": "Everything is saved | {n} change to the shopping list is not saved yet and will be lost. | {n} changes to the shopping list are not saved yet and will be lost.",
       "choose-ingredients": "Uncheck what you have at home.",
       "added-to": "Added to: {name}",
-      "open-list": "Open the list"
+      "open-list": "Open the list",
+      "order-items": "Reorder items",
+      "order-labels-text": "Put the labels in the order of the shelves in the shop.",
+      "copy": "Copy the list",
+      "copy-format": "Format",
+      "copy-text": "Plain text",
+      "copy-left": "Items to buy",
+      "change-owner": "Change the owner",
+      "owner-text": "Everyone in the household will still see the list.",
+      "recipes": "Recipes on the list",
+      "remove-recipe": "Take the recipe off the list",
+      "remove-recipe-name": "Take off the list: {name}",
+      "remove-recipe-text": "The ingredients of \"{name}\" will be gone from the list. What is in the cart or needed for other recipes will stay.",
+      "search": "Search the list",
+      "close-search": "Close the search",
+      "found": "Nothing matches | Found {n} item | Found {n} items",
+      "uncheck-text": "No items | {n} item will go back to the items to buy. | {n} items will go back to the items to buy."
     },
     "plan": {
       "title": "Next 7 days",
@@ -131,6 +147,11 @@
       "expired-title": "This link no longer works",
       "expired-text": "The link expired or someone deleted it. Ask for a new one.",
       "confirm": "Delete for sure?"
+    },
+    "order": {
+      "up": "Move up: {name}",
+      "down": "Move down: {name}",
+      "moved": "{name}: place {place} of {count}"
     }
   }
 }
