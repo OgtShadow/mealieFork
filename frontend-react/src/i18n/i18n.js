@@ -1,4 +1,5 @@
 import { compile, createCoreContext, registerMessageCompiler, registerMessageResolver, resolveValue, translate } from "@intlify/core-base";
+import { toLocalDate } from "../lib/days.js";
 import { pluralIndex } from "./plural.js";
 
 const STORAGE_KEY = "mealie.locale";
@@ -42,15 +43,12 @@ export function setLocale(next) {
 const weekday = new Intl.DateTimeFormat(locale, { weekday: "long" });
 const dayMonth = new Intl.DateTimeFormat(locale, { day: "numeric", month: "long" });
 
-/** Reads an API date (YYYY-MM-DD) as a local day. `new Date(text)` would read it as UTC. */
-function toLocalDate(text) {
-  const [year, month, day] = text.split("-").map(Number);
-  return new Date(year, month - 1, day);
-}
-
 export const formatWeekday = date => weekday.format(toLocalDate(date));
 const fullDate = new Intl.DateTimeFormat(locale, { dateStyle: "long" });
 
 /** A moment from the API as a local day with the year */
 export const formatDate = moment => fullDate.format(new Date(moment));
 export const formatDay = date => dayMonth.format(toLocalDate(date));
+
+/** "28 grudnia – 3 stycznia" */
+export const formatDays = (start, end) => dayMonth.formatRange(toLocalDate(start), toLocalDate(end));

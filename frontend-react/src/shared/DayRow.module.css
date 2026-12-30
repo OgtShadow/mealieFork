@@ -33,12 +33,18 @@
   text-transform: uppercase;
 }
 
+/* An entry is over this day while people drag it */
+.day[data-over="true"] {
+  background: var(--color-primary-soft);
+}
+
 .day[data-today="true"] .weekday {
   color: var(--color-primary);
 }
 
 .date,
 .type,
+.text,
 .empty {
   color: var(--color-text-muted);
   font-size: var(--text-sm);
@@ -49,8 +55,18 @@
   gap: var(--space-2);
 }
 
-.type {
+.meal {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.type,
+.text {
   display: block;
+}
+
+.text {
+  white-space: pre-line;
 }
 
 .recipe {

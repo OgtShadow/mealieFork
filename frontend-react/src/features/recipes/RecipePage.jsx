@@ -12,6 +12,7 @@ import { RecipeImage } from "../../shared/RecipeCard.jsx";
 import { SafeMarkdown } from "../../shared/SafeMarkdown.jsx";
 import { Message, PageState } from "../../ui/PageState.jsx";
 import { PageTitle } from "../../ui/PageTitle.jsx";
+import { AddToPlan } from "./AddToPlan.jsx";
 import { AddToShopping } from "./AddToShopping.jsx";
 import { Amount } from "./Amount.jsx";
 import { Extras } from "./Extras.jsx";
@@ -45,12 +46,17 @@ export function Recipe({ recipe }) {
 
   // Many imported recipes do not say how much they give
   const base = recipe.recipeServings || recipe.recipeYieldQuantity || 1;
-  const [amount, setAmount] = useState(base);
+  // The meal plan opens a recipe with its planned scale
+  const [amount, setAmount] = useState(() => base * (Number(params.get("scale")) > 0 ? Number(params.get("scale")) : 1));
   const scale = amount / base;
 
   const toggleCooking = () => {
     if (cooking) checks.clear();
-    setParams(cooking ? {} : { cook: "1" }, { replace: true });
+    setParams((current) => {
+      if (cooking) current.delete("cook");
+      else current.set("cook", "1");
+      return current;
+    }, { replace: true });
   };
 
   return (
@@ -66,6 +72,7 @@ export function Recipe({ recipe }) {
             </Button>
             {/* The key brings the button back when the recipe was added with another amount */}
             {own && !cooking ? <AddToShopping key={scale} recipe={recipe} scale={scale} /> : null}
+            {own && !cooking ? <AddToPlan recipe={recipe} scale={scale} /> : null}
             {own && !cooking ? <ShareButton recipe={recipe} /> : null}
           </Group>
         </Stack>

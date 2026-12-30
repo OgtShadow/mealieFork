@@ -6,6 +6,7 @@ import { loadMessages } from "../i18n/i18n.js";
 window.matchMedia = query => ({ matches: false, media: query, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} });
 window.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} };
 window.scrollTo = vi.fn();
+Element.prototype.scrollIntoView = vi.fn();
 
 await loadMessages();
 afterEach(cleanup);
