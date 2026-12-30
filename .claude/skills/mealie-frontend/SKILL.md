@@ -8,12 +8,19 @@ description: How to write the new Mealie frontend in frontend-react/ — React w
 Ten skill opisuje, jak pisać kod w `frontend-react/`. Kolejność prac i decyzje autora są w lokalnym planie
 `dev/plans/` (plik `FRONTEND_PLAN`). Gdy kod i skill się różnią, ustal, co jest prawdą, i popraw jedno z nich.
 
-**Stan:** gotowe są tokeny, motyw, nawigacja, tłumaczenia i układ głównych ekranów. API nie jest podłączone
-(`src/api/client.js` zwraca błąd, więc ekrany pokazują stan błędu). Nie ma też logowania, kolejki zakupów bez
-internetu ani lintera; te części opisują ustalenia dla przyszłego kodu.
+**Stan:** działają logowanie hasłem, sesja, klient API i proste wersje głównych ekranów na prawdziwych danych. Nie ma
+jeszcze OIDC, uprawnień, przeglądania bez konta, wyboru listy zakupów, kolejki bez internetu, `SafeMarkdown` (kroki
+przepisu pokazują się jako zwykły tekst) ani Playwright; te części opisują ustalenia dla przyszłego kodu.
 
-Uruchamianie w `frontend-react/`: `pnpm install`, potem `pnpm dev` (port 3001), `pnpm test`, `pnpm build`. Node
-według `mise.toml`; React Router wymaga co najmniej 22.22.
+Uruchamianie w `frontend-react/`: `pnpm install`, potem `pnpm dev` (port 3001), `pnpm lint`, `pnpm test`,
+`pnpm build`. Node według `mise.toml`, co najmniej 22.22.2. `pnpm dev` przekazuje `/api` do `http://localhost:9000`
+(inny adres: zmienna `MEALIE_URL`). Testowe Mealie, dostępne tylko z tego komputera:
+
+```bash
+docker run -d --name mealie-react-dev -p 127.0.0.1:9000:9000 -v mealie-react-dev-data:/app/data ghcr.io/mealie-recipes/mealie:v3.33.0
+```
+
+Wersję obrazu bierz z `pyproject.toml`. Nie testuj na domowych danych.
 
 Wydajność opisuje osobny skill `react-best-practices`. Wczytaj go, gdy ekran pobiera dane, ma długą listę albo
 dodajesz zależność. Gdy oba mówią co innego, obowiązuje ten.
@@ -46,9 +53,10 @@ Nowa zależność wymaga powodu: najpierw sprawdź, czy nie ma tego Mantine albo
 
 ### JavaScript bez typów
 
-- Klient API skopiowany z `frontend/app/lib/api/` zostaje w `.ts` razem z typami generowanymi z backendu. Vite je
+- Klient API w `src/api/mealie/` to kopia `frontend/app/lib/api/` i zostaje w `.ts` razem z typami generowanymi z backendu. Vite je
   usuwa, nikt ich nie sprawdza, a edytor dalej podpowiada pola. Dzięki temu zmiany API z upstreamu można przenosić
-  przez kopiowanie. Nie przepisuj go i nie poprawiaj w nim typów.
+  skryptem `node frontend-react/scripts/copy-api-client.mjs`. Nie edytuj tej kopii ręcznie: skrypt ją nadpisuje.
+  Funkcje Nuxta, których używa kopia, zastępuje `src/api/nuxt.js`.
 - Skoro nikt nie sprawdza typów, pilnują nas testy i proste zasady: nazwy pól bierz z typów API, a nie z pamięci;
   pola opcjonalne czytaj przez `?.` i `??`; funkcjom z logiką daj krótki komentarz JSDoc, gdy argumenty nie są
   oczywiste.
@@ -160,7 +168,6 @@ export async function unwrap(request) {
 
 ```jsx
 export function useRecipe(slug) {
-  const api = useUserApi();
   return useQuery({
     queryKey: ["recipes", "detail", slug],
     queryFn: () => unwrap(api.recipes.getOne(slug)),
@@ -182,7 +189,7 @@ Każdy ekran z danymi ma cztery stany: ładowanie (szkielet w kształcie treści
 
 ## 7. Sesja, uprawnienia, bezpieczeństwo
 
-- Logowanie, odświeżanie i wylogowanie są w jednym miejscu w `app/`. Zachowaj zasady starego kodu z
+- Logowanie, odświeżanie i wylogowanie są w jednym miejscu: `app/session.js`. Zachowaj zasady starego kodu z
   `frontend/app/plugins/axios.ts` i `frontend/app/composables/use-auth-backend.ts`: jedno wspólne odświeżenie przy
   równoległych błędach 401, jedna ponowna próba, brak pętli przy logowaniu.
 - Ekran logowania pokazuje metody zwrócone przez `/api/app/about` (hasło, OIDC) i nie zakłada żadnej na stałe. Pola
@@ -196,7 +203,8 @@ Każdy ekran z danymi ma cztery stany: ładowanie (szkielet w kształcie treści
 - Ciasteczko sesji czyta JavaScript, więc wstrzyknięty HTML oznacza przejęcie konta. HTML od użytkownika pokazuj
   wyłącznie przez `SafeMarkdown` i `SafeInlineHtml`, które korzystają z przeniesionego `lib/sanitize`.
   `dangerouslySetInnerHTML` nie może pojawić się nigdzie indziej.
-- Adres powrotu po logowaniu przechodzi przez `isSafeRedirectTarget`.
+- Adres powrotu po logowaniu przechodzi przez `isSafeRedirectTarget` z `lib/redirect.js`.
+- Dane użytkownika bierz z `useUser()` w `api/user.js`. Slug grupy do adresów też pochodzi stamtąd.
 - Żadnych zasobów z zewnętrznych serwerów: czcionek, skryptów, analityki.
 
 ## 8. Teksty
