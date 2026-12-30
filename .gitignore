@@ -178,3 +178,6 @@ frontend/eslint.config.deprecated.js
 
 # Playwright MCP screenshots, snapshots, and console logs
 .playwright-mcp/
+
+# Private planning documents of this fork
+dev/plans/

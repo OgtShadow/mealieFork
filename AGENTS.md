@@ -249,6 +249,18 @@ Read `CONTRIBUTING.md` first. Its "Writing Style" section sets the rules for PR 
 - **Dev containers:** This project uses VS Code dev containers - leverage the pre-configured environment
 - **Task commands:** Use `mise run` tasks instead of direct tool invocation for consistency
 
+## Project Skills
+
+This repository is a fork of `mealie-recipes/mealie`; the default branch is `mealie-next`. The skills are in `.claude/skills/`. Read the matching one before you start:
+
+| Skill | Use it to |
+|---|---|
+| `commit` | Commit, push, or merge |
+| `frontend-e2e` | Run the app and check the UI in a browser |
+| `mealie-plan` | Plan a feature larger than one commit, before you write code |
+| `mealie-przeglad` | Review the whole app for optimizations and defects |
+| `mealie-context` | Save what a session learned and tidy this file and the skills |
+
 ## Key Files to Reference
 
 - `mise.toml` - Toolchain versions and all development tasks (`mise tasks` lists them)
