@@ -1,0 +1,51 @@
+{
+  "home": {
+    "skip": "Skip to content",
+    "nav": { "label": "Main menu", "recipes": "Recipes", "shopping": "Shopping", "plan": "Plan", "today": "Today" },
+    "switch-language": "Switch to Polish",
+    "light-mode": "Use light mode",
+    "dark-mode": "Use dark mode",
+    "loading": "Loading",
+    "retry": "Try again",
+    "error-title": "Could not load the data",
+    "error-text": "Check the connection to the server and try again.",
+    "not-found": "This page does not exist",
+    "minutes": "{n} min",
+    "rating": "Rated {n} out of 5",
+    "recipes": {
+      "count": "No recipes | {n} recipe | {n} recipes",
+      "search": "Search for a recipe or ingredient",
+      "all": "All",
+      "none-title": "Nothing matches",
+      "none-text": "Change the search or show all recipes.",
+      "show-all": "Show all"
+    },
+    "recipe": {
+      "missing": "This recipe does not exist",
+      "cook": "Cook",
+      "stop-cooking": "Finish cooking",
+      "add": "Add to shopping",
+      "added": "Added to shopping",
+      "add-failed": "Could not add the ingredients. Try again.",
+      "servings": "No servings | {n} serving | {n} servings",
+      "fewer": "Fewer servings",
+      "more": "More servings"
+    },
+    "shopping": {
+      "left": "Everything is in the cart | {n} item left | {n} items left",
+      "item": "Item",
+      "placeholder": "For example butter",
+      "add": "Add",
+      "in-cart": "In the cart",
+      "other": "Other",
+      "save-failed": "The change was not saved. Try again."
+    },
+    "plan": { "title": "Next 7 days", "today": "Today", "empty": "Nothing planned" },
+    "today": {
+      "nothing": "Nothing is planned for today",
+      "choose": "Choose a recipe",
+      "next": "Coming up",
+      "forgotten": "Not cooked for a while"
+    }
+  }
+}

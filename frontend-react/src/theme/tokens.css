@@ -1,0 +1,146 @@
+/*
+ * Design tokens: the only place in the new frontend where raw colors and sizes are defined.
+ * Rules for using them: .claude/skills/mealie-frontend/SKILL.md
+ * After a change run: node frontend-react/scripts/check-tokens.mjs
+ */
+
+:root {
+  color-scheme: light;
+
+  /* Surfaces and text */
+  --color-bg: #f5f8f5;
+  --color-surface: #ffffff;
+  --color-surface-hover: #edf3ee;
+  --color-text: #1b2921;
+  --color-text-muted: #566860;
+  --color-border: #d9e2db; /* decorative lines only */
+  --color-border-strong: #74877b; /* edges of inputs and checkboxes */
+
+  /* Brand */
+  --color-primary: #2e6b4a;
+  --color-primary-hover: #245539;
+  --color-on-primary: #ffffff;
+  --color-primary-soft: #e2eee6; /* selected items, image placeholders */
+  --color-accent: #e3a32e; /* ratings and small marks, never text */
+  --color-on-accent: #1b2921;
+
+  /* Status */
+  --color-danger: #b3372f;
+  --color-danger-hover: #962c25;
+  --color-on-danger: #ffffff;
+  --color-danger-soft: #fbe9e7;
+  --color-success: #2f7038;
+  --color-success-soft: #e4f1e5;
+  --color-warning: #935000;
+  --color-warning-soft: #fcefdc;
+  --color-info: #2b6c93;
+  --color-info-soft: #e4eff6;
+
+  /* Interaction */
+  --color-focus: #1d5fa8;
+  --color-overlay: rgb(16 26 20 / 55%);
+
+  /* Spacing, 4px grid */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+
+  /* Typography */
+  --font-body: system-ui, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, Consolas, monospace;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem; /* also the minimum in cooking mode */
+  --text-xl: 1.625rem;
+  --text-2xl: 2.125rem;
+  --leading-tight: 1.25;
+  --leading-normal: 1.5;
+  --weight-normal: 400;
+  --weight-medium: 500;
+  --weight-bold: 650;
+
+  /* Shape */
+  --radius-sm: 0.375rem; /* checkboxes, badges */
+  --radius-md: 0.5rem; /* buttons, inputs */
+  --radius-lg: 0.75rem; /* cards, dialogs */
+  --border-width: 1px;
+  --focus-width: 3px;
+  --shadow-overlay: 0 8px 28px rgb(16 26 20 / 18%); /* menus and dialogs only */
+
+  /* Sizes */
+  --size-touch: 2.75rem; /* 44px, minimum touch target */
+  --size-nav: 3.75rem;
+  --size-icon: 1.5rem;
+  --width-text: 44rem; /* recipe steps, forms */
+  --width-page: 77rem;
+
+  /* Motion */
+  --duration-fast: 120ms;
+  --duration-normal: 200ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Layers */
+  --layer-nav: 100;
+  --layer-dialog: 200;
+  --layer-toast: 400;
+}
+
+[data-mantine-color-scheme="dark"] {
+  color-scheme: dark;
+
+  --color-bg: #121814;
+  --color-surface: #1b231e;
+  --color-surface-hover: #253029;
+  --color-text: #e8efe9;
+  --color-text-muted: #a3b3a8;
+  --color-border: #2e3a32;
+  --color-border-strong: #74877b;
+
+  --color-primary: #7cc49a;
+  --color-primary-hover: #95d2ae;
+  --color-on-primary: #0e1a13;
+  --color-primary-soft: #25372c;
+  --color-accent: #e9b44c;
+  --color-on-accent: #0e1a13;
+
+  --color-danger: #f08a80;
+  --color-danger-hover: #f5a59d;
+  --color-on-danger: #2b0d0a;
+  --color-danger-soft: #3d2320;
+  --color-success: #86c98d;
+  --color-success-soft: #20351f;
+  --color-warning: #f0a860;
+  --color-warning-soft: #3a2a18;
+  --color-info: #84bde0;
+  --color-info-soft: #1e303c;
+
+  --color-focus: #9ccbf0;
+  --color-overlay: rgb(0 0 0 / 65%);
+  --shadow-overlay: 0 8px 28px rgb(0 0 0 / 50%);
+}
+
+/* Paper is white, whatever the screen theme is. */
+@media print {
+  :root,
+  [data-mantine-color-scheme="dark"] {
+    --color-bg: #ffffff;
+    --color-surface: #ffffff;
+    --color-text: #000000;
+    --color-text-muted: #444444;
+    --color-border: #bbbbbb;
+    --color-primary: #000000;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-normal: 0ms;
+  }
+}

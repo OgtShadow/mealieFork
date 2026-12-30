@@ -1,0 +1,28 @@
+.meal {
+  overflow: hidden;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.body {
+  padding: var(--space-4);
+}
+
+/* sm in theme.js */
+@media (min-width: 40em) {
+  .meal {
+    display: grid;
+    grid-template-columns: 18rem minmax(0, 1fr);
+  }
+
+  /* The image fills the height of the card */
+  .meal > :first-child {
+    aspect-ratio: auto;
+  }
+
+  .body {
+    align-self: center;
+    padding: var(--space-5);
+  }
+}

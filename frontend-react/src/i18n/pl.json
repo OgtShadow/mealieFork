@@ -1,0 +1,51 @@
+{
+  "home": {
+    "skip": "Przejdź do treści",
+    "nav": { "label": "Główne menu", "recipes": "Przepisy", "shopping": "Zakupy", "plan": "Plan", "today": "Dziś" },
+    "switch-language": "Przełącz na angielski",
+    "light-mode": "Włącz tryb jasny",
+    "dark-mode": "Włącz tryb ciemny",
+    "loading": "Wczytywanie",
+    "retry": "Spróbuj ponownie",
+    "error-title": "Nie udało się wczytać danych",
+    "error-text": "Sprawdź połączenie z serwerem i spróbuj ponownie.",
+    "not-found": "Nie ma takiej strony",
+    "minutes": "{n} min",
+    "rating": "Ocena {n} na 5",
+    "recipes": {
+      "count": "Brak przepisów | {n} przepis | {n} przepisy | {n} przepisów",
+      "search": "Szukaj przepisu lub składnika",
+      "all": "Wszystkie",
+      "none-title": "Nic nie pasuje",
+      "none-text": "Zmień wyszukiwanie albo pokaż wszystkie przepisy.",
+      "show-all": "Pokaż wszystkie"
+    },
+    "recipe": {
+      "missing": "Nie ma takiego przepisu",
+      "cook": "Gotuj",
+      "stop-cooking": "Zakończ gotowanie",
+      "add": "Dodaj do zakupów",
+      "added": "Dodano do zakupów",
+      "add-failed": "Nie udało się dodać. Spróbuj ponownie.",
+      "servings": "Brak porcji | {n} porcja | {n} porcje | {n} porcji",
+      "fewer": "Mniej porcji",
+      "more": "Więcej porcji"
+    },
+    "shopping": {
+      "left": "Wszystko w koszyku | Został {n} produkt | Zostały {n} produkty | Zostało {n} produktów",
+      "item": "Produkt",
+      "placeholder": "Na przykład masło",
+      "add": "Dodaj",
+      "in-cart": "W koszyku",
+      "other": "Inne",
+      "save-failed": "Nie zapisano zmiany. Spróbuj ponownie."
+    },
+    "plan": { "title": "Najbliższe 7 dni", "today": "Dziś", "empty": "Nic nie zaplanowano" },
+    "today": {
+      "nothing": "Na dziś nic nie zaplanowano",
+      "choose": "Wybierz przepis",
+      "next": "Kolejne dni",
+      "forgotten": "Dawno nie gotowane"
+    }
+  }
+}

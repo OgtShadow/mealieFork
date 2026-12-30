@@ -1,0 +1,36 @@
+/* Corrections to Mantine that its theme object cannot express. Keep this file short. */
+
+.mantine-Input-input,
+.mantine-Checkbox-input:not(:checked) {
+  border-color: var(--color-border-strong);
+  background-color: var(--color-surface);
+}
+
+.mantine-Input-input[data-error] {
+  border-color: var(--color-danger);
+}
+
+.mantine-Card-root,
+.mantine-Popover-dropdown,
+.mantine-Menu-dropdown,
+.mantine-Select-dropdown,
+.mantine-Autocomplete-dropdown,
+.mantine-MultiSelect-dropdown,
+.mantine-TagsInput-dropdown,
+.mantine-Modal-content,
+.mantine-Modal-header {
+  background-color: var(--color-surface);
+}
+
+.mantine-Badge-root {
+  text-transform: none;
+}
+
+.mantine-Badge-root[data-variant="filled"] {
+  color: var(--color-on-primary);
+}
+
+:focus-visible {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: 2px;
+}

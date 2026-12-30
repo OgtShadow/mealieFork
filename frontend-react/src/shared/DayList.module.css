@@ -1,0 +1,51 @@
+.days,
+.meals {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.day {
+  display: grid;
+  grid-template-columns: 8rem minmax(0, 1fr);
+  gap: var(--space-4);
+  padding-block: var(--space-4);
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.weekday {
+  margin: 0;
+  font-size: var(--text-md);
+}
+
+.weekday::first-letter {
+  text-transform: uppercase;
+}
+
+.day[data-today="true"] .weekday {
+  color: var(--color-primary);
+}
+
+.date,
+.type,
+.empty {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.meals {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.type {
+  display: block;
+}
+
+.recipe {
+  display: flex;
+  align-items: center;
+  min-height: var(--size-touch);
+  color: var(--color-text);
+  font-weight: var(--weight-medium);
+}
