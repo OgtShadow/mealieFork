@@ -9,8 +9,8 @@ Ten skill opisuje, jak pisać kod w `frontend-react/`. Kolejność prac i decyzj
 `dev/plans/` (plik `FRONTEND_PLAN`). Gdy kod i skill się różnią, ustal, co jest prawdą, i popraw jedno z nich.
 
 **Stan:** działają logowanie hasłem, sesja, klient API, przepisy (lista z filtrami, widok, gotowanie, udostępnianie,
-przeglądanie bez konta) i proste wersje zakupów, planu i „Dziś”. Nie ma jeszcze OIDC, edycji przepisów, uprawnień,
-wyboru listy zakupów, kolejki bez internetu ani Playwright; te części opisują ustalenia dla przyszłego kodu.
+przeglądanie bez konta), zakupy z kolejką zmian i proste wersje planu i „Dziś”. Nie ma jeszcze OIDC, edycji
+przepisów, uprawnień, uruchamiania aplikacji bez sieci (PWA) ani Playwright; te części opisują ustalenia dla przyszłego kodu.
 
 Uruchamianie w `frontend-react/`: `pnpm install`, potem `pnpm dev` (port 3001), `pnpm lint`, `pnpm test`,
 `pnpm build`. Node według `mise.toml`, co najmniej 22.22.2. `pnpm dev` przekazuje `/api` do `http://localhost:9000`
@@ -71,7 +71,7 @@ Kolejność na pasku jest stała: **Przepisy, Zakupy, Plan, Dziś**. Panelem gł
 | Przepisy | `/g/:groupSlug` (a `/` przekierowuje tutaj) |
 | Przepis | `/g/:groupSlug/r/:slug` |
 | Udostępniony przepis | `/g/:groupSlug/shared/r/:shareId` |
-| Zakupy | `/shopping-lists`, `/shopping-lists/:id` |
+| Zakupy | `/shopping-lists` (otwiera ostatnio używaną listę), `/shopping-lists/:listId` |
 | Plan | `/household/mealplan/planner/view` |
 | Dziś | `/today` (nowy adres) |
 
@@ -155,9 +155,10 @@ frontend-react/src/
 - Do `ui/` coś trafia dopiero, gdy używają tego dwa miejsca. Nie opakowuj komponentu Mantine tylko po to, żeby
   zmienić jego nazwę; domyślny wygląd ustaw w `theme.js`.
 - Gotowe w `ui/`: `PageTitle` (nagłówek strony i tytuł karty przeglądarki), `PageState` (ładowanie, błąd, brak
-  dostępu), `Message` (pusty stan), `ErrorText` (błąd przy akcji), `Icon`. Okno potwierdzenia i powiadomienia dodaj
-  tu przy pierwszym ekranie, który ich potrzebuje.
-- Gotowe w `shared/`: `RecipeGrid`, `RecipeImage`, `RecipeMeta`, `DayList`, `SafeMarkdown` i `SafeInlineMarkdown`.
+  dostępu), `Message` (pusty stan), `ErrorText` (błąd przy akcji), `ConfirmDialog` (pytanie przed
+  usunięciem), `Icon`. Powiadomienia dodaj tu przy pierwszym ekranie, który ich potrzebuje.
+- Gotowe w `shared/`: `RecipeGrid`, `RecipeImage`, `RecipeMeta`, `DayList`, `AddRecipesDialog` (dodawanie do listy
+  zakupów), `ListSelect`, `SafeMarkdown` i `SafeInlineMarkdown`.
 - Strony dopisuj do `pages` w `app/router.jsx`: awaria jednej nie zabiera wtedy nawigacji. Test całej aplikacji
   zaczynaj od `openApp()` z `test/app.jsx` i `fakeServer()` z `test/server.js`.
 - Obliczenia (skalowanie, ułamki, łączenie pozycji) to czyste funkcje w `lib/`, z testami, poza komponentami.
@@ -243,11 +244,16 @@ Każdy ekran z danymi ma cztery stany: ładowanie (szkielet w kształcie treści
 
 W sklepie zasięg znika, więc to najważniejsze miejsce na błędy.
 
-- Zmiany trafiają do kolejki w `localStorage` i wysyłają się po powrocie sieci. Dane z serwera nie mogą nadpisać
-  zmian, które czekają.
-- Pokaż, że zmiany czekają. Nie udawaj, że są zapisane.
-- Dwie osoby odhaczają naraz, więc wysyłaj pojedyncze pozycje, a nie całą listę.
-- Zachowanie bierz ze starego kodu w `frontend/app/composables/shopping-list-page/` i z jego testów.
+- Zmiany produktów idą tylko przez `useItemActions()` z `api/shopping.js`: trafiają do kolejki w `localStorage`
+  (`shoppingQueue.js`), widać je od razu (`applyChanges`), a wysyła je `shoppingSync.js`.
+- Kolejka trzyma tylko zmienione pola. Przed zapisem pobieramy aktualny produkt, bo serwer podmienia go w całości,
+  a druga osoba mogła go właśnie zmienić.
+- Brak połączenia poznajemy po nieudanym zapytaniu, nie po `navigator.onLine`: telefon w sklepie ma internet, ale może
+  nie widzieć domowego serwera.
+- Pokaż, że zmiany czekają albo że serwer je odrzucił. Nie udawaj, że są zapisane, i nie gub ich po cichu.
+- Zmiany samych list i dodawanie przepisów wymagają połączenia.
+- Serwer domowy może działać po `http`, a wtedy nie ma `crypto.randomUUID` ani schowka. Identyfikatory dawaj z
+  `lib/uuid.js`.
 
 ## 11. Przenoszenie ekranu
 
