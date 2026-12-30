@@ -17,6 +17,13 @@ function variantColorResolver(input) {
   return defaultVariantColorsResolver(input);
 }
 
+// A long label wraps instead of a cut, for example with a larger text size
+const BUTTON_STYLES = {
+  root: { display: "inline-flex", alignItems: "center", justifyContent: "center", height: "auto", minHeight: "var(--size-touch)", paddingBlock: "var(--space-2)" },
+  inner: { height: "auto" },
+  label: { height: "auto", whiteSpace: "normal" },
+};
+
 export const theme = createTheme({
   primaryColor: "brand",
   colors: {
@@ -36,7 +43,7 @@ export const theme = createTheme({
   defaultRadius: "md",
   breakpoints: { xs: "30em", sm: "40em", md: "60em", lg: "77em", xl: "90em" },
   components: {
-    Button: { defaultProps: { size: "md" }, styles: { root: { minHeight: "var(--size-touch)" } } },
+    Button: { defaultProps: { size: "md" }, styles: BUTTON_STYLES },
     ActionIcon: { defaultProps: { size: "var(--size-touch)", variant: "subtle" } },
     TextInput: { defaultProps: { size: "md" } },
     PasswordInput: { defaultProps: { size: "md" } },
@@ -46,6 +53,7 @@ export const theme = createTheme({
     Switch: { defaultProps: { size: "md" } },
     Badge: { defaultProps: { variant: "light", size: "lg" } },
     Card: { defaultProps: { radius: "lg", withBorder: true } },
+    Menu: { styles: { item: { minHeight: "var(--size-touch)", fontSize: "var(--text-md)" } } },
     Modal: { defaultProps: { radius: "lg", centered: true } },
   },
 });

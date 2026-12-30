@@ -22,6 +22,10 @@
   background-color: var(--color-surface);
 }
 
+.mantine-Menu-item:where([data-hovered], :hover, :focus) {
+  background-color: var(--color-surface-hover);
+}
+
 .mantine-Badge-root {
   text-transform: none;
 }
@@ -33,4 +37,9 @@
 :focus-visible {
   outline: var(--focus-width) solid var(--color-focus);
   outline-offset: 2px;
+}
+
+/* Keeps a focused element clear of the fixed navigation */
+html {
+  scroll-padding-block: var(--size-nav);
 }

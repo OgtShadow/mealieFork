@@ -6,11 +6,22 @@
 }
 
 .day {
-  display: grid;
-  grid-template-columns: 8rem minmax(0, 1fr);
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--space-4);
   padding-block: var(--space-4);
   border-bottom: var(--border-width) solid var(--color-border);
+}
+
+/* The meals go below the date when there is no room for both, for example with a larger text size */
+.day > :first-child {
+  flex: 0 0 8rem;
+}
+
+.day > :last-child {
+  flex: 1 1 8rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .weekday {

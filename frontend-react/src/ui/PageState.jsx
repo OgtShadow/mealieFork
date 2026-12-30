@@ -14,6 +14,9 @@ export function Message({ title, text, action }) {
 /** Shows the loading or error state of a query, and the content once there is data. */
 export function PageState({ query, skeleton, children }) {
   if (query.data !== undefined) return children(query.data);
+  if (query.error?.response?.status === 403) {
+    return <Message title={t("home.no-access-title")} text={t("home.no-access-text")} />;
+  }
   if (query.isError) {
     return (
       <Message

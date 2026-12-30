@@ -1,15 +1,11 @@
-import { MantineProvider } from "@mantine/core";
-import { QueryClientProvider } from "@tanstack/react-query";
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { createMemoryRouter, RouterProvider } from "react-router";
 import { beforeEach, expect, test } from "vitest";
 import { t } from "../i18n/i18n.js";
 import { removeToken } from "../lib/token.js";
-import { theme } from "../theme/theme.js";
+import { openApp } from "../test/app.jsx";
 import { fakeServer, makeToken, setCookie } from "../test/server.js";
 import { queryClient } from "./queryClient.js";
-import { routes } from "./router.jsx";
 import { startSession } from "./session.js";
 
 const INFO = { allowPasswordLogin: true, enableOidc: false, oidcProviderName: "Pocket ID" };
@@ -29,16 +25,6 @@ const server = (info = INFO) => fakeServer(({ url, data }) => {
   return [200, EMPTY_PAGE];
 });
 
-function open(address) {
-  const router = createMemoryRouter(routes, { initialEntries: [address] });
-  render(
-    <MantineProvider theme={theme}>
-      <QueryClientProvider client={queryClient}><RouterProvider router={router} /></QueryClientProvider>
-    </MantineProvider>,
-  );
-  return router;
-}
-
 async function logIn(password) {
   await userEvent.type(await screen.findByLabelText(t("user.email-or-username")), "anna");
   await userEvent.type(screen.getByLabelText(t("user.password")), password);
@@ -53,7 +39,7 @@ beforeEach(() => {
 
 test("login leads back to the page that asked for it", async () => {
   server();
-  const router = open("/shopping-lists");
+  const router = openApp("/shopping-lists");
   await logIn("right");
   expect(await screen.findByRole("heading", { name: t("home.nav.shopping") })).toBeTruthy();
   expect(router.state.location.pathname).toBe("/shopping-lists");
@@ -61,14 +47,14 @@ test("login leads back to the page that asked for it", async () => {
 
 test("a wrong password shows an error and keeps the form", async () => {
   server();
-  open("/login");
+  openApp("/login");
   await logIn("wrong");
   expect((await screen.findByRole("alert")).textContent).toBe(t("home.login.wrong"));
 });
 
 test("login ignores a redirect to another site", async () => {
   server();
-  const router = open("/login?redirect=//evil.example");
+  const router = openApp("/login?redirect=//evil.example");
   await logIn("right");
   await screen.findByRole("heading", { name: t("home.nav.recipes") });
   expect(router.state.location.pathname).toBe("/g/home");
@@ -76,14 +62,14 @@ test("login ignores a redirect to another site", async () => {
 
 test("the page shows only the ways to sign in that the server allows", async () => {
   server({ ...INFO, allowPasswordLogin: false, enableOidc: true });
-  open("/login");
+  openApp("/login");
   expect(await screen.findByText(/Pocket ID/)).toBeTruthy();
   expect(screen.queryByLabelText(t("user.password"))).toBeNull();
 });
 
 test("sign-out returns to the login page", async () => {
   server();
-  open("/");
+  openApp("/");
   await logIn("right");
   await userEvent.click(await screen.findByRole("button", { name: t("home.account", { name: "anna" }) }));
   await userEvent.click(await screen.findByText(t("user.logout")));

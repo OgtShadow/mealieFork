@@ -5,25 +5,27 @@ import { LoginPage } from "./LoginPage.jsx";
 import { NotFoundPage } from "./NotFoundPage.jsx";
 import { loadPlan, loadRecipe, loadRecipes, loadShopping, loadToday } from "./pages.js";
 import { RequireSession } from "./RequireSession.jsx";
+import { RouteError } from "./RouteError.jsx";
+
+const pages = [
+  { path: "/g/:groupSlug", lazy: async () => ({ Component: (await loadRecipes()).RecipesPage }) },
+  { path: "/g/:groupSlug/r/:slug", lazy: async () => ({ Component: (await loadRecipe()).RecipePage }) },
+  { path: "/shopping-lists", lazy: async () => ({ Component: (await loadShopping()).ShoppingPage }) },
+  { path: "/household/mealplan/planner/view", lazy: async () => ({ Component: (await loadPlan()).PlanPage }) },
+  { path: "/today", lazy: async () => ({ Component: (await loadToday()).TodayPage }) },
+  { path: "*", Component: NotFoundPage },
+];
 
 export const routes = [
-  { path: "/login", Component: LoginPage },
+  { path: "/login", Component: LoginPage, ErrorBoundary: RouteError },
   {
     Component: RequireSession,
+    ErrorBoundary: RouteError,
     HydrateFallback: () => null,
     children: [
       { path: "/", Component: HomeRedirect },
-      {
-        Component: AppShell,
-        children: [
-          { path: "/g/:groupSlug", lazy: async () => ({ Component: (await loadRecipes()).RecipesPage }) },
-          { path: "/g/:groupSlug/r/:slug", lazy: async () => ({ Component: (await loadRecipe()).RecipePage }) },
-          { path: "/shopping-lists", lazy: async () => ({ Component: (await loadShopping()).ShoppingPage }) },
-          { path: "/household/mealplan/planner/view", lazy: async () => ({ Component: (await loadPlan()).PlanPage }) },
-          { path: "/today", lazy: async () => ({ Component: (await loadToday()).TodayPage }) },
-          { path: "*", Component: NotFoundPage },
-        ],
-      },
+      // The inner ErrorBoundary keeps the navigation on the screen
+      { Component: AppShell, children: [{ ErrorBoundary: RouteError, children: pages }] },
     ],
   },
 ];

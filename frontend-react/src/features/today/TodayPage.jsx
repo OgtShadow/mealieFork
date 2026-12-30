@@ -9,6 +9,7 @@ import { entriesOn, nextDays } from "../../lib/days.js";
 import { DayList } from "../../shared/DayList.jsx";
 import { RecipeGrid, RecipeImage, RecipeMeta } from "../../shared/RecipeCard.jsx";
 import { Message, PageState } from "../../ui/PageState.jsx";
+import { PageTitle } from "../../ui/PageTitle.jsx";
 import classes from "./TodayPage.module.css";
 
 export function TodayPage() {
@@ -21,7 +22,7 @@ export function TodayPage() {
   return (
     <Stack gap="xl">
       <div>
-        <Title>{t("home.nav.today")}</Title>
+        <PageTitle>{t("home.nav.today")}</PageTitle>
         <Text c="dimmed">{`${formatWeekday(today)}, ${formatDay(today)}`}</Text>
       </div>
       <PageState query={plan}>

@@ -1,4 +1,4 @@
-import { Button, Group, Skeleton, Stack, Text, TextInput, Title } from "@mantine/core";
+import { Button, Group, Skeleton, Stack, Text, TextInput } from "@mantine/core";
 import { useDebouncedValue } from "@mantine/hooks";
 import { mdiMagnify } from "@mdi/js";
 import { useSearchParams } from "react-router";
@@ -8,6 +8,7 @@ import { RecipeGrid } from "../../shared/RecipeCard.jsx";
 import cardClasses from "../../shared/RecipeCard.module.css";
 import { Icon } from "../../ui/Icon.jsx";
 import { Message, PageState } from "../../ui/PageState.jsx";
+import { PageTitle } from "../../ui/PageTitle.jsx";
 
 const skeleton = (
   <div className={cardClasses.grid}>
@@ -31,7 +32,7 @@ export function RecipesPage() {
 
   return (
     <Stack gap="lg">
-      <Title>{t("home.nav.recipes")}</Title>
+      <PageTitle>{t("home.nav.recipes")}</PageTitle>
       <TextInput
         type="search"
         label={t("home.recipes.search")}

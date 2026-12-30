@@ -8,9 +8,6 @@
       "plan": "Plan",
       "today": "Dziś"
     },
-    "switch-language": "Przełącz na angielski",
-    "light-mode": "Włącz tryb jasny",
-    "dark-mode": "Włącz tryb ciemny",
     "loading": "Wczytywanie",
     "retry": "Spróbuj ponownie",
     "error-title": "Nie udało się wczytać danych",
@@ -68,6 +65,15 @@
       "oidc": "Serwer pozwala też zalogować się przez {provider}, ale ta wersja aplikacji jeszcze tego nie obsługuje.",
       "no-method": "Serwer nie pozwala na logowanie hasłem, a innych sposobów ta wersja aplikacji jeszcze nie obsługuje."
     },
-    "account": "Konto: {name}"
+    "account": "Konto: {name}",
+    "theme": {
+      "auto": "Jak w systemie",
+      "label": "Motyw"
+    },
+    "crash-title": "Coś się zepsuło",
+    "crash-text": "Odśwież stronę. Jeśli to nie pomoże, sprawdź, czy serwer działa.",
+    "reload": "Odśwież stronę",
+    "no-access-title": "Nie masz dostępu",
+    "no-access-text": "Poproś administratora o uprawnienia."
   }
 }

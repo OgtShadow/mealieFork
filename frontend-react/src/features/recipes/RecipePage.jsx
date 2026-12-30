@@ -7,8 +7,10 @@ import { useAddRecipe } from "../../api/shopping.js";
 import { locale, t } from "../../i18n/i18n.js";
 import { ingredientText } from "../../lib/quantity.js";
 import { RecipeImage, RecipeMeta } from "../../shared/RecipeCard.jsx";
+import { ErrorText } from "../../ui/ErrorText.jsx";
 import { Icon } from "../../ui/Icon.jsx";
 import { Message, PageState } from "../../ui/PageState.jsx";
+import { PageTitle } from "../../ui/PageTitle.jsx";
 import classes from "./RecipePage.module.css";
 
 export function RecipePage() {
@@ -42,7 +44,7 @@ function Recipe({ recipe }) {
       <header className={classes.header}>
         {cooking ? null : <div className={classes.image}><RecipeImage recipe={recipe} /></div>}
         <Stack gap="sm" align="flex-start">
-          <Title>{recipe.name}</Title>
+          <PageTitle>{recipe.name}</PageTitle>
           {cooking ? null : <Text>{recipe.description}</Text>}
           <RecipeMeta recipe={recipe} />
           <Group gap="sm">
@@ -55,7 +57,7 @@ function Recipe({ recipe }) {
               </Button>
             )}
           </Group>
-          {addRecipe.isError ? <Text c="danger" role="alert">{t("home.recipe.add-failed")}</Text> : null}
+          {addRecipe.isError ? <ErrorText>{t("home.recipe.add-failed")}</ErrorText> : null}
         </Stack>
       </header>
 

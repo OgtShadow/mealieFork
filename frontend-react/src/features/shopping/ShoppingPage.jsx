@@ -1,16 +1,18 @@
-import { Button, Checkbox, Group, Stack, Text, TextInput, Title } from "@mantine/core";
+import { Button, Checkbox, Group, Stack, Text, TextInput } from "@mantine/core";
 import { useState } from "react";
 import { useAddItem, useCheckItem, useShoppingList } from "../../api/shopping.js";
 import { locale, t } from "../../i18n/i18n.js";
 import { ingredientAmount, ingredientName } from "../../lib/quantity.js";
+import { ErrorText } from "../../ui/ErrorText.jsx";
 import { PageState } from "../../ui/PageState.jsx";
+import { PageTitle } from "../../ui/PageTitle.jsx";
 import classes from "./ShoppingPage.module.css";
 
 export function ShoppingPage() {
   const query = useShoppingList();
   return (
     <Stack gap="lg" maw="var(--width-text)">
-      <Title>{t("home.nav.shopping")}</Title>
+      <PageTitle>{t("home.nav.shopping")}</PageTitle>
       <AddItem />
       <PageState query={query}>
         {list => list?.listItems.length > 0 ? <Items items={list.listItems} /> : <Text c="dimmed">{t("home.shopping.empty")}</Text>}
@@ -40,7 +42,7 @@ function AddItem() {
         />
         <Button type="submit" loading={addItem.isPending}>{t("home.shopping.add")}</Button>
       </Group>
-      {addItem.isError ? <Text c="danger" role="alert">{t("home.shopping.save-failed")}</Text> : null}
+      {addItem.isError ? <ErrorText>{t("home.shopping.save-failed")}</ErrorText> : null}
     </form>
   );
 }
@@ -57,7 +59,7 @@ function Items({ items }) {
   return (
     <>
       <Text c="dimmed" role="status">{t("home.shopping.left", waiting.length)}</Text>
-      {checkItem.isError ? <Text c="danger" role="alert">{t("home.shopping.save-failed")}</Text> : null}
+      {checkItem.isError ? <ErrorText>{t("home.shopping.save-failed")}</ErrorText> : null}
       {ordered.map(([id, group]) => (
         <ItemList key={id} title={group[0].label?.name ?? t("home.shopping.other")} color={group[0].label?.color} items={group} onCheck={onCheck} />
       ))}

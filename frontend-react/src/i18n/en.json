@@ -8,9 +8,6 @@
       "plan": "Plan",
       "today": "Today"
     },
-    "switch-language": "Switch to Polish",
-    "light-mode": "Use light mode",
-    "dark-mode": "Use dark mode",
     "loading": "Loading",
     "retry": "Try again",
     "error-title": "Could not load the data",
@@ -68,6 +65,15 @@
       "oidc": "The server also allows a login with {provider}, but this version of the app does not support it yet.",
       "no-method": "The server does not allow a login with a password, and this version of the app does not support other ways yet."
     },
-    "account": "Account: {name}"
+    "account": "Account: {name}",
+    "theme": {
+      "auto": "Same as system",
+      "label": "Theme"
+    },
+    "crash-title": "Something broke",
+    "crash-text": "Reload the page. If that does not help, check that the server is running.",
+    "reload": "Reload the page",
+    "no-access-title": "You do not have access",
+    "no-access-text": "Ask an administrator for the permission."
   }
 }

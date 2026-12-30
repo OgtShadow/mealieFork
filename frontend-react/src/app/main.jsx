@@ -8,12 +8,14 @@ import { createRoot } from "react-dom/client";
 import { RouterProvider } from "react-router/dom";
 import { loadMessages } from "../i18n/i18n.js";
 import { cssVariablesResolver, theme } from "../theme/theme.js";
+import { followThemeColor } from "../theme/themeColor.js";
 import { queryClient } from "./queryClient.js";
 import { createRouter } from "./router.jsx";
 import { startSession } from "./session.js";
 
 await loadMessages();
 startSession();
+followThemeColor();
 const router = createRouter();
 
 createRoot(document.getElementById("root")).render(

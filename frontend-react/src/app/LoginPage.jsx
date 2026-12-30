@@ -1,10 +1,12 @@
-import { Button, Checkbox, PasswordInput, Stack, Text, TextInput, Title } from "@mantine/core";
+import { Button, Checkbox, PasswordInput, Stack, Text, TextInput } from "@mantine/core";
 import { useMutation } from "@tanstack/react-query";
 import { Navigate, useSearchParams } from "react-router";
 import { useAppInfo } from "../api/user.js";
 import { t } from "../i18n/i18n.js";
 import { isSafeRedirectTarget } from "../lib/redirect.js";
+import { ErrorText } from "../ui/ErrorText.jsx";
 import { PageState } from "../ui/PageState.jsx";
+import { PageTitle } from "../ui/PageTitle.jsx";
 import classes from "./LoginPage.module.css";
 import { signIn, useUserId } from "./session.js";
 
@@ -19,7 +21,7 @@ export function LoginPage() {
 
   return (
     <main className={classes.page}>
-      <Title>{t("home.login.title")}</Title>
+      <PageTitle>{t("home.login.title")}</PageTitle>
       <PageState query={info}>
         {({ allowPasswordLogin, enableOidc, oidcProviderName }) => (
           <>
@@ -56,7 +58,7 @@ function PasswordForm() {
           withAsterisk={false}
         />
         <Checkbox name="remember" label={t("user.remember-me")} defaultChecked />
-        {login.isError ? <Text c="danger" role="alert">{t(ERRORS[login.error.response?.status] ?? "home.error-text")}</Text> : null}
+        {login.isError ? <ErrorText>{t(ERRORS[login.error.response?.status] ?? "home.error-text")}</ErrorText> : null}
         <Button type="submit" loading={login.isPending}>{t("home.login.submit")}</Button>
       </Stack>
     </form>
