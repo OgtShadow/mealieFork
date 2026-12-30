@@ -8,9 +8,9 @@ description: How to write the new Mealie frontend in frontend-react/ — React w
 Ten skill opisuje, jak pisać kod w `frontend-react/`. Kolejność prac i decyzje autora są w lokalnym planie
 `dev/plans/` (plik `FRONTEND_PLAN`). Gdy kod i skill się różnią, ustal, co jest prawdą, i popraw jedno z nich.
 
-**Stan:** działają logowanie hasłem, sesja, klient API i proste wersje głównych ekranów na prawdziwych danych. Nie ma
-jeszcze OIDC, uprawnień, przeglądania bez konta, wyboru listy zakupów, kolejki bez internetu, `SafeMarkdown` (kroki
-przepisu pokazują się jako zwykły tekst) ani Playwright; te części opisują ustalenia dla przyszłego kodu.
+**Stan:** działają logowanie hasłem, sesja, klient API, przepisy (lista z filtrami, widok, gotowanie, udostępnianie,
+przeglądanie bez konta) i proste wersje zakupów, planu i „Dziś”. Nie ma jeszcze OIDC, edycji przepisów, uprawnień,
+wyboru listy zakupów, kolejki bez internetu ani Playwright; te części opisują ustalenia dla przyszłego kodu.
 
 Uruchamianie w `frontend-react/`: `pnpm install`, potem `pnpm dev` (port 3001), `pnpm lint`, `pnpm test`,
 `pnpm build`. Node według `mise.toml`, co najmniej 22.22.2. `pnpm dev` przekazuje `/api` do `http://localhost:9000`
@@ -70,7 +70,7 @@ Kolejność na pasku jest stała: **Przepisy, Zakupy, Plan, Dziś**. Panelem gł
 |---|---|
 | Przepisy | `/g/:groupSlug` (a `/` przekierowuje tutaj) |
 | Przepis | `/g/:groupSlug/r/:slug` |
-| Udostępniony przepis | `/g/:groupSlug/shared/r/:id` |
+| Udostępniony przepis | `/g/:groupSlug/shared/r/:shareId` |
 | Zakupy | `/shopping-lists`, `/shopping-lists/:id` |
 | Plan | `/household/mealplan/planner/view` |
 | Dziś | `/today` (nowy adres) |
@@ -78,7 +78,9 @@ Kolejność na pasku jest stała: **Przepisy, Zakupy, Plan, Dziś**. Panelem gł
 - Telefon: pasek na dole. Komputer: ten sam pasek u góry. Reszta (książki kucharskie, dane, ustawienia,
   administracja) jest w menu konta (`app/AccountMenu.jsx`), razem z motywem i językiem. Nie dodawaj tam linków do
   stron, których jeszcze nie ma.
-- Filtry, wyszukiwanie i strona wyników są w adresie, żeby działały „wstecz” i udostępnianie.
+- Filtry i wyszukiwanie są w adresie, żeby działały „wstecz” i udostępnianie. Nazwy (`tags`, `queryFilter` i inne)
+  są takie jak w starych linkach; opisuje je `lib/recipeFilters.js`. Sortowanie pamięta urządzenie.
+- Bez konta działają tylko udostępniony przepis oraz lista i przepisy grupy publicznej (`app/GuestAccess.jsx`).
 - Adresy `/r/create/url` i skróty z `mealie/routes/spa/manifest.py` otwiera system telefonu. Muszą działać.
 - Strony ładuj przez `lazy`. Aplikacja musi działać też pod ścieżką inną niż `/` (`SUB_PATH`).
 
@@ -155,6 +157,7 @@ frontend-react/src/
 - Gotowe w `ui/`: `PageTitle` (nagłówek strony i tytuł karty przeglądarki), `PageState` (ładowanie, błąd, brak
   dostępu), `Message` (pusty stan), `ErrorText` (błąd przy akcji), `Icon`. Okno potwierdzenia i powiadomienia dodaj
   tu przy pierwszym ekranie, który ich potrzebuje.
+- Gotowe w `shared/`: `RecipeGrid`, `RecipeImage`, `RecipeMeta`, `DayList`, `SafeMarkdown` i `SafeInlineMarkdown`.
 - Strony dopisuj do `pages` w `app/router.jsx`: awaria jednej nie zabiera wtedy nawigacji. Test całej aplikacji
   zaczynaj od `openApp()` z `test/app.jsx` i `fakeServer()` z `test/server.js`.
 - Obliczenia (skalowanie, ułamki, łączenie pozycji) to czyste funkcje w `lib/`, z testami, poza komponentami.
@@ -173,10 +176,10 @@ export async function unwrap(request) {
 ```
 
 ```jsx
-export function useRecipe(slug) {
+export function usePlanDay(date) {
   return useQuery({
-    queryKey: ["recipes", "detail", slug],
-    queryFn: () => unwrap(api.recipes.getOne(slug)),
+    queryKey: ["mealplan", "day", date],
+    queryFn: () => unwrap(api.mealplans.getAll(1, -1, { start_date: date, end_date: date })),
   });
 }
 ```
@@ -207,10 +210,11 @@ Każdy ekran z danymi ma cztery stany: ładowanie (szkielet w kształcie treści
   Prawdziwą kontrolę robi backend, więc 403 też trzeba obsłużyć.
 - Przepis z innego gospodarstwa w grupie może być widoczny, ale nie do edycji. Zasady są w `use-recipe-permissions.ts`.
 - Ciasteczko sesji czyta JavaScript, więc wstrzyknięty HTML oznacza przejęcie konta. HTML od użytkownika pokazuj
-  wyłącznie przez `SafeMarkdown` i `SafeInlineHtml`, które korzystają z przeniesionego `lib/sanitize`.
+  wyłącznie przez `SafeMarkdown` (akapity) i `SafeInlineMarkdown` (jedna linia) z `shared/SafeMarkdown.jsx`.
   `dangerouslySetInnerHTML` nie może pojawić się nigdzie indziej.
 - Adres powrotu po logowaniu przechodzi przez `isSafeRedirectTarget` z `lib/redirect.js`.
-- Dane użytkownika bierz z `useUser()` w `api/user.js`. Slug grupy do adresów też pochodzi stamtąd.
+- Dane użytkownika bierz z `useUser()` w `api/user.js`; dla gościa jest puste. Ekrany przepisów widzi też gość,
+  więc klienta API, slug grupy i informację, czy to własna grupa (`own`), biorą z `useSource()` w `api/source.js`.
 - Żadnych zasobów z zewnętrznych serwerów: czcionek, skryptów, analityki.
 
 ## 8. Teksty
