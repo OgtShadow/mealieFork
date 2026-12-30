@@ -13,17 +13,20 @@ Mealie is a self-hosted recipe manager, meal planner, and shopping list applicat
 ### Backend Architecture (mealie/)
 
 **Repository-Service-Controller Pattern:**
-- **Controllers** (`mealie/routes/**/controller_*.py`): Inherit from `BaseUserController` or `BaseAdminController`, handle HTTP concerns, delegate to services
+- **Controllers** (`mealie/routes/`): Classes decorated with `@controller(router)`. Inherit from `BaseUserController`, `BaseCrudController` (adds the event bus), `BaseAdminController`, or a `BasePublic*` controller. Handle HTTP concerns, delegate to services
 - **Services** (`mealie/services/`): Business logic layer, inherit from `BaseService`, coordinate repos and external dependencies
 - **Repositories** (`mealie/repos/`): Data access layer using SQLAlchemy, accessed via `AllRepositories` factory
-  - Get repos via dependency injection: `repos: AllRepositories = Depends(get_repositories)`
-  - All repos scoped to group/household context automatically
+  - In controllers use `self.repos`, which is scoped to the current user's group and household. In `BaseAdminController` it is not scoped
+  - Elsewhere call `get_repositories(session, group_id=..., household_id=...)`. `None` means "no filter"; a scoped repo raises `ValueError` if you leave its argument out
+  - For data that other households in the group can see, pass `household_id=None` and keep `group_id`
 
 **Route Organization:**
 - Routes in `mealie/routes/` organized by domain (auth, recipe, groups, households, admin)
 - Use `APIRouter` with FastAPI dependency injection
 - Apply `@router.get/post/put/delete` decorators with Pydantic response models
 - Route controllers use `HttpRepo` mixin for common CRUD operations (see `mealie/routes/_base/mixins.py`)
+- Declare permissions on the route with `dependencies=[require(Perm.X)]`, and add the route to `tests/integration_tests/test_route_permissions.py`. Do not check `user.can_*` flags in the handler
+- Raise `not_found()` when the caller cannot see the resource and `forbidden()` when they can see it but cannot change it (`mealie/routes/_base/permissions.py`)
 
 **Schemas & Type Generation:**
 - Pydantic schemas in `mealie/schema/` are named by suffix, one shape per stage:
@@ -53,12 +56,12 @@ Mealie is a self-hosted recipe manager, meal planner, and shopping list applicat
 - API clients in `frontend/app/lib/api/` extend `BaseAPI`, `BaseCRUDAPI`, or `BaseCRUDAPIReadOnly`
 - Types imported from auto-generated `frontend/app/lib/api/types/` (DO NOT EDIT MANUALLY)
 - Composables in `frontend/app/composables/` for shared state and API logic (e.g., `use-mealie-auth.ts`)
-- Use `useAuthBackend()` for authentication state, `useMealieAuth()` for user management
+- Use `useMealieAuth()` in components for the current user, login state, and sign-in/out. It wraps `useAuthBackend()`, which owns the token and session
 
 **State Management:**
 - Nuxt 4 composables for state (no Vuex)
 - Auth state via `use-mealie-auth.ts` composable
-- Prefer composables over global state stores
+- Shared entity lists (foods, tags, units, ...) live in `composables/store/`. Module-level state must be reset on logout through `clearAllStores()` or `clearComposableCaches()`
 
 ## Essential Commands (mise tasks in mise.toml)
 
@@ -84,8 +87,10 @@ mise run py:check                   # Format + lint + type-check + test (full va
 mise run py:format                  # Ruff format
 mise run py:lint                    # Ruff check
 mise run py:mypy                    # Type checking
+mise run py:semgrep                 # Authorization and XSS rules in .semgrep
 mise run ui:test                    # Vitest frontend tests
 mise run ui:check                   # Frontend lint + test
+mise run e2e                        # Playwright suite against the production image (slow)
 ```
 
 **Database:**
@@ -111,14 +116,16 @@ mise run docker:prod                # Build and run production Docker compose
 
 2. **Type hints are mandatory:** Use mypy-compatible annotations, handle Optional types explicitly
 
-3. **Dependency injection pattern:**
+3. **Controller pattern:** The base controller injects the session, user, and translator. Do not use `Depends(get_repositories)`:
    ```python
-   from fastapi import Depends
-   from mealie.repos.all_repositories import get_repositories, AllRepositories
+   router = APIRouter(prefix="/tags", tags=["Organizer: Tags"])
 
 
-   def my_route(repos: AllRepositories = Depends(get_repositories), user: PrivateUser = Depends(get_current_user)):
-       recipe = repos.recipes.get_one(recipe_id)
+   @controller(router)
+   class TagController(BaseCrudController):
+       @router.delete("/{item_id}", dependencies=[require(Perm.GROUP_ORGANIZE)])
+       def delete_one(self, item_id: UUID4):
+           self.repos.tags.delete(item_id)
    ```
 
 4. **Settings & Configuration:**
@@ -129,14 +136,15 @@ mise run docker:prod                # Build and run production Docker compose
 5. **Testing:**
    - Fixtures in `tests/fixtures/`
    - Use `api_client` fixture for integration tests
-   - Follow existing patterns in `tests/integration_tests/` and `tests/unit_tests/`
+   - Follow existing patterns in `tests/integration_tests/`, `tests/unit_tests/`, and `tests/multitenant_tests/`
+   - An unexpected Python warning fails the test (`filterwarnings` in `pyproject.toml`)
    - Never hardcode non-English translated strings in assertions; Crowdin can change them at any time. Read the expected value with `get_all_translations(key)[locale]` (`mealie/lang/providers.py`) and assert it differs from the English string
 
 ### Frontend
 
 1. **Run code generation after backend schema changes:** `mise run dev:generate`
 
-2. **TypeScript strict mode:** All code must pass type checking
+2. **TypeScript:** Write typed code. No mise task or CI job runs a type check, so passing `ui:check` does not prove that the types are correct
 
 3. **Component naming:** Follow strict conventions (see Architecture section above)
 
@@ -148,7 +156,9 @@ mise run docker:prod                # Build and run production Docker compose
 
 5. **Composables for shared logic:** Prefer composables in `composables/` over inline code duplication
 
-6. **Translations:** Only modify `en-US` locale files when adding new translation strings - other locales are managed via Crowdin and **must never be modified** (PRs modifying non-English locales will be rejected)
+6. **Translations:** Only modify `en-US` locale files when adding new translation strings - other locales are managed via Crowdin and **must never be modified** (PRs modifying non-English locales will be rejected). Backend strings are in `mealie/lang/messages/`, frontend strings in `frontend/app/lang/messages/`
+
+7. **Lint-enforced components:** Render HTML only with `<SafeMarkdown>` or `<SafeInlineHtml>`, use `<BaseNumberInput>` for numbers, and write components with `<script setup>`
 
 ### Cross-Cutting Concerns
 
@@ -188,11 +198,13 @@ Read `CONTRIBUTING.md` first. Its "Writing Style" section sets the rules for PR 
 - Does the code follow the repository-service-controller pattern?
 - Are controllers delegating business logic to services?
 - Are services coordinating repositories, not accessing the database directly?
-- Is dependency injection used properly (`Depends(get_repositories)`, `Depends(get_current_user)`)?
+- Do controllers use `self.repos` and `self.user` instead of their own sessions and repositories?
 
 **Data Scoping:**
 - Are repositories correctly scoped to group/household context?
 - Do route handlers properly validate group/household ownership before operations?
+- Does each route that changes shared data declare its permission with `require(Perm.X)`?
+- Is every `group_id=None` or `household_id=None` intentional?
 - Are multi-tenant boundaries enforced (users can't access other groups' data)?
 
 **Type Safety:**
@@ -230,7 +242,7 @@ Read `CONTRIBUTING.md` first. Its "Writing Style" section sets the rules for PR 
 ## Common Gotchas
 
 - **Don't manually edit generated files:** `frontend/app/lib/api/types/`, schema `__init__.py` files
-- **Repository context:** Repos are group/household-scoped - passing wrong IDs causes 404s
+- **Repository context:** Repos are group/household-scoped - passing wrong IDs causes 404s, and passing `None` removes the filter
 - **Session handling:** Don't create sessions manually, use dependency injection or `session_context()`
 - **Schema changes require codegen:** After changing Pydantic models, run `mise run dev:generate`
 - **Translation files:** Only modify `en-US` locale files - all other locales are managed by Crowdin
@@ -241,6 +253,7 @@ Read `CONTRIBUTING.md` first. Its "Writing Style" section sets the rules for PR 
 
 - `mise.toml` - Toolchain versions and all development tasks (`mise tasks` lists them)
 - `mealie/routes/_base/base_controllers.py` - Controller base classes and patterns
+- `mealie/routes/_base/permissions.py` - Route permissions and 403/404 helpers
 - `mealie/repos/repository_factory.py` - Repository factory and available repos
 - `frontend/app/lib/api/base/base-clients.ts` - API client base classes
 - `tests/conftest.py` - Test fixtures and setup
