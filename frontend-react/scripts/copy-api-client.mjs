@@ -1,4 +1,4 @@
-// Copies Mealie's API client from the old frontend: node frontend-react/scripts/copy-api-client.mjs
+// Copies Mealie's API client, which upstream keeps in frontend/: node frontend-react/scripts/copy-api-client.mjs
 // Run it after an upstream merge. Do not edit the files in src/api/mealie/ by hand.
 import { cpSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 
 const SOURCE = fileURLToPath(new URL("../../frontend/app/lib/api", import.meta.url));
 const TARGET = fileURLToPath(new URL("../src/api/mealie", import.meta.url));
-// Describes the start page setting of the old frontend and needs Vue
+// Describes the start page setting of Mealie's own frontend and needs Vue
 const SKIP = join(SOURCE, "types", "activity.ts");
 // Functions that Nuxt imports on its own. src/api/nuxt.js has replacements.
 const NUXT = ["useNuxtApp", "useMealieAuth", "useGlobalI18n"];

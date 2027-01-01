@@ -45,7 +45,7 @@ To add a parser:
 2. Add a value to the `RegisteredParser` enum in `mealie/schema/recipe/recipe_ingredient.py`.
 3. Add the class to `__registrar` in `mealie/services/parser_services/ingredient_parser.py`. `get_parser` uses this dictionary.
 4. Run `mise run dev:generate` to update the TypeScript types.
-5. Add the parser to `availableParsers` in `frontend/app/composables/recipes/use-parse-ingredients-dialog.ts`. Add its label to `frontend/app/lang/messages/en-US.json`.
+5. Add the parser to the parser menu in `frontend-react/src/features/recipes/editor/IngredientFields.jsx`. Add its label to `frontend-react/src/i18n/en.json` and `pl.json`.
 
 ## Links
 

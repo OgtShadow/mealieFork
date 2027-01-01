@@ -1,6 +1,6 @@
 ---
 name: mealie-frontend
-description: How to write the Mealie frontend in frontend-react/ — React with JavaScript, Mantine, React Router, TanStack Query and design tokens. Covers the main navigation, folder layout, tokens and styling, components, API calls, sessions, permissions, translations, forms, safe HTML, mobile and offline use, tests, and how to port a screen from the old Vue frontend. Load before writing, changing or reviewing anything in frontend-react/, and when the author says "frontend", "nowy frontend", "ekran", "komponent", "wygląd", "styl", "kolory", "tokeny", "przepisz na Reacta". Not for the old Vue code in frontend/.
+description: How to write the Mealie frontend in frontend-react/ — React with JavaScript, Mantine, React Router, TanStack Query and design tokens. Covers the main navigation, folder layout, tokens and styling, components, API calls, sessions, permissions, translations, forms, safe HTML, mobile and offline use, tests. Also where to find the removed Vue frontend. Load before writing, changing or reviewing anything in frontend-react/, and when the author says "frontend", "nowy frontend", "ekran", "komponent", "wygląd", "styl", "kolory", "tokeny", "przepisz na Reacta".
 ---
 
 # Mealie: frontend w React
@@ -27,8 +27,8 @@ dodajesz zależność. Gdy oba mówią co innego, obowiązuje ten.
 
 ## 1. Najważniejsze zasady
 
-1. **Stary `frontend/` nie jest już budowany.** Używamy z niego tylko `app/lang/messages/` (teksty Mealie) i
-   `app/lib/api/` (źródło klienta API). Aktualizuje je upstream, więc ich nie zmieniaj.
+1. **W `frontend/` zostały tylko pliki z upstreamu**: `app/lang/messages/` (teksty Mealie) i `app/lib/api/` (źródło
+   klienta API). Nie zmieniaj ich ręcznie.
 2. **Backend się nie zmienia.** Gdy ekran potrzebuje czegoś, czego API nie daje, zaproponuj to autorowi.
 3. **Kolory i rozmiary tylko z tokenów** (§4).
 4. **Obecne adresy muszą działać**: ludzie mają zapisane i udostępnione linki (§3).
@@ -211,8 +211,7 @@ Każdy ekran z danymi ma cztery stany: ładowanie (szkielet w kształcie treści
 
 ## 7. Sesja, uprawnienia, bezpieczeństwo
 
-- Logowanie, odświeżanie i wylogowanie są w jednym miejscu: `app/session.js`. Zachowaj zasady starego kodu z
-  `frontend/app/plugins/axios.ts` i `frontend/app/composables/use-auth-backend.ts`: jedno wspólne odświeżenie przy
+- Logowanie, odświeżanie i wylogowanie są w jednym miejscu: `app/session.js`. Zasady: jedno wspólne odświeżenie przy
   równoległych błędach 401, jedna ponowna próba, brak pętli przy logowaniu.
 - Ekran logowania pokazuje metody zwrócone przez `/api/app/about` (hasło, OIDC) i nie zakłada żadnej na stałe. Pola
   mają `autocomplete` `username` i `current-password`, żeby działały managery haseł.
@@ -245,7 +244,7 @@ Każdy ekran z danymi ma cztery stany: ładowanie (szkielet w kształcie treści
 ## 9. Formularze i dostępność
 
 - Każde pole ma widoczną etykietę; sam placeholder nie wystarcza. Błąd jest przy polu.
-- Liczby przyjmują przecinek i kropkę oraz ułamki (`1/2`), jak `BaseNumberInput` w starej wersji.
+- Liczby przyjmują przecinek i kropkę oraz ułamki (`1/2`).
 - Ostrzegaj przed wyjściem z niezapisanego formularza. Przycisk zapisu blokuj na czas wysyłania.
 - Akcja to `button`, przejście to link. Przycisk z samą ikoną ma `aria-label`.
 - Po otwarciu okna fokus jest w środku, po zamknięciu wraca. Mantine to robi, nie psuj tego.
@@ -284,17 +283,24 @@ W sklepie zasięg znika, więc to najważniejsze miejsce na błędy.
 Na papierze znikają przyciski, formularze i okna (`theme/global.css`), a tokeny zmieniają się na czarno-białe. Resztę
 układu opisuje `@media print` w stylach strony.
 
-## 11. Przenoszenie ekranu
+## 11. Funkcje ze starej wersji
+
+Stary frontend w Vue jest tylko w historii Gita. Ostatni commit, który go ma, to `5861eead3`:
+
+```bash
+git ls-tree -r --name-only 5861eead3 frontend/app | grep -i timeline
+git show 5861eead3:frontend/app/pages/group/index.vue
+```
 
 1. Przeczytaj starą stronę, jej komponenty, composables i testy. Wypisz zachowania, także te niewidoczne:
    uprawnienia, skróty klawiszowe, zapamiętane ustawienia, druk.
-2. Porównaj z planem: co zostaje, co upraszczamy, co pomijamy. Usunięcie funkcji to decyzja autora.
-3. Przenieś czystą logikę z testami. Kod Vue (`ref`, `computed`, `watch`) zapisz na nowo, zamiast tłumaczyć
-   linia po linii.
-4. Zbuduj ekran od danych i czterech stanów, potem układ na telefon, na końcu na komputer.
-5. Porównaj ze starą wersją na tych samych danych.
+2. Ustal, co zostaje, co upraszczamy, co pomijamy. Pominięcie funkcji to decyzja autora.
+3. Przenieś czystą logikę z testami, a resztę napisz na nowo.
 
 Według zaleceń przyjętych przez autora nie przenosimy ogłoszeń, publicznej rejestracji i stron debugowania.
+
+Po pobraniu zmian z upstreamu konflikty w `frontend/` poza `app/lang/messages/` i `app/lib/api/` rozwiązuj przez
+usunięcie plików. Potem uruchom `node frontend-react/scripts/copy-api-client.mjs`.
 
 ## 12. Testy i kontrola przed oddaniem
 

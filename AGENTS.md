@@ -52,7 +52,7 @@ React 19 with JavaScript, Vite, Mantine, React Router, and TanStack Query. The s
 - `src/api/mealie/` is a copy of `frontend/app/lib/api/`, made by `frontend-react/scripts/copy-api-client.mjs`. Do not edit it by hand
 - Colors and sizes come only from `src/theme/tokens.css`
 
-**The old Vue frontend (`frontend/`) is not built or shipped any more.** Two of its directories are still in use, and upstream merges keep them up to date: `frontend/app/lang/messages/` (Mealie's texts) and `frontend/app/lib/api/` (API client and generated types).
+**This fork removed the Vue frontend.** `frontend/` keeps only what upstream merges update for us: `frontend/app/lang/messages/` (Mealie's texts) and `frontend/app/lib/api/` (API client and generated types). When a merge brings back other files there, delete them.
 
 ## Essential Commands (mise tasks in mise.toml)
 

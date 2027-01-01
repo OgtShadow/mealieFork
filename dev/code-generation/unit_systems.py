@@ -6,7 +6,7 @@ which of Pint's units are kitchen units, and how many of each are needed before 
 Ordering, base factors, dimensions, and the fraction flag are all derived.
 
 This is build-time tooling, not application code. `gen_ts_unit_systems.py` emits the table
-below to TypeScript so the client can render conversions without duplicating any factors; the
+below to JavaScript so the client can render conversions without duplicating any factors; the
 backend never evaluates it. If conversions ever need to happen server-side, this module moves
 into `mealie/services/` and gains a caller — until then it stays out of the shipped package.
 """

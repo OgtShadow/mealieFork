@@ -6,7 +6,7 @@ import { defineConfig } from "vitest/config";
 const path = relative => fileURLToPath(new URL(relative, import.meta.url));
 
 export default defineConfig({
-  // Same variable as in the old frontend, for a server that runs under a path such as /mealie/
+  // For a server that runs under a path such as /mealie/
   base: process.env.SUB_PATH || "/",
   plugins: [
     react(),
@@ -22,7 +22,7 @@ export default defineConfig({
     }),
   ],
   resolve: {
-    // Lets the API client copied from the old frontend keep its import paths
+    // Lets the API client copied from upstream keep its import paths
     alias: [
       { find: "~/lib/api", replacement: path("src/api/mealie") },
       { find: "~/nuxt", replacement: path("src/api/nuxt.js") },
@@ -32,7 +32,7 @@ export default defineConfig({
   server: {
     port: 3001,
     proxy: { "^/(api/|manifest\\.webmanifest)": process.env.MEALIE_URL || "http://localhost:9000" },
-    // Mealie's translations live in the old frontend
+    // Mealie's own texts, kept where upstream has them
     fs: { allow: [path("."), path("../frontend/app/lang/messages")] },
   },
   // The backend gives files in _nuxt/ a long cache lifetime
