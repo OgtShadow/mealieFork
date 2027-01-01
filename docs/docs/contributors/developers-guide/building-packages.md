@@ -6,12 +6,12 @@ Released packages are [built and published via GitHub actions](maintainers.md#dr
 
 To build Python packages locally for testing, use [mise](starting-dev-server.md#without-dev-containers). Run `mise run py:package` to perform all the steps needed to build the package and a requirements file. To do it manually, run:
 ```sh
-pushd frontend
-yarnpkg install
-yarnpkg generate
+pushd frontend-react
+pnpm install
+pnpm build
 popd
 rm -r mealie/frontend
-cp -a frontend/dist mealie/frontend
+cp -a frontend-react/dist mealie/frontend
 uv build --out-dir dist
 uv export --no-editable --no-emit-project --extra pgsql --format requirements-txt --output-file dist/dependencies.txt
 cp dist/dependencies.txt dist/requirements.txt

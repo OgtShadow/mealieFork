@@ -46,8 +46,7 @@ Robisz je z mojego konta, puszczając komendy przy pomocy terminala lub odpowied
 | Zmiana | Co uruchomić |
 |---|---|
 | `mealie/`, `tests/` | `mise run py:check` |
-| `frontend/` | `mise run ui:check` |
-| `frontend-react/` | `node frontend-react/scripts/check-tokens.mjs`, a w `frontend-react/`: `pnpm lint`, `pnpm test` i `pnpm build` |
+| `frontend-react/` | `mise run ui:check` i `mise run ui:build`, a bez mise w `frontend-react/`: `pnpm check:tokens`, `pnpm lint`, `pnpm test` i `pnpm build` |
 | schematy Pydantic, ścieżki API, `en-US.json` | `mise run dev:generate`, a wygenerowane pliki dodaj do **tego samego** commita |
 | modele w `mealie/db/models/` | migracja Alembic w tym samym commicie, przejrzana ręcznie, działająca na SQLite i Postgresie |
 

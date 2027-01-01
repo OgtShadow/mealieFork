@@ -1,2 +1,4 @@
 *.css linguist-detectable=false
 *.html linguist-detectable=false
+# Scripts run in Linux containers, which do not accept Windows line ends
+*.sh text eol=lf

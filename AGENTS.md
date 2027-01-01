@@ -2,10 +2,10 @@
 
 ## Project Overview
 
-Mealie is a self-hosted recipe manager, meal planner, and shopping list application with a FastAPI backend (Python 3.14) and Nuxt 4 frontend (Vue 3 + TypeScript). It uses SQLAlchemy ORM with support for SQLite and PostgreSQL databases.
+Mealie is a self-hosted recipe manager, meal planner, and shopping list application with a FastAPI backend (Python 3.14) and a React frontend (JavaScript + Vite). It uses SQLAlchemy ORM with support for SQLite and PostgreSQL databases.
 
 **Development vs Production:**
-- **Development:** Frontend (port 3000) and backend (port 9000) run as separate processes
+- **Development:** Frontend (port 3001) and backend (port 9000) run as separate processes
 - **Production:** Frontend is statically generated and served via FastAPI's SPA module (`mealie/routes/spa/`) in a single container
 
 ## Architecture & Key Patterns
@@ -44,24 +44,15 @@ Mealie is a self-hosted recipe manager, meal planner, and shopping list applicat
 - SQLAlchemy models in `mealie/db/models/`, migrations in `mealie/alembic/`
 - Create migrations: `mise run py:migrate -- "description"`
 
-### Frontend Architecture (frontend/)
+### Frontend Architecture (frontend-react/)
 
-**Component Organization (strict naming conventions):**
-- **Domain Components** (`components/Domain/`): Feature-specific, prefix with domain (e.g., `AdminDashboard`)
-- **Global Components** (`components/global/`): Reusable primitives, prefix with `Base` (e.g., `BaseButton`)
-- **Layout Components** (`components/Layout/`): Layout-only, prefix with `App` if props or `The` if singleton
-- **Page Components** (`components/` with page prefix): Last resort for breaking up complex pages
+React 19 with JavaScript, Vite, Mantine, React Router, and TanStack Query. The skill `mealie-frontend` has the rules. Read it before you change anything there.
 
-**API Client Pattern:**
-- API clients in `frontend/app/lib/api/` extend `BaseAPI`, `BaseCRUDAPI`, or `BaseCRUDAPIReadOnly`
-- Types imported from auto-generated `frontend/app/lib/api/types/` (DO NOT EDIT MANUALLY)
-- Composables in `frontend/app/composables/` for shared state and API logic (e.g., `use-mealie-auth.ts`)
-- Use `useMealieAuth()` in components for the current user, login state, and sign-in/out. It wraps `useAuthBackend()`, which owns the token and session
+- `src/features/` has one directory per area (recipes, shopping, mealplan, ...), `src/shared/` and `src/ui/` the common components, `src/lib/` pure logic with tests
+- `src/api/mealie/` is a copy of `frontend/app/lib/api/`, made by `frontend-react/scripts/copy-api-client.mjs`. Do not edit it by hand
+- Colors and sizes come only from `src/theme/tokens.css`
 
-**State Management:**
-- Nuxt 4 composables for state (no Vuex)
-- Auth state via `use-mealie-auth.ts` composable
-- Shared entity lists (foods, tags, units, ...) live in `composables/store/`. Module-level state must be reset on logout through `clearAllStores()` or `clearComposableCaches()`
+**The old Vue frontend (`frontend/`) is not built or shipped any more.** Two of its directories are still in use, and upstream merges keep them up to date: `frontend/app/lang/messages/` (Mealie's texts) and `frontend/app/lib/api/` (API client and generated types).
 
 ## Essential Commands (mise tasks in mise.toml)
 
@@ -71,7 +62,7 @@ mise install
 mise run setup                      # Install all dependencies (Python + Node)
 mise run dev:services               # Start Postgres & Mailpit containers
 mise run py                         # Start FastAPI backend (port 9000)
-mise run ui                         # Start Nuxt frontend (port 3000)
+mise run ui                         # Start React frontend (port 3001)
 mise run docs                       # Start Zensical documentation server
 ```
 
@@ -89,7 +80,7 @@ mise run py:lint                    # Ruff check
 mise run py:mypy                    # Type checking
 mise run py:semgrep                 # Authorization and XSS rules in .semgrep
 mise run ui:test                    # Vitest frontend tests
-mise run ui:check                   # Frontend lint + test
+mise run ui:check                   # Frontend lint + design tokens + test
 mise run e2e                        # Playwright suite against the production image (slow)
 ```
 
@@ -144,26 +135,16 @@ mise run docker:prod                # Build and run production Docker compose
 
 1. **Run code generation after backend schema changes:** `mise run dev:generate`
 
-2. **TypeScript:** Write typed code. No mise task or CI job runs a type check, so passing `ui:check` does not prove that the types are correct
+2. **New code is JavaScript**, without type checks. Take field names from the types in `frontend/app/lib/api/types/`, not from memory
 
-3. **Component naming:** Follow strict conventions (see Architecture section above)
+3. **Translations:** New texts of this fork go to `frontend-react/src/i18n/pl.json` and `en.json`, always to both. Do not change `frontend/app/lang/messages/`. Backend strings are in `mealie/lang/messages/`: modify only `en-US`, Crowdin manages the rest
 
-4. **API calls pattern:**
-   ```typescript
-   const api = useUserApi();
-   const recipe = await api.recipes.getOne(recipeId);
-   ```
-
-5. **Composables for shared logic:** Prefer composables in `composables/` over inline code duplication
-
-6. **Translations:** Only modify `en-US` locale files when adding new translation strings - other locales are managed via Crowdin and **must never be modified** (PRs modifying non-English locales will be rejected). Backend strings are in `mealie/lang/messages/`, frontend strings in `frontend/app/lang/messages/`
-
-7. **Lint-enforced components:** Render HTML only with `<SafeMarkdown>` or `<SafeInlineHtml>`, use `<BaseNumberInput>` for numbers, and write components with `<script setup>`
+4. **User HTML** only through `<SafeMarkdown>` or `<SafeInlineMarkdown>`; the linter checks it
 
 ### Cross-Cutting Concerns
 
 1. **Code generation is source of truth:** After Pydantic schema changes, run `mise run dev:generate` to update:
-   - TypeScript types (`frontend/app/lib/api/types/`)
+   - TypeScript types (`frontend/app/lib/api/types/`) and their copy in `frontend-react/src/api/mealie/`
    - Schema exports (`mealie/schema/*/__init__.py`)
    - Test data paths and routes
 
@@ -210,7 +191,6 @@ Read `CONTRIBUTING.md` first. Its "Writing Style" section sets the rules for PR 
 **Type Safety:**
 - Are type hints present on all functions and methods?
 - Are Pydantic schemas using the suffix convention (`*Create`, `*Update`, `*Save`, `*Out`, `*Summary`, `*Draft`), with response schemas extending `MealieOutModel`?
-- For frontend, does TypeScript code pass strict type checking?
 
 **Generated Files:**
 - Verify `frontend/app/lib/api/types/` files weren't manually edited (they're auto-generated)
@@ -220,8 +200,7 @@ Read `CONTRIBUTING.md` first. Its "Writing Style" section sets the rules for PR 
 **Code Quality:**
 - Is the code readable and well-organized?
 - Are complex operations documented with clear comments?
-- Do component names follow the strict naming conventions (Domain/Global/Layout/Page prefixes)?
-- Are composables used for shared frontend logic instead of duplication?
+- Does frontend code follow the `mealie-frontend` skill?
 - Does every feature and piece of information work without hover? Tooltips and hover-only controls can supplement the UI but must never be the only way to reach something (see "Tooltips and Hover" in `CONTRIBUTING.md`).
 
 **Translations:**
@@ -257,13 +236,11 @@ This repository is a fork of `mealie-recipes/mealie`; the default branch is `mea
 |---|---|
 | `commit` | Commit, push, or merge |
 | `frontend-e2e` | Run the app and check the UI in a browser |
-| `mealie-frontend` | Write the new React frontend in `frontend-react/` |
+| `mealie-frontend` | Write the React frontend in `frontend-react/` |
 | `react-best-practices` | Performance rules for `frontend-react/`, adapted from Vercel; `mealie-frontend` wins on conflict |
 | `mealie-plan` | Plan a feature larger than one commit, before you write code |
 | `mealie-przeglad` | Review the whole app for optimizations and defects |
 | `mealie-context` | Save what a session learned and tidy this file and the skills |
-
-`frontend-react/` will replace `frontend/`. Until then `frontend/` is the app that runs, and the frontend rules in this file apply only to it.
 
 ## Key Files to Reference
 

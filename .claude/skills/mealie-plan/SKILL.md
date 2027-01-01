@@ -49,11 +49,11 @@ odwołania do niego, a niedokończone punkty przepisz do dokumentu, który zosta
    - schematy według przyrostków (`Create`, `Update`, `Save`, `Out`, `Summary`), repozytorium, serwis,
      kontroler; testy w `tests/integration_tests/`, a przy danych grupy także `tests/multitenant_tests/`;
    - zdarzenia (`EventTypes`) i zadania cykliczne (`mealie/services/scheduler/tasks/`), gdy są potrzebne;
-   - frontend: klient w `frontend/app/lib/api/`, composable lub store, strona, komponenty;
+   - frontend (`frontend-react/`): hooki w `src/api/`, strona w `src/features/`, wspólne komponenty;
    - zgodność API: z Mealie korzystają zewnętrzne integracje, więc zmianę lub usunięcie pola nazwij wprost;
    - wydajność: liczba zapytań na element listy, rozmiar odpowiedzi, praca blokująca w trasach `async`.
-6. **UI** — istniejące komponenty `Base*` i Vuetify, stany (ładowanie, pusto, błąd, brak uprawnień), telefon
-   i komputer, tryb ciemny, działanie bez najeżdżania kursorem, teksty w `en-US.json`. Wyjątki od zasad
+6. **UI** — istniejące komponenty z `ui/`, `shared/` i Mantine, stany (ładowanie, pusto, błąd, brak uprawnień), telefon
+   i komputer, tryb ciemny, działanie bez najeżdżania kursorem, teksty w `frontend-react/src/i18n/`, po polsku i angielsku. Wyjątki od zasad
    nazwij wprost jako decyzję autora.
 7. **Kolejność prac** — numerowane kroki, **każdy = osobny, przetestowany commit** (skill `commit`). Zmiana
    schematu i pliki z `mise run dev:generate` idą w jednym kroku, tak samo model i jego migracja.

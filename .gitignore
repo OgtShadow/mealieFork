@@ -5,14 +5,10 @@
 *$py.class
 *.temp
 
-# frontend/.env.development
 docs/site/
 *temp/*
 .secret
-frontend/dist/
-frontend/.output/*
-frontend/.yarn/*
-frontend/.yarnrc.yml
+frontend-react/dist/
 
 dev/code-generation/generated/*
 dev/data/mealie.db-journal
@@ -65,7 +61,6 @@ eggs/
 .eggs/
 lib64/
 parts/
-!frontend/src/components/Recipe/Parts/
 sdist/
 var/
 wheels/
@@ -174,7 +169,6 @@ dev/code-generation/openapi.json
 
 .run/
 .dev.env
-frontend/eslint.config.deprecated.js
 
 # Playwright MCP screenshots, snapshots, and console logs
 .playwright-mcp/

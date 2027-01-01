@@ -12,7 +12,7 @@ The loop is: start both dev servers, log in, drive the page with the `playwright
 Several checkouts of this repo can exist at once (hive worktrees), and they share the default ports. Before starting anything:
 
 ```bash
-lsof -nP -iTCP:9000 -iTCP:3000 -sTCP:LISTEN
+lsof -nP -iTCP:9000 -iTCP:3001 -sTCP:LISTEN
 ```
 
 For each PID, see which checkout it belongs to:
@@ -24,7 +24,7 @@ lsof -a -p <PID> -d cwd -Fn | tail -1
 On Windows without `lsof`, use PowerShell. It shows the command line instead of the cwd; if that doesn't identify the checkout, treat the process as someone else's:
 
 ```powershell
-Get-NetTCPConnection -State Listen -LocalPort 9000,3000 -ErrorAction SilentlyContinue |
+Get-NetTCPConnection -State Listen -LocalPort 9000,3001 -ErrorAction SilentlyContinue |
   ForEach-Object { Get-CimInstance Win32_Process -Filter "ProcessId=$($_.OwningProcess)" } |
   Select-Object ProcessId, CommandLine
 ```
@@ -45,7 +45,7 @@ mise run py
 mise run ui
 ```
 
-The frontend proxies `/api`, `/docs`, and `/openapi.json` to `API_URL` (default `http://localhost:9000`), so the browser only ever talks to the frontend port.
+The frontend proxies `/api` and the app manifest to `MEALIE_URL` (default `http://localhost:9000`), so the browser only ever talks to the frontend port. Without `mise`, run `pnpm dev` in `frontend-react/`.
 
 **Alternate ports** (when the defaults are taken by another checkout). Shell env wins over the `[env]` block in `mise.toml`, so prefix the commands:
 
@@ -54,18 +54,16 @@ API_PORT=9100 BASE_URL=http://localhost:3100 mise run py
 ```
 
 ```bash
-API_URL=http://localhost:9100 PORT=3100 mise run ui
+cd frontend-react && MEALIE_URL=http://localhost:9100 pnpm dev --port 3100
 ```
 
 Then use `http://localhost:3100` everywhere below.
-
-If `mise run ui` exits with `pnpm: could not resolve pnpm to a regular file within 40 symlink hops`, the shell is using a pnpm other than the one `packageManager` in `frontend/package.json` pins. Install that version, or run the same command from `frontend/` directly: `pnpm run dev --no-fork`, with the same env prefix.
 
 **Wait for readiness** without `sleep`:
 
 ```bash
 curl -sf --retry 30 --retry-delay 2 --retry-all-errors -o /dev/null http://localhost:9000/api/app/about && echo backend up
-curl -sf --retry 60 --retry-delay 2 --retry-all-errors -o /dev/null http://localhost:3000 && echo frontend up
+curl -sf --retry 60 --retry-delay 2 --retry-all-errors -o /dev/null http://localhost:3001 && echo frontend up
 ```
 
 The first frontend load compiles on demand and can take 30s or more. If a check fails, read the background task's output before retrying -- a missing `uv sync` / `pnpm install` (`mise run setup`) or a migration error shows up there.
@@ -78,15 +76,15 @@ Default admin: `changeme@example.com` / `MyPassword`.
 
 Through the UI:
 
-1. `browser_navigate` to `http://localhost:3000/login`
-2. `browser_fill_form` with the "Email or Username" and "Password" fields, then click "Login"
-3. On a fresh database the app redirects to `/admin/setup`. Click "I'm already set up, just bring me to the homepage" unless the setup flow is what you're testing.
+1. `browser_navigate` to `http://localhost:3001/login`
+2. `browser_fill_form` with the "Email or Username" and "Password" fields, then click "Sign in"
+3. On a fresh database the app redirects to `/admin/setup`. Click "Skip for now" unless the setup flow is what you're testing.
 
 Faster, when login isn't the subject -- `browser_run_code_unsafe`:
 
 ```js
 async (page) => {
-  const res = await page.request.post('http://localhost:3000/api/auth/token', {
+  const res = await page.request.post('http://localhost:3001/api/auth/token', {
     form: { username: 'changeme@example.com', password: 'MyPassword' },
   });
   return res.status();
@@ -101,7 +99,7 @@ Create what the page needs through the API instead of clicking through forms. In
 
 ```js
 async (page) => {
-  const base = 'http://localhost:3000';
+  const base = 'http://localhost:3001';
   const slug = await (await page.request.post(`${base}/api/recipes`, { data: { name: 'E2E Test Recipe' } })).json();
   return slug;
 }
@@ -121,34 +119,34 @@ The API reference is at `http://localhost:9000/docs` (`API_DOCS` is on in dev). 
 
 - `browser_snapshot` is the main way to look at the page. It returns the accessibility tree with element refs that `browser_click`, `browser_type`, `browser_hover`, etc. take. Prefer it over screenshots for deciding what to do next -- it's cheaper and exact.
 - `browser_take_screenshot` for visual checks (layout, spacing, theming) and for images to attach to a PR. Files land in `.playwright-mcp/` (gitignored). Give them descriptive names, e.g. `<issue>-mobile-before.png`.
-- `browser_resize` to check layouts. Use `1400x1000` for desktop and `400x900` for mobile -- the same widths `tests/e2e/recipe-card.spec.ts` uses. Vuetify breakpoints change the nav drawer and card grids, so check both when touching layout.
-- `browser_console_messages` after every interaction that misbehaves. The `Manifest: Line: 1, column: 1, Syntax error` error is normal in dev and can be ignored.
+- `browser_resize` to check layouts. Use `1280x900` for desktop and `390x844` for mobile. The navigation moves from the top to the bottom, so check both when touching layout.
+- `browser_console_messages` after every interaction that misbehaves.
 - `browser_network_requests` to see failed API calls and their status codes. Use `browser_network_request` for one request's body.
 - `browser_wait_for` with text after actions that trigger a fetch, instead of re-snapshotting in a loop.
 - Dark mode: `browser_emulate_media` with `colorScheme: "dark"`, or toggle it in the user menu.
 
-Mealie uses Vuetify, so many inputs are composites: the snapshot shows the label on a wrapper and the real `<input>` inside. If a click on a select or autocomplete doesn't open it, click the ref for the inner combobox or the field's label text instead.
-
 ## 6. Edit, reload, verify
 
-- **Frontend** (`frontend/app/**`): Nuxt HMR applies most changes without a reload. After changes to plugins, middleware, `nuxt.config.ts`, or layouts, `browser_navigate` to the same URL to reload. The MCP blocks service workers, so the PWA cache won't serve stale bundles.
+- **Frontend** (`frontend-react/src/**`): Vite applies most changes without a reload. The service worker runs only in the built app, so the dev server never serves old code.
 - **Backend** (`mealie/**`): uvicorn reloads on save with a 2s delay. Check the backend task output for import errors before blaming the UI.
-- **Pydantic schema changes**: run `mise run dev:generate` so the TypeScript types in `frontend/app/lib/api/types/` match, then reload the page.
-- **New UI strings**: add them only to `frontend/app/lang/messages/en-US.json`.
+- **Pydantic schema changes**: run `mise run dev:generate` and reload the page.
+- **New UI strings**: add them to `frontend-react/src/i18n/pl.json` and `en.json`.
 
 Verify the actual behavior -- what the user would see -- not just that the page rendered. Check the console and network panel once more before calling it done.
 
 ## 7. Write a spec (when the behavior should stay fixed)
 
-Specs live in `tests/e2e/*.spec.ts` and use `@playwright/test`. Follow `tests/e2e/recipe-card.spec.ts` for the style: log in with `page.request.post('/api/auth/token', ...)`, seed through the API, assert on the page, clean up in `finally`.
+Specs live in `tests/e2e/*.spec.ts` and use `@playwright/test`. Follow `tests/e2e/home.spec.ts` for the style: log in with `page.request.post('/api/auth/token', ...)`, seed through the API, assert on the page, clean up in `finally`.
 
 Run a spec against the dev servers:
 
 ```bash
 cd tests/e2e
 pnpm install && pnpm exec playwright install chromium   # once; `mise run setup:e2e` installs every browser plus OS deps
-E2E_BASE_URL=http://localhost:3000 PLAYWRIGHT_HTML_OPEN=never pnpm playwright test recipe-card.spec.ts --project chromium
+E2E_BASE_URL=http://localhost:3001 PLAYWRIGHT_HTML_OPEN=never pnpm playwright test home.spec.ts --project chromium
 ```
+
+`home.spec.ts` also opens the app offline, which needs the built app: the production image, or `pnpm build` and `pnpm vite preview`.
 
 `login.spec.ts` and `oidc-native.spec.ts` need the LDAP and OIDC mock servers, so they only pass against the full stack. CI runs that with `mise run e2e`, which builds the production Docker image and serves the app on port 9000 -- it takes several minutes, and it fails if a dev backend already holds port 9000. Run it only when asked or when the change touches auth.
 

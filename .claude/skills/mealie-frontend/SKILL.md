@@ -1,16 +1,16 @@
 ---
 name: mealie-frontend
-description: How to write the new Mealie frontend in frontend-react/ — React with JavaScript, Mantine, React Router, TanStack Query and design tokens. Covers the main navigation, folder layout, tokens and styling, components, API calls, sessions, permissions, translations, forms, safe HTML, mobile and offline use, tests, and how to port a screen from the old Vue frontend. Load before writing, changing or reviewing anything in frontend-react/, and when the author says "frontend", "nowy frontend", "ekran", "komponent", "wygląd", "styl", "kolory", "tokeny", "przepisz na Reacta". Not for the old Vue code in frontend/.
+description: How to write the Mealie frontend in frontend-react/ — React with JavaScript, Mantine, React Router, TanStack Query and design tokens. Covers the main navigation, folder layout, tokens and styling, components, API calls, sessions, permissions, translations, forms, safe HTML, mobile and offline use, tests, and how to port a screen from the old Vue frontend. Load before writing, changing or reviewing anything in frontend-react/, and when the author says "frontend", "nowy frontend", "ekran", "komponent", "wygląd", "styl", "kolory", "tokeny", "przepisz na Reacta". Not for the old Vue code in frontend/.
 ---
 
-# Mealie: nowy frontend w React
+# Mealie: frontend w React
 
 Ten skill opisuje, jak pisać kod w `frontend-react/`. Kolejność prac i decyzje autora są w lokalnym planie
 `dev/plans/` (plik `FRONTEND_PLAN`). Gdy kod i skill się różnią, ustal, co jest prawdą, i popraw jedno z nich.
 
 **Stan:** działają logowanie hasłem, sesja, klient API, przepisy (lista z filtrami, widok, gotowanie, udostępnianie,
 przeglądanie bez konta, edycja, dodawanie i import), zakupy z kolejką zmian, plan posiłków, „Dziś”, książki kucharskie, historia
-gotowania, „Co ugotować”, ustawienia i administracja. Nie ma jeszcze OIDC, uruchamiania aplikacji bez sieci (PWA) ani Playwright; te części opisują ustalenia dla przyszłego kodu.
+gotowania, „Co ugotować”, ustawienia i administracja. Aplikację można zainstalować i otworzyć bez sieci (PWA). Obraz Dockera i CI budują już tę wersję. Nie ma jeszcze logowania OIDC.
 
 Uruchamianie w `frontend-react/`: `pnpm install`, potem `pnpm dev` (port 3001), `pnpm lint`, `pnpm test`,
 `pnpm build`. Node według `mise.toml`, co najmniej 22.22.2. `pnpm dev` przekazuje `/api` do `http://localhost:9000`
@@ -27,8 +27,8 @@ dodajesz zależność. Gdy oba mówią co innego, obowiązuje ten.
 
 ## 1. Najważniejsze zasady
 
-1. **Stary `frontend/` zostaje nietknięty** do końcowej zamiany. Nowy kod niczego z niego nie importuje, poza
-   plikami tłumaczeń.
+1. **Stary `frontend/` nie jest już budowany.** Używamy z niego tylko `app/lang/messages/` (teksty Mealie) i
+   `app/lib/api/` (źródło klienta API). Aktualizuje je upstream, więc ich nie zmieniaj.
 2. **Backend się nie zmienia.** Gdy ekran potrzebuje czegoś, czego API nie daje, zaproponuj to autorowi.
 3. **Kolory i rozmiary tylko z tokenów** (§4).
 4. **Obecne adresy muszą działać**: ludzie mają zapisane i udostępnione linki (§3).
@@ -85,7 +85,8 @@ Kolejność na pasku jest stała: **Przepisy, Zakupy, Plan, Dziś**. Panelem gł
 - Bez konta działają tylko udostępniony przepis oraz przepisy, książki kucharskie, porządkowanie i „Co ugotować” grupy publicznej (`app/GuestAccess.jsx`).
 - Adresy `/r/create/url` i skróty z `mealie/routes/spa/manifest.py` otwiera system telefonu. Muszą działać.
 - `?edit=true` i `?parse=true` na adresie przepisu otwierają edycję, tak jak w starych linkach.
-- Strony ładuj przez `lazy`. Aplikacja musi działać też pod ścieżką inną niż `/` (`SUB_PATH`).
+- Strony ładuj przez `lazy`. Aplikacja musi działać też pod ścieżką inną niż `/`: `SUB_PATH` podaje się przy budowaniu, a w
+  kodzie służy do tego `import.meta.env.BASE_URL`.
 
 ## 4. Tokeny i styl
 
@@ -268,6 +269,21 @@ W sklepie zasięg znika, więc to najważniejsze miejsce na błędy.
 - Serwer domowy może działać po `http`, a wtedy nie ma `crypto.randomUUID` ani schowka. Identyfikatory dawaj z
   `lib/uuid.js`.
 
+### Uruchamianie bez sieci (PWA)
+
+- Service worker zapisuje na urządzeniu tylko kod aplikacji, nigdy odpowiedzi API: stary stan produktu zepsułby
+  kolejkę zmian. Dane do zakupów trzyma osobno `app/offlineCopy.js` i kasuje je przy wylogowaniu lub zmianie osoby.
+- Przeglądarka pozwala na to tylko przez https i na `localhost`. Przez zwykłe `http` aplikacja działa, ale potrzebuje
+  połączenia przy starcie.
+- Nowa wersja włącza się przy starcie aplikacji (`app/serviceWorker.js`), a nie w trakcie, żeby nie zgubić formularza.
+- Manifest (nazwa, ikony, skróty, „Udostępnij”) podaje backend: `mealie/routes/spa/manifest.py`. Ikony są w `public/icons/`.
+- Nowy adres backendu otwierany w przeglądarce dopisz do `navigateFallbackDenylist` w `vite.config.js`.
+
+### Druk
+
+Na papierze znikają przyciski, formularze i okna (`theme/global.css`), a tokeny zmieniają się na czarno-białe. Resztę
+układu opisuje `@media print` w stylach strony.
+
 ## 11. Przenoszenie ekranu
 
 1. Przeczytaj starą stronę, jej komponenty, composables i testy. Wypisz zachowania, także te niewidoczne:
@@ -284,7 +300,7 @@ Według zaleceń przyjętych przez autora nie przenosimy ogłoszeń, publicznej 
 
 - Testuj zachowanie widoczne dla użytkownika: szukaj elementów po roli i tekście, nie po klasach.
 - Test obowiązkowo dostają: logika w `lib/`, sesja, kolejka zakupów, uprawnienia i każdy naprawiony błąd.
-- W Playwright są tylko główne ścieżki: logowanie, znalezienie przepisu, dodanie do zakupów, odhaczenie.
+- W Playwright (`tests/e2e/`) są tylko główne ścieżki: logowanie, znalezienie przepisu, lista zakupów, odhaczenie bez sieci.
 
 Przed oddaniem ekranu:
 
@@ -295,5 +311,4 @@ Przed oddaniem ekranu:
 - [ ] `node frontend-react/scripts/check-tokens.mjs`, linter i testy przechodzą;
 - [ ] stary adres otwiera właściwy ekran.
 
-Ogólną obsługę przeglądarki opisuje skill `frontend-e2e` (porty i uruchamianie dotyczą w nim starej wersji), a commity
-skill `commit`. W raporcie napisz wprost, czego nie sprawdzono.
+Obsługę przeglądarki opisuje skill `frontend-e2e`, a commity skill `commit`. W raporcie napisz wprost, czego nie sprawdzono.
