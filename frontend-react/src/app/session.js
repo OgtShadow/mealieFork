@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { http } from "../api/http.js";
 import { clearQueues } from "../api/shoppingQueue.js";
-import { nextRefreshDelay, readClaims, readToken, removeToken } from "../lib/token.js";
+import { forgetOnClose, isOld, nextRefreshDelay, readClaims, readToken, removeToken, shortenToken } from "../lib/token.js";
 import { keepOfflineCopy, restoreOfflineCopy } from "./offlineCopy.js";
 import { queryClient } from "./queryClient.js";
 
@@ -9,6 +9,7 @@ import { queryClient } from "./queryClient.js";
 const AUTH_PATHS = "/api/auth/";
 const RETRY_DELAY_MS = 60_000;
 const MAX_RETRIES = 5;
+const SERVICE_LOGIN = "mealie.service-login";
 
 const listeners = new Set();
 let token = null;
@@ -60,6 +61,7 @@ function refresh() {
   refreshing ??= http.post("/api/auth/refresh")
     .then(({ data }) => {
       failedRefreshes = 0;
+      shortenToken();
       // The user may have signed out while the request was on its way
       if (token) setToken(data.access_token);
       else removeToken();
@@ -94,6 +96,8 @@ http.interceptors.response.use(undefined, handleUnauthorized);
 function syncWithCookie() {
   failedRefreshes = 0;
   setToken(readToken());
+  // People open the app for a moment, so the timer alone would let a used session expire
+  if (token && isOld(readClaims(token))) void refreshInBackground();
 }
 
 /** Call once, before the first render. */
@@ -116,6 +120,35 @@ export async function signIn({ username, password, remember }) {
   setToken(data.access_token);
 }
 
+/** Goes to the other service, such as Google. It comes back to /login with a code in the address. */
+export function startServiceLogin({ remember, redirect }) {
+  // The page reloads on the way
+  sessionStorage.setItem(SERVICE_LOGIN, JSON.stringify({ remember, redirect }));
+  window.location.assign(`${import.meta.env.BASE_URL}api/auth/oauth`);
+}
+
+const readServiceLogin = () => JSON.parse(sessionStorage.getItem(SERVICE_LOGIN)) ?? {};
+
+/** The page that people wanted before they went to the other service */
+export const serviceLoginRedirect = () => readServiceLogin().redirect;
+
+const finished = new Map();
+
+/** Trades the code from the address for a session. A code works once, so a repeated call gets the same answer. */
+export function finishServiceLogin(search) {
+  if (!finished.has(search)) {
+    finished.set(search, http.get(`/api/auth/oauth/callback${search}`).then(({ data }) => {
+      if (readServiceLogin().remember === false) forgetOnClose();
+      setToken(data.access_token);
+    }));
+  }
+  return finished.get(search);
+}
+
+let signedOut = false;
+/** True after a sign-out on this page. The login page must not sign the person in again on its own. */
+export const hasSignedOut = () => signedOut;
+
 /** Ends the session here even when the server does not answer. */
 export async function signOut() {
   let redirectUrl;
@@ -126,6 +159,7 @@ export async function signOut() {
   catch {
     // The token may have expired already
   }
+  signedOut = true;
   clearQueues();
   endSession();
   // An OIDC server wants to end its own session too

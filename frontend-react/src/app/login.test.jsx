@@ -21,6 +21,12 @@ const server = (info = INFO) => fakeServer(({ url, data }) => {
     setCookie(token);
     return [200, { access_token: token }];
   }
+  if (url.startsWith("/api/auth/oauth/callback")) {
+    if (!url.includes("code=good")) return [401];
+    const token = makeToken("anna");
+    setCookie(token);
+    return [200, { access_token: token }];
+  }
   if (url === "/api/auth/logout") return [200, {}];
   // The group is private
   if (url.startsWith("/api/explore/")) return [404];
@@ -35,6 +41,7 @@ async function logIn(password) {
 
 beforeEach(() => {
   queryClient.clear();
+  sessionStorage.clear();
   removeToken();
   startSession();
 });
@@ -65,7 +72,7 @@ test("login ignores a redirect to another site", async () => {
 test("the page shows only the ways to sign in that the server allows", async () => {
   server({ ...INFO, allowPasswordLogin: false, enableOidc: true });
   openApp("/login");
-  expect(await screen.findByText(/Pocket ID/)).toBeTruthy();
+  expect(await screen.findByRole("button", { name: t("home.login.with", { provider: "Pocket ID" }) })).toBeTruthy();
   expect(screen.queryByLabelText(t("user.password"))).toBeNull();
 });
 
@@ -76,4 +83,31 @@ test("sign-out returns to the login page", async () => {
   await userEvent.click(await screen.findByRole("button", { name: t("home.account", { name: "anna" }) }));
   await userEvent.click(await screen.findByText(t("user.logout")));
   expect(await screen.findByLabelText(t("user.password"))).toBeTruthy();
+});
+
+test("the way back from the other service opens the page that people wanted", async () => {
+  sessionStorage.setItem("mealie.service-login", JSON.stringify({ remember: false, redirect: "/shopping-lists" }));
+  const calls = server({ ...INFO, enableOidc: true });
+  const router = openApp("/login?code=good&state=1");
+  expect(await screen.findByRole("heading", { name: t("home.nav.shopping") })).toBeTruthy();
+  expect(router.state.location.pathname).toBe("/shopping-lists");
+  // The code works only once
+  expect(calls.filter(call => call.includes("callback"))).toEqual(["get /api/auth/oauth/callback?code=good&state=1"]);
+  // Without "remember me" the session ends with the browser, and sign-out removes the mark
+  expect(document.cookie).toContain("mealie.until_close=1");
+  removeToken();
+  expect(document.cookie).not.toContain("mealie.until_close");
+});
+
+test.each([
+  ["?code=stranger&state=1", "home.login.service-refused"],
+  ["?error=access_denied", "home.login.service-cancelled"],
+  ["?error=server_error", "home.login.service-failed"],
+])("a login at the other service that fails says why: %s", async (search, text) => {
+  server({ ...INFO, enableOidc: true, oidcRedirect: true });
+  const router = openApp(`/login${search}`);
+  expect((await screen.findByRole("alert")).textContent).toBe(t(text));
+  // Stays here, also when the server sends people straight to the other service
+  expect(screen.getByLabelText(t("user.password"))).toBeTruthy();
+  expect(router.state.location.search).toBe("?direct=1");
 });

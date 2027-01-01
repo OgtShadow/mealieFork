@@ -3,8 +3,8 @@ import { http } from "../api/http.js";
 
 const encode = value => btoa(JSON.stringify(value)).replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "");
 
-export const makeToken = (sub, { expiresIn = 3600, id = 0 } = {}) =>
-  `header.${encode({ sub, id, exp: Math.floor(Date.now() / 1000) + expiresIn })}.signature`;
+export const makeToken = (sub, { expiresIn = 3600, id = 0, age = 0 } = {}) =>
+  `header.${encode({ sub, id, iat: Math.floor(Date.now() / 1000) - age, exp: Math.floor(Date.now() / 1000) + expiresIn })}.signature`;
 
 export const setCookie = (token) => { document.cookie = `mealie.access_token=${token}; Path=/`; };
 

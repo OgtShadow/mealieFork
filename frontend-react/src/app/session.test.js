@@ -1,4 +1,4 @@
-import { beforeEach, expect, test } from "vitest";
+import { beforeEach, expect, test, vi } from "vitest";
 import { http } from "../api/http.js";
 import { readToken } from "../lib/token.js";
 import { fakeServer, makeToken, setCookie } from "../test/server.js";
@@ -47,6 +47,17 @@ test("a second 401 ends the session instead of a loop", async () => {
   await expect(http.get("/api/a")).rejects.toThrow();
   expect(calls).toEqual(["get /api/a", "post /api/auth/refresh", "get /api/a"]);
   expect(readToken()).toBeNull();
+});
+
+test("a session from an earlier visit starts again when the app opens, a new one does not", async () => {
+  const calls = expiringServer();
+  window.dispatchEvent(new Event("focus"));
+  expect(calls).toEqual([]);
+  setCookie(makeToken("anna", { age: 2 * 3600 }));
+  window.dispatchEvent(new Event("focus"));
+  await vi.waitFor(() => expect(readToken()).toBe(FRESH));
+  expect(calls).toEqual(["post /api/auth/refresh"]);
+  expect(queryClient.getQueryData(["recipes"])).toBe("private data");
 });
 
 test("a lost connection during a refresh keeps the session", async () => {

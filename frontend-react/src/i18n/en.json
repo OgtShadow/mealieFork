@@ -180,8 +180,14 @@
       "submit": "Sign in",
       "show-password": "Show or hide the password",
       "wrong": "Wrong user name or password. Try again.",
-      "oidc": "The server also allows a login with {provider}, but this version of the app does not support it yet.",
-      "no-method": "The server does not allow a login with a password, and this version of the app does not support other ways yet."
+      "remember-hint": "On this device, until you sign out.",
+      "or": "or",
+      "with": "Sign in with {provider}",
+      "waiting": "Signing in…",
+      "service-cancelled": "The sign-in was cancelled. Try again.",
+      "service-refused": "This account has no access. The administrator must add a user with the same email to Mealie.",
+      "service-failed": "The sign-in did not work. Try again.",
+      "no-method": "The server has no way to sign in that this app supports."
     },
     "account": "Account: {name}",
     "theme": {
