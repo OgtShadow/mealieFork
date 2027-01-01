@@ -21,6 +21,16 @@ services:
       ALLOW_SIGNUP: "false"
       # Hours. A session ends after this time without use. 400 days is the longest that Mealie allows.
       TOKEN_TIME: 9600
+
+      OIDC_AUTH_ENABLED: ${GOOGLE_LOGIN:-false}
+      OIDC_PROVIDER_NAME: Google
+      OIDC_CONFIGURATION_URL: https://accounts.google.com/.well-known/openid-configuration
+      OIDC_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      OIDC_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      # Without this anybody with a Google account could make an account here
+      OIDC_SIGNUP_ENABLED: "false"
+      # The app ends the session with the browser when people do not want to be remembered
+      OIDC_REMEMBER_ME: "true"
     healthcheck:
       start_period: 2m
       start_interval: 2s

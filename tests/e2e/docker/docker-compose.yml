@@ -48,6 +48,7 @@ services:
       OIDC_CONFIGURATION_URL: http://localhost:8080/default/.well-known/openid-configuration
       OIDC_CLIENT_ID: default
       OIDC_CLIENT_SECRET: secret
+      OIDC_REMEMBER_ME: True
 
       LDAP_AUTH_ENABLED: True
       LDAP_SERVER_URL: ldap://localhost:10389

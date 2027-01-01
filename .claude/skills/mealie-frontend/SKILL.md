@@ -10,7 +10,7 @@ Ten skill opisuje, jak pisać kod w `frontend-react/`. Kolejność prac i decyzj
 
 **Stan:** działają logowanie hasłem, sesja, klient API, przepisy (lista z filtrami, widok, gotowanie, udostępnianie,
 przeglądanie bez konta, edycja, dodawanie i import), zakupy z kolejką zmian, plan posiłków, „Dziś”, książki kucharskie, historia
-gotowania, „Co ugotować”, ustawienia i administracja. Aplikację można zainstalować i otworzyć bez sieci (PWA). Obraz Dockera i CI budują już tę wersję. Nie ma jeszcze logowania OIDC.
+gotowania, „Co ugotować”, ustawienia i administracja. Aplikację można zainstalować i otworzyć bez sieci (PWA). Obraz Dockera i CI budują już tę wersję.
 
 Uruchamianie w `frontend-react/`: `pnpm install`, potem `pnpm dev` (port 3001), `pnpm lint`, `pnpm test`,
 `pnpm build`. Node według `mise.toml`, co najmniej 22.22.2. `pnpm dev` przekazuje `/api` do `http://localhost:9000`
@@ -222,8 +222,10 @@ Każdy ekran z danymi ma cztery stany: ładowanie (szkielet w kształcie treści
   równoległych błędach 401, jedna ponowna próba, brak pętli przy logowaniu.
 - Ekran logowania pokazuje metody zwrócone przez `/api/app/about` (hasło, OIDC) i nie zakłada żadnej na stałe. Pola
   mają `autocomplete` `username` i `current-password`, żeby działały managery haseł.
+- Logowanie przez inną usługę (OIDC, u nas Google) wraca na `/login?code=…`. Kod działa raz, więc wymienia go tylko
+  `finishServiceLogin`. `?direct=1` zawsze pokazuje ekran logowania, także gdy serwer przekierowuje od razu.
 - „Zapamiętaj mnie” trzyma sesję do wylogowania: `syncWithCookie` odnawia token starszy niż godzina, gdy ktoś wraca do
-  aplikacji. Bez tego pola sesja kończy się z przeglądarką.
+  aplikacji. Bez tego pola sesja kończy się z przeglądarką; przy OIDC skraca ją aplikacja (`forgetOnClose`).
 - Sekrety nigdy nie trafiają do frontendu ani repozytorium: wszystko, co wejdzie do paczki Vite, jest publiczne.
 - Wylogowanie czyści pamięć TanStack Query i lokalne kolejki. Następna osoba na tym samym urządzeniu nie może
   zobaczyć cudzych danych.

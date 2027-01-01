@@ -178,11 +178,16 @@
     "login": {
       "title": "Zaloguj się do Mealie",
       "submit": "Zaloguj się",
-      "remember-hint": "Na tym urządzeniu, aż się wylogujesz.",
       "show-password": "Pokaż lub ukryj hasło",
       "wrong": "Zła nazwa użytkownika lub hasło. Spróbuj ponownie.",
-      "oidc": "Serwer pozwala też zalogować się przez {provider}, ale ta wersja aplikacji jeszcze tego nie obsługuje.",
-      "no-method": "Serwer nie pozwala na logowanie hasłem, a innych sposobów ta wersja aplikacji jeszcze nie obsługuje."
+      "remember-hint": "Na tym urządzeniu, aż się wylogujesz.",
+      "or": "albo",
+      "with": "Zaloguj się przez {provider}",
+      "waiting": "Kończę logowanie…",
+      "service-cancelled": "Logowanie zostało przerwane. Spróbuj ponownie.",
+      "service-refused": "To konto nie ma dostępu. Administrator musi dodać w Mealie użytkownika z tym samym adresem e-mail.",
+      "service-failed": "Logowanie się nie udało. Spróbuj ponownie.",
+      "no-method": "Serwer nie ma włączonego żadnego sposobu logowania, który ta aplikacja obsługuje."
     },
     "account": "Konto: {name}",
     "theme": {

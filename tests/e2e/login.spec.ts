@@ -37,137 +37,53 @@ test('ldap admin login', async ({ page }) => {
     await expect(page.getByRole('menuitem', { name: 'Administration' })).toBeVisible();
 });
 
-// The React app has no OIDC login yet. These tests still describe the old pages: adapt them together with that login.
-test.fixme('oidc initial login', async ({ page }) => {
-    const username = "testUser"
-    const name = "Test User"
-    const claims = {
-        "sub": username,
-        "email": `${username}@example.com`,
-        "email_verified": true,
-        "preferred_username": username,
-        "name": name,
-        "groups": ["user"]
-    }
-
-    await page.goto('/login');
-    await page.getByRole('button', { name: 'Login with OAuth' }).click();
+async function signInWithService(page: Page, username: string, name: string, groups: string[]) {
+    await page.getByRole('button', { name: 'Sign in with OAuth' }).click();
     await page.getByPlaceholder('Enter any user/subject').fill(username);
-    await page.getByPlaceholder('Optional claims JSON value,').fill(JSON.stringify(claims));
+    await page.getByPlaceholder('Optional claims JSON value,').fill(JSON.stringify({
+        sub: username, email: `${username}@example.com`, email_verified: true, preferred_username: username, name, groups,
+    }));
     await page.getByRole('button', { name: 'Sign-in' }).click();
-    await expect(page).toHaveURL(/\/g\/home/);
-    await expect(page.getByRole('navigation')).toContainText(name);
-    await page.getByText('Settings', { exact: true }).click();
-    await expect(page.getByText('Admin Settings')).not.toBeVisible();
+}
+
+test('oidc login opens the page that the user wanted', async ({ page }) => {
+    await page.goto('/shopping-lists');
+    await signInWithService(page, 'testUser', 'Test User', ['user']);
+    await expect(page).toHaveURL(/\/shopping-lists/);
+    await openAccount(page, 'Test User');
+    await expect(page.getByRole('menuitem', { name: 'Administration' })).not.toBeVisible();
 });
 
-test.fixme('oidc login with user not in propery group', async ({ page }) => {
-    const username = "testUserNoGroup"
-    const name = "Test User No Group"
-    const claims = {
-        "sub": username,
-        "email": `${username}@example.com`,
-        "email_verified": true,
-        "preferred_username": username,
-        "name": name,
-        "groups": []
-    }
-
+test('oidc login with a user outside the group', async ({ page }) => {
     await page.goto('/login');
-    await page.getByRole('button', { name: 'Login with OAuth' }).click();
-    await page.getByPlaceholder('Enter any user/subject').fill(username);
-    await page.getByPlaceholder('Optional claims JSON value,').fill(JSON.stringify(claims));
-    await page.getByRole('button', { name: 'Sign-in' }).click();
-    await expect(page).toHaveURL(/\/login\?direct=1/);
-    await expect(page.getByRole('button', { name: 'Login with OAuth' })).toBeVisible()
+    await signInWithService(page, 'testUserNoGroup', 'Test User No Group', []);
+    await expect(page.getByText('This account has no access.')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Sign in with OAuth' })).toBeVisible();
 });
 
-test.fixme('oidc sequential login', async ({ page }) => {
-    const username = "testUser2"
-    const name = "Test User 2"
-    const claims = {
-        "sub": username,
-        "email": `${username}@example.com`,
-        "email_verified": true,
-        "preferred_username": username,
-        "name": name,
-        "groups": ["user"]
-    }
-
+test('oidc login again after a sign-out', async ({ page }) => {
     await page.goto('/login');
-    await page.getByRole('button', { name: 'Login with OAuth' }).click();
-    await page.getByPlaceholder('Enter any user/subject').fill(username);
-    await page.getByPlaceholder('Optional claims JSON value,').fill(JSON.stringify(claims));
-    await page.getByRole('button', { name: 'Sign-in' }).click();
-    await expect(page).toHaveURL(/\/g\/home/, { timeout: 15000 });
-    await expect(page.getByRole('navigation')).toContainText(name);
-    await page.getByRole('button', { name: 'Logout' }).click();
-
-    await expect(page).toHaveURL(/\/login\?direct=1/);
-    await page.getByRole('button', { name: 'Login with OAuth' }).click();
-    await page.getByPlaceholder('Enter any user/subject').fill(username);
-    await page.getByPlaceholder('Optional claims JSON value,').fill(JSON.stringify(claims));
-    await page.getByRole('button', { name: 'Sign-in' }).click();
-    await expect(page.getByRole('navigation')).toContainText(name, { timeout: 15000 });
+    await signInWithService(page, 'testUser2', 'Test User 2', ['user']);
+    await openAccount(page, 'Test User 2');
+    await page.getByRole('menuitem', { name: 'Logout' }).click();
+    await signInWithService(page, 'testUser2', 'Test User 2', ['user']);
+    await expect(page.getByRole('button', { name: 'Account: Test User 2' })).toBeVisible();
 });
 
-test.fixme('settings page verify oidc', async ({ page }) => {
-    const username = "oidcUser"
-    const name = "OIDC User"
-    const claims = {
-        "sub": username,
-        "email": `${username}@example.com`,
-        "email_verified": true,
-        "preferred_username": username,
-        "name": name,
-        "groups": ["user"]
-    }
-
+test('oidc admin login', async ({ page }) => {
     await page.goto('/login');
-    await page.getByRole('button', { name: 'Login with OAuth' }).click();
-    await page.getByPlaceholder('Enter any user/subject').fill(username);
-    await page.getByPlaceholder('Optional claims JSON value,').fill(JSON.stringify(claims));
-    await page.getByRole('button', { name: 'Sign-in' }).click();
-    await expect(page.getByRole('navigation')).toContainText(name);
-    await page.getByRole('button', { name: 'Logout' }).click();
-
-    await expect(page).toHaveURL(/\/login\?direct=1/);
-    await page.getByLabel('Email or Username').click();
-    await page.getByLabel('Email or Username').fill('changeme@example.com');
-    await page.getByLabel('Password', { exact: true }).click();
-    await page.getByLabel('Password', { exact: true }).fill('MyPassword');
-    await page.getByRole('button', { name: 'Login', exact: true }).click();
-    // skip admin setup page
-    await expect(page).toHaveURL(/\/admin\/setup/, { timeout: 15000 });
-    await page.getByRole('link', { name: "I'm already set up, just bring me to the homepage" }).click();
-    await expect(page).toHaveURL(/\/g\/home/);
-    // validate user settings
-    await page.goto('/admin/manage/users');
-    await page.getByRole('cell', { name: username, exact: true }).click();
-    await expect(page.getByText('Administrator')).toBeVisible();
+    await signInWithService(page, 'oidcAdmin', 'OIDC Admin', ['user', 'admin']);
+    // Only while nobody has finished the first setup
+    await page.getByRole('link', { name: 'Skip for now' }).or(page.getByRole('button', { name: 'Account: OIDC Admin' })).first().waitFor();
+    await page.goto('/admin');
+    await expect(page.getByRole('heading', { name: 'Administration' })).toBeVisible();
 });
 
-test.fixme('oidc admin user', async ({ page }) => {
-    const username = "oidcAdmin"
-    const name = "OIDC Admin"
-    const claims = {
-        "sub": username,
-        "email": `${username}@example.com`,
-        "email_verified": true,
-        "preferred_username": username,
-        "name": name,
-        "groups": ["user", "admin"]
-    }
-
+test('without "remember me" the oidc session ends with the browser', async ({ page, context }) => {
+    const lifetime = async () => (await context.cookies()).find(({ name }) => name === 'mealie.access_token')?.expires;
     await page.goto('/login');
-    await page.getByRole('button', { name: 'Login with OAuth' }).click();
-    await page.getByPlaceholder('Enter any user/subject').fill(username);
-    await page.getByPlaceholder('Optional claims JSON value,').fill(JSON.stringify(claims));
-    await page.getByRole('button', { name: 'Sign-in' }).click();
-    // skip admin setup page
-    await expect(page).toHaveURL(/\/admin\/setup/, { timeout: 15000 });
-    await page.getByRole('link', { name: "I'm already set up, just bring me to the homepage" }).click();
-    await expect(page.getByRole('navigation')).toContainText(name);
-    await page.getByText('Settings', { exact: true }).click();
-    await expect(page.getByText('Admin Settings')).toBeVisible();
+    await page.getByRole('checkbox', { name: 'Remember Me' }).uncheck();
+    await signInWithService(page, 'testUser', 'Test User', ['user']);
+    await expect(page.getByRole('button', { name: 'Account: Test User' })).toBeVisible();
+    expect(await lifetime()).toBe(-1);
 });

@@ -14,11 +14,27 @@ Wszystkie polecenia uruchamiaj w tym katalogu (`server/`).
 
 Nie otwieraj portu Mealie w routerze. Spoza domu łącz się przez VPN.
 
+## Logowanie przez Google
+
+Google wymaga adresu `https` z prawdziwą domeną. Adres IP i nazwy takie jak `server.local` nie zadziałają (wyjątkiem jest
+`localhost`). Domena nie musi być dostępna z internetu, wystarczy, że otwiera się w domu albo przez VPN.
+
+1. W [Google Cloud Console](https://console.cloud.google.com/) utwórz projekt i ustaw ekran zgody: typ „External”.
+   Dopóki aplikacja ma stan „Testing”, dodaj adresy domowników jako użytkowników testowych.
+2. Utwórz identyfikator klienta OAuth typu „Web application”. Jako „Authorized redirect URI” wpisz `BASE_URL` z
+   dopiskiem `/login`, np. `https://mealie.example.com/login`.
+3. W `.env` ustaw `GOOGLE_LOGIN=true` i wpisz `GOOGLE_CLIENT_ID` oraz `GOOGLE_CLIENT_SECRET`. Uruchom
+   `docker compose up -d --wait`.
+4. W administracji Mealie dodaj każdego domownika z **tym samym adresem e-mail**, którego używa w Google. Obce konta
+   Google nie wejdą, bo zakładanie kont przez Google jest wyłączone.
+
+Logowanie hasłem nadal działa, także gdy Google jest niedostępne.
+
 ## Jak długo trwa logowanie
 
 Z zaznaczonym „Zapamiętaj mnie” urządzenie jest zalogowane aż do wylogowania. Sesja wygasa dopiero po 400 dniach bez
 otwierania aplikacji. Zgubiony telefon wylogujesz zmianą hasła w Mealie: kończy ona sesje tej osoby na wszystkich
-urządzeniach.
+urządzeniach. Jeśli ta osoba loguje się przez Google, wyloguj też telefon z konta Google.
 
 ## Kopie zapasowe
 
