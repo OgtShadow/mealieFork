@@ -3,6 +3,9 @@ import { api, unwrap } from "./client.js";
 import { readToken } from "../lib/token.js";
 import { requests } from "./http.js";
 
+/** The account of every new Mealie, until the setup changes it */
+export const FIRST_EMAIL = "changeme@example.com";
+
 const hasToken = () => !!readToken();
 
 export const useUserQuery = () =>

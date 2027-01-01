@@ -1,15 +1,16 @@
-import { ActionIcon, Button, Stack, Text, Textarea, Title } from "@mantine/core";
+import { ActionIcon, Anchor, Button, Stack, Text, Textarea, Title } from "@mantine/core";
 import { mdiDeleteOutline } from "@mdi/js";
 import { useState } from "react";
-import { useDeleteReport, useImportMany, useImportReports } from "../../../api/recipeImport.js";
+import { Link } from "react-router";
+import { useDeleteReport, useImportMany } from "../../../api/recipeImport.js";
+import { useReports } from "../../../api/settings.js";
 import { formatDate, t } from "../../../i18n/i18n.js";
 import { splitLines } from "../../../lib/recipeDraft.js";
 import { isWebAddress } from "../../../lib/webAddress.js";
+import { REPORT_STATUS } from "../../../shared/reportStatus.js";
 import { ErrorText } from "../../../ui/ErrorText.jsx";
 import { Icon } from "../../../ui/Icon.jsx";
 import classes from "./Create.module.css";
-
-const STATUS = { "in-progress": "home.import.running", "success": "home.import.succeeded", "failure": "home.import.failed", "partial": "home.import.partial" };
 
 export function BulkForm() {
   const [text, setText] = useState("");
@@ -36,7 +37,7 @@ export function BulkForm() {
 }
 
 function Reports() {
-  const { data: reports = [] } = useImportReports();
+  const { data: reports = [] } = useReports("bulk_import");
   const remove = useDeleteReport();
   if (reports.length === 0) return null;
   return (
@@ -46,7 +47,7 @@ function Reports() {
       <ul className={classes.reports}>
         {reports.map(({ id, timestamp, status }) => (
           <li key={id}>
-            <span>{formatDate(timestamp)}: {t(STATUS[status] ?? "home.import.running")}</span>
+            <Anchor className={classes.way} component={Link} to={`/group/reports/${id}`}>{formatDate(timestamp)}: {t(REPORT_STATUS[status])}</Anchor>
             {/* Only a log entry: the recipes stay */}
             <ActionIcon color="danger" aria-label={t("home.edit.remove", { name: formatDate(timestamp) })} onClick={() => remove.mutate(id)}><Icon path={mdiDeleteOutline} /></ActionIcon>
           </li>

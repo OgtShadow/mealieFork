@@ -31,21 +31,11 @@ export const useImportZip = () => useImport(async (file) => {
   return { data: (await api.upload.file("/api/recipes/create/zip", form)).data };
 });
 
-const REPORTS = ["reports", "bulk_import"];
-
-/** The past imports of many links. While one runs, it looks again every few seconds. */
-export const useImportReports = () =>
-  useQuery({
-    queryKey: REPORTS,
-    queryFn: () => unwrap(api.groupReports.getAll("bulk_import")),
-    refetchInterval: ({ state }) => (state.data?.some(({ status }) => status === "in-progress") ? 3000 : false),
-  });
-
 export function useImportMany() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: urls => unwrap(api.recipes.createManyByUrl({ imports: urls.map(url => ({ url, categories: [], tags: [] })) })),
-    onSuccess: () => Promise.all([REPORTS, ["recipes"]].map(queryKey => client.invalidateQueries({ queryKey }))),
+    onSuccess: () => Promise.all([["reports"], ["recipes"]].map(queryKey => client.invalidateQueries({ queryKey }))),
   });
 }
 

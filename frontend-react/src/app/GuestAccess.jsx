@@ -5,7 +5,7 @@ import { publicApi } from "../api/source.js";
 import { PageState } from "../ui/PageState.jsx";
 
 const SHARED = "/g/:groupSlug/shared/r/:shareId";
-const PUBLIC = ["/g/:groupSlug", "/g/:groupSlug/r/:slug"];
+const PUBLIC = ["/g/:groupSlug", "/g/:groupSlug/r/:slug", "/g/:groupSlug/cookbooks", "/g/:groupSlug/cookbooks/:slug", "/g/:groupSlug/recipes/:kind"];
 
 /** Without an account people see shared recipes and the recipes of a public group. The rest needs a login. */
 export function GuestAccess() {

@@ -2,9 +2,10 @@ import { Button, Group, MultiSelect, Textarea, TextInput, Title } from "@mantine
 import { memo, useCallback, useMemo, useState } from "react";
 import { t } from "../../../i18n/i18n.js";
 import { insertItem, mergeStep, moveItem, newStep, removeItem } from "../../../lib/recipeDraft.js";
+import { RowMenu } from "../../../ui/RowMenu.jsx";
 import classes from "./Editor.module.css";
 import { PasteLines } from "./PasteLines.jsx";
-import { ReorderButton, RowMenu } from "./RowMenu.jsx";
+import { ReorderButton } from "./ReorderButton.jsx";
 
 const short = text => (text.length > 60 ? `${text.slice(0, 60)}…` : text);
 

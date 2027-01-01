@@ -7,3 +7,9 @@ export const loadShopping = () => import("../features/shopping/ShoppingPage.jsx"
 export const loadShoppingIndex = () => import("../features/shopping/ShoppingIndexPage.jsx");
 export const loadPlan = () => import("../features/mealplan/PlanPage.jsx");
 export const loadToday = () => import("../features/today/TodayPage.jsx");
+export const loadFinder = () => import("../features/recipes/FinderPage.jsx");
+export const loadTimeline = () => import("../features/recipes/TimelinePage.jsx");
+export const loadOrganizers = () => import("../features/recipes/OrganizersPage.jsx");
+export const loadCookbooks = () => import("../features/cookbooks/CookbooksPage.jsx");
+export const loadSettings = () => import("../features/settings/index.js");
+export const loadAdmin = () => import("../features/admin/index.js");

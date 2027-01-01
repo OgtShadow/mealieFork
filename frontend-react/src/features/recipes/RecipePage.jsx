@@ -1,11 +1,12 @@
-import { Anchor, Button, Group, Stack } from "@mantine/core";
+import { Anchor, Button, Group, Stack, Text } from "@mantine/core";
 import { useSessionStorage } from "@mantine/hooks";
 import { lazy, Suspense, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
+import { useLastMade } from "../../api/history.js";
 import { recipesPath } from "../../api/paths.js";
 import { useRecipe } from "../../api/recipes.js";
 import { useSource } from "../../api/source.js";
-import { locale, t } from "../../i18n/i18n.js";
+import { formatDate, locale, t } from "../../i18n/i18n.js";
 import { recipeTime } from "../../lib/duration.js";
 import { formatNumber } from "../../lib/quantity.js";
 import { RecipeImage } from "../../shared/RecipeCard.jsx";
@@ -15,6 +16,7 @@ import { PageTitle } from "../../ui/PageTitle.jsx";
 import { AddToPlan } from "./AddToPlan.jsx";
 import { AddToShopping } from "./AddToShopping.jsx";
 import { Amount } from "./Amount.jsx";
+import { Comments } from "./Comments.jsx";
 import { Extras } from "./Extras.jsx";
 import { Ingredients } from "./Ingredients.jsx";
 import { Opinion } from "./Opinion.jsx";
@@ -82,7 +84,7 @@ export function Recipe({ recipe }) {
             {own && !cooking ? <AddToShopping key={scale} recipe={recipe} scale={scale} /> : null}
             {own && !cooking ? <AddToPlan recipe={recipe} scale={scale} /> : null}
             {own && !cooking ? <ShareButton recipe={recipe} /> : null}
-            {own && !cooking ? <RecipeMenu recipe={recipe} /> : null}
+            {own && !cooking ? <RecipeMenu recipe={recipe} scale={scale} /> : null}
           </Group>
         </Stack>
       </header>
@@ -92,6 +94,7 @@ export function Recipe({ recipe }) {
       </Ingredients>
       <Steps steps={recipe.recipeInstructions} ingredients={recipe.recipeIngredient} scale={scale} checks={cooking ? checks : null} />
       <Extras recipe={recipe} cooking={cooking} />
+      {own && !cooking && !recipe.settings?.disableComments ? <Comments recipe={recipe} /> : null}
     </article>
   );
 }
@@ -117,8 +120,15 @@ function Summary({ recipe, scale, own }) {
       {/* A shared link opens only this recipe */}
       {shareId ? null : <Organizers groupSlug={groupSlug} recipe={recipe} />}
       {own ? <Opinion recipe={recipe} /> : null}
+      {own ? <LastMade slug={recipe.slug} /> : null}
     </>
   );
+}
+
+/** Only a hint, so the page works without it when it cannot load. */
+function LastMade({ slug }) {
+  const { data } = useLastMade(slug);
+  return data ? <Text c="dimmed">{t("home.history.last", { date: formatDate(data) })}</Text> : null;
 }
 
 function Organizers({ groupSlug, recipe }) {

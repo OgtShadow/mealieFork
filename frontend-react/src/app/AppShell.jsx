@@ -5,6 +5,7 @@ import { useShoppingSync } from "../api/shoppingSync.js";
 import { useUser } from "../api/user.js";
 import { t } from "../i18n/i18n.js";
 import { Icon } from "../ui/Icon.jsx";
+import { UnsavedGuard } from "../ui/UnsavedGuard.jsx";
 import { AccountMenu } from "./AccountMenu.jsx";
 import classes from "./AppShell.module.css";
 import { loadPlan, loadRecipes, loadShopping, loadToday } from "./pages.js";
@@ -57,6 +58,7 @@ export function AppShell() {
       <main id="content" className={classes.main} tabIndex={-1}>
         <Outlet />
       </main>
+      <UnsavedGuard />
       <ScrollRestoration />
     </>
   );

@@ -1,6 +1,6 @@
-import { Button, Checkbox, PasswordInput, Stack, Text, TextInput } from "@mantine/core";
+import { Anchor, Button, Checkbox, PasswordInput, Stack, Text, TextInput } from "@mantine/core";
 import { useMutation } from "@tanstack/react-query";
-import { Navigate, useSearchParams } from "react-router";
+import { Link, Navigate, useSearchParams } from "react-router";
 import { useAppInfo } from "../api/user.js";
 import { t } from "../i18n/i18n.js";
 import { isSafeRedirectTarget } from "../lib/redirect.js";
@@ -60,6 +60,7 @@ function PasswordForm() {
         <Checkbox name="remember" label={t("user.remember-me")} defaultChecked />
         {login.isError ? <ErrorText>{t(ERRORS[login.error.response?.status] ?? "home.error-text")}</ErrorText> : null}
         <Button type="submit" loading={login.isPending}>{t("home.login.submit")}</Button>
+        <Anchor className={classes.link} component={Link} to="/forgot-password">{t("user.forgot-password")}</Anchor>
       </Stack>
     </form>
   );

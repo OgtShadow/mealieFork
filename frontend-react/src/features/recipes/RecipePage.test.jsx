@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, test } from "vitest";
 import { queryClient } from "../../app/queryClient.js";
@@ -21,6 +21,7 @@ const RECIPE = {
 };
 let ratings;
 let calls;
+let sent;
 
 beforeEach(() => {
   queryClient.clear();
@@ -28,7 +29,10 @@ beforeEach(() => {
   setCookie(makeToken("anna"));
   startSession();
   ratings = [200, { ratings: [{ recipeId: "1", rating: 4, isFavorite: false }] }];
-  calls = fakeServer(({ method, url }) => {
+  sent = [];
+  calls = fakeServer(({ method, url, data }) => {
+    if (method !== "get" && data) sent.push([url, JSON.parse(data)]);
+    if (url.endsWith("/comments")) return [200, []];
     if (url === "/api/users/self") return [200, { id: "anna", username: "anna", groupSlug: "home" }];
     if (url === "/api/recipes/pasta") return [200, RECIPE];
     if (method === "get" && url.endsWith("/ratings")) return ratings;
@@ -78,4 +82,16 @@ test("a rejected favorite goes back and says so", async () => {
   expect(await screen.findByText(t("home.recipe.save-failed"))).toBeTruthy();
   expect(screen.getByRole("button", { name: t("recipe.add-to-favorites") })).toBeTruthy();
   expect(calls).toContain("post /api/users/anna/favorites/pasta");
+});
+
+test("writes down that somebody cooked the recipe", async () => {
+  openApp("/g/home/r/pasta");
+  await userEvent.click(await screen.findByRole("button", { name: t("home.plan.actions", { name: "Pasta" }) }));
+  await userEvent.click(await screen.findByRole("menuitem", { name: t("home.history.add") }));
+  const dialog = await screen.findByRole("dialog");
+  await userEvent.type(within(dialog).getByRole("textbox", { name: t("home.history.message") }), "Less salt");
+  await userEvent.click(within(dialog).getByRole("button", { name: t("general.save") }));
+  await waitFor(() => expect(sent).toHaveLength(2));
+  expect(sent[0]).toMatchObject(["/api/recipes/timeline/events", { recipeId: "1", eventType: "comment", eventMessage: "Less salt" }]);
+  expect(sent[1]).toEqual(["/api/recipes/pasta/last-made", { timestamp: sent[0][1].timestamp }]);
 });

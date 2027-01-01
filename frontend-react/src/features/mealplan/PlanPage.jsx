@@ -8,6 +8,7 @@ import { addDays, isDay, nextDays, weekStart } from "../../lib/days.js";
 import { Icon } from "../../ui/Icon.jsx";
 import { PageState } from "../../ui/PageState.jsx";
 import { PageTitle } from "../../ui/PageTitle.jsx";
+import { CalendarButton } from "./CalendarButton.jsx";
 import { AddWeek } from "./AddWeek.jsx";
 import { Week } from "./Week.jsx";
 
@@ -44,6 +45,7 @@ function PlannedWeek({ firstDay }) {
           <>
             <AddWeek entries={entries} />
             <Week key={start} start={start} entries={entries} />
+            <CalendarButton />
           </>
         )}
       </PageState>

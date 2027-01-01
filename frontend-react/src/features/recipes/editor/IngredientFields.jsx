@@ -7,9 +7,10 @@ import { locale, t } from "../../../i18n/i18n.js";
 import { applyParsed, findByName, insertItem, isUnparsed, moveItem, newIngredient, removeItem } from "../../../lib/recipeDraft.js";
 import { RecipeSelect } from "../../../shared/RecipeSelect.jsx";
 import { ErrorText } from "../../../ui/ErrorText.jsx";
+import { RowMenu } from "../../../ui/RowMenu.jsx";
 import classes from "./Editor.module.css";
 import { PasteLines } from "./PasteLines.jsx";
-import { ReorderButton, RowMenu } from "./RowMenu.jsx";
+import { ReorderButton } from "./ReorderButton.jsx";
 
 const nameOf = item => [item.quantity, item.unit, item.recipe?.name ?? item.food, item.note].filter(Boolean).join(" ");
 const EMPTY = [];

@@ -1,6 +1,8 @@
 import { Navigate } from "react-router";
-import { useUser } from "../api/user.js";
+import { FIRST_EMAIL, useUser } from "../api/user.js";
 
+/** The first account of a new Mealie starts with the setup, because everybody knows its password. */
 export function HomeRedirect() {
-  return <Navigate to={`/g/${useUser().groupSlug}`} replace />;
+  const { admin, email, groupSlug } = useUser();
+  return <Navigate to={admin && email === FIRST_EMAIL ? "/admin/setup" : `/g/${groupSlug}`} replace />;
 }

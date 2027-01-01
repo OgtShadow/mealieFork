@@ -52,3 +52,9 @@ export const formatDay = date => dayMonth.format(toLocalDate(date));
 
 /** "28 grudnia – 3 stycznia" */
 export const formatDays = (start, end) => dayMonth.formatRange(toLocalDate(start), toLocalDate(end));
+
+/** The name of a day of the week, where 0 is Sunday. 4 January 2026 was a Sunday. */
+export const formatWeekdayIndex = day => weekday.format(new Date(2026, 0, 4 + day));
+
+const dateTime = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" });
+export const formatDateTime = moment => dateTime.format(new Date(moment));

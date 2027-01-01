@@ -34,7 +34,8 @@ export function RecipeMeta({ recipe, favorite = false }) {
   );
 }
 
-export function RecipeGrid({ recipes }) {
+/** `notes` is a Map with a text for some recipes, by their ids. */
+export function RecipeGrid({ recipes, notes }) {
   const { groupSlug } = useSource();
   const favorites = useFavoriteIds();
   return (
@@ -46,6 +47,7 @@ export function RecipeGrid({ recipes }) {
             <div className={classes.body}>
               <h3 className={classes.name}>{recipe.name}</h3>
               <RecipeMeta recipe={recipe} favorite={favorites.has(recipe.id)} />
+              {notes?.get(recipe.id) ? <p className={classes.note}>{notes.get(recipe.id)}</p> : null}
             </div>
           </Link>
         </li>

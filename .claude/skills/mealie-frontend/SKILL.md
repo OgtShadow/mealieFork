@@ -9,8 +9,8 @@ Ten skill opisuje, jak pisać kod w `frontend-react/`. Kolejność prac i decyzj
 `dev/plans/` (plik `FRONTEND_PLAN`). Gdy kod i skill się różnią, ustal, co jest prawdą, i popraw jedno z nich.
 
 **Stan:** działają logowanie hasłem, sesja, klient API, przepisy (lista z filtrami, widok, gotowanie, udostępnianie,
-przeglądanie bez konta, edycja, dodawanie i import), zakupy z kolejką zmian, plan posiłków i „Dziś”. Nie ma jeszcze OIDC, stron
-ustawień i administracji, uruchamiania aplikacji bez sieci (PWA) ani Playwright; te części opisują ustalenia dla przyszłego kodu.
+przeglądanie bez konta, edycja, dodawanie i import), zakupy z kolejką zmian, plan posiłków, „Dziś”, książki kucharskie, historia
+gotowania, „Co ugotować”, ustawienia i administracja. Nie ma jeszcze OIDC, uruchamiania aplikacji bez sieci (PWA) ani Playwright; te części opisują ustalenia dla przyszłego kodu.
 
 Uruchamianie w `frontend-react/`: `pnpm install`, potem `pnpm dev` (port 3001), `pnpm lint`, `pnpm test`,
 `pnpm build`. Node według `mise.toml`, co najmniej 22.22.2. `pnpm dev` przekazuje `/api` do `http://localhost:9000`
@@ -44,7 +44,7 @@ dodajesz zależność. Gdy oba mówią co innego, obowiązuje ten.
 | Komponenty | Mantine + CSS Modules |
 | Adresy | React Router |
 | Dane z serwera | TanStack Query |
-| Formularze | `@mantine/form` |
+| Formularze | `ui/FieldsForm.jsx`, a edycja przepisu ma własny stan |
 | Tłumaczenia | `@intlify/core-base` |
 | Przeciąganie | dnd-kit |
 | Testy | Vitest, Testing Library, Playwright |
@@ -74,13 +74,15 @@ Kolejność na pasku jest stała: **Przepisy, Zakupy, Plan, Dziś**. Panelem gł
 | Zakupy | `/shopping-lists` (otwiera ostatnio używaną listę), `/shopping-lists/:listId` |
 | Plan | `/household/mealplan/planner/view` |
 | Dziś | `/today` (nowy adres) |
+| Ustawienia | `/user/profile`, a z niego `/household…` i `/group…` |
+| Administracja | `/admin…` |
 
 - Telefon: pasek na dole. Komputer: ten sam pasek u góry. Reszta (książki kucharskie, dane, ustawienia,
   administracja) jest w menu konta (`app/AccountMenu.jsx`), razem z motywem i językiem. Nie dodawaj tam linków do
   stron, których jeszcze nie ma.
 - Filtry i wyszukiwanie są w adresie, żeby działały „wstecz” i udostępnianie. Nazwy (`tags`, `queryFilter` i inne)
   są takie jak w starych linkach; opisuje je `lib/recipeFilters.js`. Sortowanie pamięta urządzenie.
-- Bez konta działają tylko udostępniony przepis oraz lista i przepisy grupy publicznej (`app/GuestAccess.jsx`).
+- Bez konta działają tylko udostępniony przepis oraz przepisy, książki kucharskie, porządkowanie i „Co ugotować” grupy publicznej (`app/GuestAccess.jsx`).
 - Adresy `/r/create/url` i skróty z `mealie/routes/spa/manifest.py` otwiera system telefonu. Muszą działać.
 - `?edit=true` i `?parse=true` na adresie przepisu otwierają edycję, tak jak w starych linkach.
 - Strony ładuj przez `lazy`. Aplikacja musi działać też pod ścieżką inną niż `/` (`SUB_PATH`).
@@ -143,7 +145,7 @@ roli ani brzydkiego układu, więc ekran i tak trzeba obejrzeć. Linię z uzasad
 frontend-react/src/
   app/        start aplikacji, router, dostawcy, nawigacja
   api/        klient API, hooki z zapytaniami, adresy przepisów
-  features/   recipes, shopping, mealplan, today, account, admin
+  features/   recipes, cookbooks, shopping, mealplan, today, settings, admin
   shared/     komponenty Mealie używane przez kilka funkcji, np. karta przepisu
   ui/         komponenty bez wiedzy o Mealie
   i18n/       tłumaczenia i formatowanie
@@ -157,10 +159,16 @@ frontend-react/src/
   zmienić jego nazwę; domyślny wygląd ustaw w `theme.js`.
 - Gotowe w `ui/`: `PageTitle` (nagłówek strony i tytuł karty przeglądarki), `PageState` (ładowanie, błąd, brak
   dostępu), `Message` (pusty stan), `ErrorText` (błąd przy akcji), `ConfirmDialog` (pytanie przed
-  usunięciem), `CopyButton` (kopiowanie, także bez https), `OrderList` (ustawianie kolejności), `Icon`. Powiadomienia dodaj tu przy pierwszym ekranie, który ich potrzebuje.
+  usunięciem), `CopyButton` (kopiowanie, także bez https), `OrderList` (ustawianie kolejności), `RowMenu` (menu wiersza), `Icon`.
+- Zwykły formularz to `FieldsForm` z listą pól: sam sprawdza pola, pokazuje błędy i z `guard` ostrzega przed wyjściem.
+  Zwykła lista z dodawaniem, zmianą i usuwaniem to `CrudList` z hookami `createResource` z `api/resource.js`. Nowy
+  rodzaj danych dopisz do `features/settings/dataKinds.js`. Własny formularz ostrzega przez `useUnsaved` z `ui/unsaved.js`.
+- Gdy strona pokazuje element, który właśnie usuwa albo przemianowuje, przejdź dalej przed odświeżeniem danych
+  (argument `leave` w `useSave` i `useRemove`). Inaczej strona zniknie, zanim zdąży przejść.
 - Edycja przepisu trzyma formularz jako teksty i nazwy (`lib/recipeDraft.js`). Nowe produkty, jednostki i tagi powstają
   dopiero przy zapisie, a prawa do edycji podaje `useRecipeRights` z `api/recipeEdit.js`.
-- Gotowe w `shared/`: `RecipeSelect`, `RecipeGrid`, `RecipeImage`, `RecipeMeta`, `Days` i `DayRow` (dni planu), `PlanEntryDialog`
+- Gotowe w `shared/`: `SettingsLayout` i `Section` (strony ustawień), `Allowed` (strona dla osób z uprawnieniem),
+  `RuleFields` (warunki wyboru przepisów), `RecipeResults` (lista stronami), `RecipeSelect`, `RecipeGrid`, `RecipeImage`, `RecipeMeta`, `Days` i `DayRow` (dni planu), `PlanEntryDialog`
   (dodawanie i zmiana posiłku), `AddRecipesDialog` (dodawanie do listy zakupów), `ListSelect`, `SafeMarkdown` i `SafeInlineMarkdown`.
 - Strony dopisuj do `pages` w `app/router.jsx`: awaria jednej nie zabiera wtedy nawigacji. Test całej aplikacji
   zaczynaj od `openApp()` z `test/app.jsx` i `fakeServer()` z `test/server.js`.

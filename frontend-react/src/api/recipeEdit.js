@@ -47,6 +47,7 @@ const refresh = (client, gone) => client.invalidateQueries({
  */
 export function useSaveRecipe(recipe, onSaved) {
   const client = useQueryClient();
+  const user = useUser();
   return useMutation({
     mutationFn: async (draft) => {
       const load = async () => Object.fromEntries(await Promise.all(
@@ -54,6 +55,8 @@ export function useSaveRecipe(recipe, onSaved) {
       let options = await load();
       const missing = missingNames(draft, options);
       const created = KINDS.flatMap(kind => missing[kind].map(name => [kind, name]));
+      // Only some people may add foods, units and tags
+      if (created.length > 0 && !user.canOrganize) throw Object.assign(new Error("New names"), { names: created.map(([, name]) => name) });
       for (const [kind, name] of created) await unwrap(api[kind].createOne({ name }));
       if (created.length > 0) options = await load();
       return unwrap(api.recipes.updateOne(recipe.slug, fromDraft(draft, recipe, options, locale)));

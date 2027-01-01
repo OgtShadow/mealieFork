@@ -1,4 +1,4 @@
-import { Button, Group, Skeleton, Stack, Text, TextInput } from "@mantine/core";
+import { Button, Group, Stack, TextInput } from "@mantine/core";
 import { useDebouncedValue, useDisclosure, useLocalStorage } from "@mantine/hooks";
 import { mdiMagnify, mdiPlus, mdiTune } from "@mdi/js";
 import { useState } from "react";
@@ -9,18 +9,11 @@ import { useSource } from "../../api/source.js";
 import { useUser } from "../../api/user.js";
 import { t } from "../../i18n/i18n.js";
 import { changeFilters, countFilters, readFilters, toQuery } from "../../lib/recipeFilters.js";
-import { RecipeGrid } from "../../shared/RecipeCard.jsx";
-import cardClasses from "../../shared/RecipeCard.module.css";
+import { RecipeResults } from "../../shared/RecipeResults.jsx";
 import { Icon } from "../../ui/Icon.jsx";
-import { Message, PageState } from "../../ui/PageState.jsx";
+import { Message } from "../../ui/PageState.jsx";
 import { PageTitle } from "../../ui/PageTitle.jsx";
 import { Filters } from "./Filters.jsx";
-
-const skeleton = (
-  <div className={cardClasses.grid}>
-    {[1, 2, 3, 4, 5, 6, 7, 8].map(card => <Skeleton key={card} height={200} />)}
-  </div>
-);
 
 export function RecipesPage() {
   const [params, setParams] = useSearchParams();
@@ -60,19 +53,7 @@ export function RecipesPage() {
       </Group>
       {filtersOpen ? <Filters filters={filters} onChange={change} sort={phrase ? null : sort} onSort={setSort} onReset={() => setParams({}, { replace: true })} /> : null}
       <Categories selected={filters.categories} onSelect={categories => change({ categories })} />
-      <PageState query={recipes} skeleton={skeleton}>
-        {({ pages }) => pages[0].total > 0 ? (
-          <>
-            <Text c="dimmed" role="status">{t("home.recipes.count", pages[0].total)}</Text>
-            <RecipeGrid recipes={pages.flatMap(page => page.items)} />
-            {recipes.hasNextPage ? (
-              <Button variant="outline" loading={recipes.isFetchingNextPage} onClick={() => recipes.fetchNextPage()}>
-                {t("home.recipes.more")}
-              </Button>
-            ) : null}
-          </>
-        ) : <NoRecipes own={own} filtered={!!phrase || active > 0} onReset={() => setParams({}, { replace: true })} />}
-      </PageState>
+      <RecipeResults query={recipes} empty={<NoRecipes own={own} filtered={!!phrase || active > 0} onReset={() => setParams({}, { replace: true })} />} />
     </Stack>
   );
 }

@@ -14,6 +14,11 @@ export const editRecipePath = (groupSlug, slug, parse = false) => `${recipePath(
 /** A way to add a recipe: "url", "html", "ai", "bulk", "zip" or "new" */
 export const createRecipePath = (groupSlug, way) => `/g/${groupSlug}/r/create/${way}`;
 
+/** One cookbook, or the list of them without `slug` */
+export const cookbookPath = (groupSlug, slug) => `/g/${groupSlug}/cookbooks${slug ? `/${slug}` : ""}`;
+
+export const eventImageUrl = event => `${import.meta.env.BASE_URL}api/media/recipes/${event.recipeId}/images/timeline/${event.id}/min-original.webp`;
+
 export const recipeAssetUrl = (recipe, fileName) =>
   `${import.meta.env.BASE_URL}api/media/recipes/${recipe.id}/assets/${encodeURIComponent(fileName)}`;
 

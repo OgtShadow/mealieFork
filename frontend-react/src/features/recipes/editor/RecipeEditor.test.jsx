@@ -23,7 +23,7 @@ beforeEach(() => {
   queryClient.clear();
   setCookie(makeToken("anna"));
   startSession();
-  user = { id: "anna", username: "anna", groupSlug: "home", groupId: "g", householdId: "h" };
+  user = { id: "anna", username: "anna", groupSlug: "home", groupId: "g", householdId: "h", canOrganize: true };
   foods = [];
   saved = null;
   created = null;
@@ -31,6 +31,7 @@ beforeEach(() => {
     const body = typeof data === "string" ? JSON.parse(data) : data;
     if (url === "/api/users/self") return [200, user];
     if (url === "/api/households/h") return [200, { preferences: { lockRecipeEditsFromOtherHouseholds: true } }];
+    if (url.endsWith("/comments")) return [200, []];
     if (url.startsWith("/api/foods")) {
       if (method === "get") return list(foods);
       created = body.name;
@@ -70,11 +71,21 @@ test("does not save a wrong form and shows where the mistake is", async () => {
   expect(saved).toBeNull();
 });
 
+test("says which new names people may not add", async () => {
+  user = { ...user, canOrganize: false };
+  openApp("/g/home/r/soup?edit=true");
+  await userEvent.click(await screen.findByRole("button", { name: t("home.edit.parse") }));
+  await screen.findByDisplayValue("water");
+  await userEvent.click(screen.getByRole("button", { name: t("general.save") }));
+  expect(await screen.findByText(t("home.edit.names-not-allowed", { names: "water" }))).toBeTruthy();
+  expect(saved).toBeNull();
+});
+
 test("asks before it drops the changes", async () => {
   openApp("/g/home/r/soup?edit=true");
   await userEvent.type(await screen.findByRole("textbox", { name: t("recipe.recipe-name") }), "!");
   await userEvent.click(screen.getByRole("button", { name: t("general.cancel") }));
-  await userEvent.click(await screen.findByRole("button", { name: t("home.edit.leave-action") }));
+  await userEvent.click(await screen.findByRole("button", { name: t("home.form.leave-action") }));
   expect(await screen.findByRole("button", { name: t("home.recipe.cook") })).toBeTruthy();
 });
 
