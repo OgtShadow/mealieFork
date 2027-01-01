@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { DEPARTMENTS } from "./departments.js";
-import { chooseCategory, findDepartment, listProducts, phraseOf } from "./shoppingCategories.js";
+import { chooseCategory, editContents, findDepartment, listProducts, phraseOf } from "./shoppingCategories.js";
 
 /** What people really write on a list. Add an entry here when the app gets one wrong. */
 const POLISH = {
@@ -115,4 +115,29 @@ test("lists each product once, with the correction of exactly this product", () 
   expect(listProducts(foods, items, rules, "pl-PL").map(({ name, ruleId }) => [name, ruleId])).toEqual([
     ["łopata", "r2"], ["mleka", undefined], ["Mleko", "r1"], ["Żurek", undefined],
   ]);
+});
+
+test("edits the products of a category as text", () => {
+  const set = {
+    categories: [{ id: "dairy", department: "dairy" }, { id: "party" }],
+    rules: [{ id: "r1", phrase: "serpentyny", categoryId: "dairy" }, { id: "r2", phrase: "zorbka", categoryId: "dairy" }],
+  };
+  const foods = [{ name: "mleko" }, { name: "masło" }, { name: "zorbka duża" }, { name: "balony" }];
+  const products = listProducts(foods, [], set.rules, "pl-PL").map(product => ({ ...product, category: chooseCategory(product.item, set, "pl") }));
+  const edit = (text, targetId) => {
+    const { added, removed, homeless, forget, remember } = editContents(text, { categoryId: "dairy", targetId, products, set, language: "pl" });
+    const name = item => item.food?.name ?? item.note;
+    return { added: added.map(name), removed: removed.map(product => product.name), homeless: homeless.map(product => product.name), forget, remember: remember.map(([item, id]) => [name(item), id]) };
+  };
+  const all = "masło\nmleko\nserpentyny\nzorbka\nzorbka duża";
+  expect(edit(all)).toEqual({ added: [], removed: [], homeless: [], forget: [], remember: [] });
+  // Known and new products, an amount, an empty line and a line that is there twice
+  expect(edit(`${all}\n\n2 kg balony\nkefir\nKefir`)).toMatchObject({ added: ["balony", "Kefir"], remember: [["balony", "dairy"], ["Kefir", "dairy"]] });
+  // Only the correction put it here
+  expect(edit("masło\nmleko\nzorbka\nzorbka duża")).toMatchObject({ removed: ["serpentyny"], homeless: [], forget: ["r1"], remember: [] });
+  // The dictionary would put it back, so it needs another category
+  expect(edit("masło\nserpentyny\nzorbka\nzorbka duża")).toMatchObject({ homeless: ["mleko"], remember: [] });
+  expect(edit("masło\nserpentyny\nzorbka\nzorbka duża", "party")).toMatchObject({ remember: [["mleko", "party"]] });
+  // A similar product was here thanks to the correction that goes away, and the text still has it
+  expect(edit("masło\nmleko\nserpentyny\nzorbka duża")).toMatchObject({ forget: ["r2"], remember: [["zorbka duża", "dairy"]] });
 });

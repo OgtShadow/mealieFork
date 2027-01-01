@@ -72,7 +72,7 @@ Kolejność na pasku jest stała: **Przepisy, Zakupy, Plan, Dziś**. Panelem gł
 | Przepis | `/g/:groupSlug/r/:slug` |
 | Udostępniony przepis | `/g/:groupSlug/shared/r/:shareId` |
 | Zakupy | `/shopping-lists` (otwiera ostatnio używaną listę), `/shopping-lists/:listId` |
-| Własne kategorie zakupów | `/user/shopping-categories`, kategorie wszystkich produktów: `/user/shopping-products` |
+| Własne kategorie zakupów | `/user/shopping-categories`, produkty jednej kategorii jako tekst: `/user/shopping-categories/:categoryId`, kategorie wszystkich produktów: `/user/shopping-products` |
 | Plan | `/household/mealplan/planner/view` |
 | Dziś | `/today` (nowy adres) |
 | Ustawienia | `/user/profile`, a z niego `/household…` i `/group…` |

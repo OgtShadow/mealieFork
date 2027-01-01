@@ -1,6 +1,7 @@
 import { Button, Group, Modal, Stack, Text, TextInput, UnstyledButton } from "@mantine/core";
 import { mdiMagnify, mdiPlus } from "@mdi/js";
 import { useState } from "react";
+import { Link } from "react-router";
 import { t } from "../i18n/i18n.js";
 import { matches } from "../lib/shoppingItems.js";
 import { ConfirmDialog } from "./ConfirmDialog.jsx";
@@ -17,9 +18,10 @@ const same = value => value;
  * A list where people add, change and delete items. `resource` has the hooks from api/resource.js.
  * `fields` are the fields of ui/FieldsForm.jsx, or a function of the item. `toForm` and `toItem` turn an item into the
  * values of the form and back. `blank` has the values of a new item. `menu(item)` adds actions: [text, function].
+ * `linkTo(item)` gives the address that the name opens, and then only the menu edits the item.
  * `texts.refused` says why the server can refuse an item.
  */
-export function CrudList({ resource, fields, blank = {}, nameOf = item => item.name, meta, color, toForm = same, toItem = same, menu, canEdit = true, canChange = () => true, canRemove = () => true, texts, extra }) {
+export function CrudList({ resource, fields, blank = {}, nameOf = item => item.name, meta, color, toForm = same, toItem = same, menu, linkTo, canEdit = true, canChange = () => true, canRemove = () => true, texts, extra }) {
   const query = resource.useAll();
   const [search, setSearch] = useState("");
   const [limit, setLimit] = useState(SHOWN);
@@ -53,7 +55,7 @@ export function CrudList({ resource, fields, blank = {}, nameOf = item => item.n
                     <li key={item.id} className={classes.row}>
                       {/* The color is chosen by the user, so it is data, not a token */}
                       {color?.(item) ? <span className={classes.dot} style={{ backgroundColor: color(item) }} /> : null}
-                      <Label item={item} name={nameOf(item)} meta={meta?.(item)} onClick={editable ? () => setEdited(item) : null} />
+                      <Label item={item} name={nameOf(item)} meta={meta?.(item)} to={linkTo?.(item)} onClick={editable ? () => setEdited(item) : null} />
                       {actions.length > 0 ? <RowMenu name={nameOf(item)} actions={actions} onRemove={editable && canRemove(item) ? () => setRemoved(item) : null} /> : null}
                     </li>
                   );
@@ -84,13 +86,14 @@ export function CrudList({ resource, fields, blank = {}, nameOf = item => item.n
   );
 }
 
-function Label({ name, meta, onClick }) {
+function Label({ name, meta, to, onClick }) {
   const content = (
     <>
       <span className={classes.name}>{name}</span>
       {meta ? <span className={classes.meta}>{meta}</span> : null}
     </>
   );
+  if (to) return <UnstyledButton component={Link} to={to} className={classes.label}>{content}</UnstyledButton>;
   return onClick ? <UnstyledButton className={classes.label} onClick={onClick}>{content}</UnstyledButton> : <div className={classes.label}>{content}</div>;
 }
 

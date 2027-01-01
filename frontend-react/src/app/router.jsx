@@ -4,7 +4,7 @@ import { HomeRedirect } from "./HomeRedirect.jsx";
 import { LoginPage } from "./LoginPage.jsx";
 import { NotFoundPage } from "./NotFoundPage.jsx";
 import {
-  loadAdmin, loadCookbooks, loadCreateRecipe, loadFinder, loadOrganizers, loadPlan, loadRecipe, loadRecipes, loadSettings, loadSharedRecipe,
+  loadAdmin, loadCategoryContents, loadCookbooks, loadCreateRecipe, loadFinder, loadOrganizers, loadPlan, loadRecipe, loadRecipes, loadSettings, loadSharedRecipe,
   loadShopping, loadShoppingCategories, loadShoppingIndex, loadShoppingProducts, loadTimeline, loadToday,
 } from "./pages.js";
 import { ForgotPasswordPage, ResetPasswordPage } from "./PasswordPages.jsx";
@@ -50,6 +50,7 @@ const pages = [
   page("/shopping-lists", loadShoppingIndex, "ShoppingIndexPage"),
   page("/shopping-lists/:listId", loadShopping, "ShoppingPage"),
   page("/user/shopping-categories", loadShoppingCategories, "CategoriesPage"),
+  page("/user/shopping-categories/:categoryId", loadCategoryContents, "ContentsPage"),
   page("/user/shopping-products", loadShoppingProducts, "ProductsPage"),
   { path: "/household/mealplan/planner", Component: PlanRedirect },
   { path: "/household/mealplan/planner/edit", Component: PlanRedirect },

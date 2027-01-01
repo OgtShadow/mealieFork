@@ -22,8 +22,9 @@ export const phraseOf = text => join(readWords(text), "raw");
 export const productName = item => item.food?.name ?? item.note ?? "";
 
 /**
- * One row for each product that the app knows: { key, name, item, ruleId }, by name. The same product can be a food, on
- * a list and in a correction, and then the food gives the name. `ruleId` is the saved correction of exactly this product.
+ * One row for each product that the app knows: { key, name, item, ruleId, onlyRule }, by name. The same product can be a food, on
+ * a list and in a correction, and then the food gives the name. `ruleId` is the saved correction of exactly this product,
+ * and `onlyRule` means that the app knows the product only from a correction.
  */
 export function listProducts(foods, items, rules, locale) {
   const products = new Map();
@@ -33,9 +34,11 @@ export function listProducts(foods, items, rules, locale) {
   };
   foods.forEach(food => add({ food }, food.name));
   items.forEach(item => add(item, item.food?.name));
+  const others = new Set(products.keys());
   rules.forEach(({ phrase }) => add({ note: phrase }));
   rules.forEach(({ id, phrase }) => {
-    products.get(simplify(phraseOf(phrase))).ruleId = id;
+    const product = products.get(simplify(phraseOf(phrase)));
+    if (product) Object.assign(product, { ruleId: id, onlyRule: !others.has(product.key) });
   });
   return [...products.values()].toSorted((a, b) => a.name.localeCompare(b.name, locale));
 }
@@ -147,4 +150,39 @@ export function chooseCategory(item, { categories, rules }, language) {
     ?? (guess && categories.find(category => category.department === guess.department))
     ?? byLabel(item.label)
     ?? null;
+}
+
+/**
+ * What to change after people edit the products of a category as text, one in a line. `products` come from listProducts,
+ * each with its `category`. Gives:
+ * - `added`: items that were not in the category,
+ * - `removed`: all products that are no longer in the text,
+ * - `homeless`: those of them that would come back on their own, so they need a `targetId`,
+ * - `forget`: ids of the corrections to remove, and `remember`: [item, categoryId] pairs to save.
+ */
+export function editContents(text, { categoryId, targetId, products, set, language }) {
+  const byKey = new Map(products.map(product => [product.key, product]));
+  const lines = new Map(text.split("\n").map(line => [simplify(phraseOf(line)), line.trim()]).filter(([key]) => key));
+  const isHere = product => product?.category?.id === categoryId;
+  const toRule = (item, id) => ({ phrase: phraseOf(productName(item)), categoryId: id });
+  const added = [...lines].filter(([key]) => !isHere(byKey.get(key))).map(([key, line]) => byKey.get(key)?.item ?? { note: line });
+  const removed = products.filter(product => isHere(product) && !lines.has(product.key));
+  const kept = products.filter(product => isHere(product) && lines.has(product.key));
+
+  const gone = new Set(removed.map(({ ruleId }) => ruleId).filter(Boolean));
+  const rules = [...added.map(item => toRule(item, categoryId)), ...set.rules.filter(({ id }) => !gone.has(id))];
+  const staysHere = (item, nextRules) => chooseCategory(item, { ...set, rules: nextRules }, language)?.id === categoryId;
+  const homeless = removed.filter(({ item, ruleId, onlyRule }) => !(onlyRule && ruleId) && staysHere(item, rules));
+  const moved = targetId ? homeless.map(({ item }) => [item, targetId]) : [];
+  // A correction also reaches similar products. The ones that people left in the text must not go away with it
+  const nextRules = [...moved.map(([item, id]) => toRule(item, id)), ...rules];
+  const strayed = kept.filter(({ item }) => !staysHere(item, nextRules)).map(({ item }) => item);
+
+  return {
+    added,
+    removed,
+    homeless,
+    forget: removed.filter(product => product.ruleId && !homeless.includes(product)).map(({ ruleId }) => ruleId),
+    remember: [...[...added, ...strayed].map(item => [item, categoryId]), ...moved],
+  };
 }

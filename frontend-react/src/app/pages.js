@@ -6,6 +6,7 @@ export const loadSharedRecipe = () => import("../features/recipes/SharedRecipePa
 export const loadShopping = () => import("../features/shopping/ShoppingPage.jsx");
 export const loadShoppingIndex = () => import("../features/shopping/ShoppingIndexPage.jsx");
 export const loadShoppingCategories = () => import("../features/shopping/CategoriesPage.jsx");
+export const loadCategoryContents = () => import("../features/shopping/ContentsPage.jsx");
 export const loadShoppingProducts = () => import("../features/shopping/ProductsPage.jsx");
 export const loadPlan = () => import("../features/mealplan/PlanPage.jsx");
 export const loadToday = () => import("../features/today/TodayPage.jsx");

@@ -34,8 +34,8 @@ beforeEach(() => {
         return [copyStatus, set];
       }
       if (method === "post") set = { ...set, categories: [...set.categories, { ...body[0], id: "new", position: 9 }] };
-      else if (url.endsWith("/rules")) set = { ...set, rules: [{ ...body, id: "r1" }] };
-      else if (url.includes("/rules/")) set = { ...set, rules: [] };
+      else if (url.endsWith("/rules")) set = { ...set, rules: [...set.rules, { ...body, id: `r${set.rules.length + 1}` }] };
+      else if (url.includes("/rules/")) set = { ...set, rules: set.rules.filter(rule => rule.id !== id) };
       else if (method === "put") set = { ...set, categories: set.categories.map(category => (category.id === id ? { ...category, ...body } : category)) };
       else set = { ...set, categories: set.categories.filter(category => category.id !== id) };
       return [200, set];
@@ -63,15 +63,15 @@ test("adds a category, and a change keeps the label", async () => {
   expect(form.getByText(t("home.form.required"))).toBeTruthy();
   await userEvent.type(form.getByLabelText(new RegExp(`^${t("home.shopping.category-name")}`)), "Garden");
   await press(t("general.save"), form);
-  await press("Garden");
+  expect(await screen.findByRole("link", { name: /^Garden/ })).toBeTruthy();
   expect(sent[0]).toEqual(["post", "", [{ name: "Garden", color: "#2F6B4A", department: null, labelId: null }]]); // token-check-ignore
-  await press(t("general.close"));
 
-  await press(/^Aisle/);
+  await press(t("home.plan.actions", { name: "Aisle" }));
+  await userEvent.click(await screen.findByRole("menuitem", { name: t("general.edit") }));
   const edit = await dialog();
   await userEvent.type(edit.getByLabelText(new RegExp(`^${t("home.shopping.category-name")}`)), " 2");
   await press(t("general.save"), edit);
-  await press(/^Aisle 2/);
+  expect(await screen.findByRole("link", { name: /^Aisle 2/ })).toBeTruthy();
   expect(sent[1]).toEqual(["put", "/a", { name: "Aisle 2", color: "#111111", department: "dairy", labelId: "label" }]);
 });
 
@@ -95,7 +95,7 @@ test("copies from another person, with a warning about the own set", async () =>
   expect(await form.findByText(t("home.shopping.copy-categories-none"))).toBeTruthy();
   copyStatus = 200;
   await press(t("home.shopping.copy-action"), form);
-  expect(await screen.findByRole("button", { name: "Copied" })).toBeTruthy();
+  expect(await screen.findByRole("link", { name: /^Copied/ })).toBeTruthy();
 });
 
 test("shows every product once and changes its category there and back", async () => {
@@ -132,4 +132,25 @@ test("without own categories the list of products offers to turn them on", async
   set = { categories: [], rules: [] };
   openApp("/user/shopping-products");
   expect(await screen.findByText(t("home.shopping.products-need-categories"))).toBeTruthy();
+});
+
+test("edits all products of a category in one field", async () => {
+  set.rules = [{ id: "r1", phrase: "gizmo", categoryId: "a" }];
+  openApp("/user/shopping-categories");
+  await waitFor(() => expect(screen.getByRole("link", { name: /^Aisle/ }).textContent).toContain(t("home.shopping.category-size", 2)));
+  await userEvent.click(screen.getByRole("link", { name: /^Aisle/ }));
+  const field = await screen.findByRole("textbox", { name: t("home.shopping.contents") });
+  expect(field.value).toBe("Gizmo\nMilk");
+  await userEvent.clear(field);
+  await userEvent.type(field, "balloons\nconfetti");
+  await press(t("general.save"));
+  expect(screen.getByText(t("home.shopping.contents-target-missing"))).toBeTruthy();
+  expect(sent).toEqual([]);
+
+  await pick(new RegExp(`^${t("home.shopping.contents-target").replace("?", "")}`), "Party");
+  await press(t("general.save"));
+  await waitFor(() => expect(sent.map(([method, url, body]) => [method + url, body?.phrase, body?.categoryId])).toEqual([
+    ["delete/rules/r1", undefined, undefined], ["put/rules", "balloons", "a"], ["put/rules", "confetti", "a"], ["put/rules", "milk", "b"],
+  ]));
+  expect(await screen.findByRole("link", { name: /^Party/ })).toBeTruthy();
 });

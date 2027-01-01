@@ -1,7 +1,7 @@
 import { Button, Group, Modal, Select, Stack, Text } from "@mantine/core";
 import { useState } from "react";
 import { useMembers } from "../../api/household.js";
-import { ownCategories, useCopyCategories } from "../../api/shoppingCategories.js";
+import { ownCategories, useCopyCategories, useProducts } from "../../api/shoppingCategories.js";
 import { useUser } from "../../api/user.js";
 import { t } from "../../i18n/i18n.js";
 import { DEPARTMENTS } from "../../lib/departments.js";
@@ -32,6 +32,7 @@ const fields = () => [
 /** The user's own categories for the shopping lists. */
 export function CategoriesPage() {
   const { data: categories } = ownCategories.useAll();
+  const { data: products } = useProducts();
   const [dialog, setDialog] = useState(null);
   const close = () => setDialog(null);
   const isOwn = categories?.length > 0;
@@ -43,8 +44,12 @@ export function CategoriesPage() {
         fields={fields()}
         blank={BLANK}
         color={category => category.color}
-        // People often rename a category, so its department is not always clear
-        meta={({ name, department }) => (department && departmentName(department) !== name ? departmentName(department) : null)}
+        linkTo={({ id }) => `/user/shopping-categories/${id}`}
+        meta={({ id, name, department }) => [
+          // People often rename a category, so its department is not always clear
+          department && departmentName(department) !== name ? departmentName(department) : null,
+          products ? t("home.shopping.category-size", products.filter(({ category }) => category?.id === id).length) : null,
+        ].filter(Boolean).join(" · ")}
         texts={{
           add: t("home.shopping.category-add"),
           edit: t("home.shopping.category-edit"),

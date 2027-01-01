@@ -1,7 +1,7 @@
 import { Button, Modal, Select, Stack, Text, TextInput, VisuallyHidden } from "@mantine/core";
 import { mdiMagnify, mdiPlus } from "@mdi/js";
 import { useState } from "react";
-import { useCategorySet, useForgetCategory, useProducts, useRememberCategory } from "../../api/shoppingCategories.js";
+import { useCategorySet, useForgetCategories, useProducts, useRememberCategory } from "../../api/shoppingCategories.js";
 import { t } from "../../i18n/i18n.js";
 import { phraseOf } from "../../lib/shoppingCategories.js";
 import { matches } from "../../lib/shoppingItems.js";
@@ -41,7 +41,7 @@ export function ProductsPage() {
 function Products({ categories }) {
   const query = useProducts();
   const remember = useRememberCategory();
-  const forget = useForgetCategory();
+  const forget = useForgetCategories();
   const [search, setSearch] = useState("");
   const [shownCategory, setShownCategory] = useState(ALL);
   const [limit, setLimit] = useState(SHOWN);
@@ -62,7 +62,7 @@ function Products({ categories }) {
     setChanged([...changed, product.key]);
     if (value === AUTO) {
       setMessage(null);
-      forget.mutate(product.ruleId);
+      forget.mutate([product.ruleId]);
       return;
     }
     remember(product.item, value);

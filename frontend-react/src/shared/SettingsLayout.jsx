@@ -8,16 +8,16 @@ import { PageTitle } from "../ui/PageTitle.jsx";
 import classes from "./Settings.module.css";
 import { ADMIN_PAGES, findPage, settingsPages } from "./settingsPages.js";
 
-/** A page of the settings with the way back. `admin` is for the pages of the administrator. */
-export function SettingsLayout({ title, text, admin = false, children }) {
+/** A page of the settings with the way back: `back` is { to, name }. `admin` is for the pages of the administrator. */
+export function SettingsLayout({ title, text, admin = false, back = { to: admin ? "/admin" : "/user/profile", name: t(admin ? "home.settings.admin" : "home.settings.title") }, children }) {
   return (
     <div className={classes.layout}>
       <SettingsNav admin={admin} />
       <Stack gap="lg" className={classes.content}>
         <div>
-          <Anchor className={classes.back} component={Link} to={admin ? "/admin" : "/user/profile"}>
+          <Anchor className={classes.back} component={Link} to={back.to}>
             <Icon path={mdiChevronLeft} />
-            {t(admin ? "home.settings.admin" : "home.settings.title")}
+            {back.name}
           </Anchor>
           <PageTitle>{title}</PageTitle>
           {text ? <Text c="dimmed" mt="xs">{text}</Text> : null}

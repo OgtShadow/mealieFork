@@ -4,7 +4,7 @@ import { locale, t } from "../i18n/i18n.js";
 import { applyRules, chooseCategory, listProducts, phraseOf, productName } from "../lib/shoppingCategories.js";
 import { arrangeItems, simplify } from "../lib/shoppingItems.js";
 import { starterCategories } from "../lib/starterCategories.js";
-import { unwrap } from "./client.js";
+import { findOne, unwrap } from "./client.js";
 import { foods } from "./resource.js";
 import { CATEGORIES_URL, categoriesOptions, shopping, shoppingRequests } from "./shoppingClient.js";
 import { enqueue, useQueue } from "./shoppingQueue.js";
@@ -59,7 +59,7 @@ export function useRememberCategory() {
  */
 export function useProducts() {
   const known = foods.useAll();
-  const { data: bought } = useQuery({
+  const { data: bought, isPending } = useQuery({
     // Not under "shopping", because the device keeps a copy of everything there
     queryKey: ["products", "bought"],
     staleTime: 0,
@@ -67,9 +67,9 @@ export function useProducts() {
     select: data => data.items,
   });
   const { data: set } = useCategorySet();
-  const data = useMemo(() => (known.data && set
+  const data = useMemo(() => (known.data && set && !isPending
     ? listProducts(known.data, bought ?? [], set.rules, locale).map(product => ({ ...product, category: chooseCategory(product.item, set, locale.slice(0, 2)) }))
-    : undefined), [known.data, bought, set]);
+    : undefined), [known.data, bought, isPending, set]);
   return { ...known, data };
 }
 
@@ -95,8 +95,13 @@ export const useStartCategories = () =>
 /** Saves the order of the own categories, for all lists: takes their ids. */
 export const useOrderCategories = () => useSetMutation(ids => unwrap(shoppingRequests.put(`${CATEGORIES_URL}/order`, ids)));
 
-/** Forgets a correction, so the app chooses the category again. */
-export const useForgetCategory = () => useSetMutation(ruleId => unwrap(shoppingRequests.delete(`${CATEGORIES_URL}/rules/${ruleId}`)));
+/** Forgets corrections, so the app chooses the category again: takes their ids. */
+export const useForgetCategories = () => useSetMutation(async (ruleIds) => {
+  let set;
+  // Another device may have forgotten some of them already
+  for (const id of ruleIds) set = await findOne(shoppingRequests.delete(`${CATEGORIES_URL}/rules/${id}`)) ?? set;
+  return set ?? categoriesOptions.queryFn();
+});
 
 /** Puts a copy of another person's set in the place of the own one. */
 export const useCopyCategories = () => useSetMutation(userId => unwrap(shoppingRequests.post(`${CATEGORIES_URL}/copy-from/${userId}`, {})));
