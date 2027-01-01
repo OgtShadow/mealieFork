@@ -127,6 +127,12 @@ households_recipe_actions = "/api/households/recipe-actions"
 """`/api/households/recipe-actions`"""
 households_self = "/api/households/self"
 """`/api/households/self`"""
+households_shopping_categories = "/api/households/shopping/categories"
+"""`/api/households/shopping/categories`"""
+households_shopping_categories_order = "/api/households/shopping/categories/order"
+"""`/api/households/shopping/categories/order`"""
+households_shopping_categories_rules = "/api/households/shopping/categories/rules"
+"""`/api/households/shopping/categories/rules`"""
 households_shopping_items = "/api/households/shopping/items"
 """`/api/households/shopping/items`"""
 households_shopping_items_create_bulk = "/api/households/shopping/items/create-bulk"
@@ -455,6 +461,21 @@ def households_recipe_actions_item_id_trigger_recipe_slug(item_id, recipe_slug):
 def households_self_recipes_recipe_slug(recipe_slug):
     """`/api/households/self/recipes/{recipe_slug}`"""
     return f"{prefix}/households/self/recipes/{recipe_slug}"
+
+
+def households_shopping_categories_category_id(category_id):
+    """`/api/households/shopping/categories/{category_id}`"""
+    return f"{prefix}/households/shopping/categories/{category_id}"
+
+
+def households_shopping_categories_copy_from_user_id(user_id):
+    """`/api/households/shopping/categories/copy-from/{user_id}`"""
+    return f"{prefix}/households/shopping/categories/copy-from/{user_id}"
+
+
+def households_shopping_categories_rules_rule_id(rule_id):
+    """`/api/households/shopping/categories/rules/{rule_id}`"""
+    return f"{prefix}/households/shopping/categories/rules/{rule_id}"
 
 
 def households_shopping_items_item_id(item_id):

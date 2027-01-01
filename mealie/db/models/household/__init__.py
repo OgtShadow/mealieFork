@@ -6,6 +6,7 @@ from .invite_tokens import GroupInviteToken
 from .mealplan import GroupMealPlan, GroupMealPlanRules
 from .preferences import HouseholdPreferencesModel
 from .recipe_action import GroupRecipeAction
+from .shopping_category import ShoppingCategory, ShoppingCategoryRule
 from .shopping_list import (
     ShoppingList,
     ShoppingListExtras,
@@ -27,6 +28,8 @@ __all__ = [
     "HouseholdPreferencesModel",
     "HouseholdToRecipe",
     "GroupRecipeAction",
+    "ShoppingCategory",
+    "ShoppingCategoryRule",
     "ShoppingList",
     "ShoppingListExtras",
     "ShoppingListItem",

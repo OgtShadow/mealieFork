@@ -29,7 +29,7 @@ dodajesz zależność. Gdy oba mówią co innego, obowiązuje ten.
 
 1. **W `frontend/` zostały tylko pliki z upstreamu**: `app/lang/messages/` (teksty Mealie) i `app/lib/api/` (źródło
    klienta API). Nie zmieniaj ich ręcznie.
-2. **Backend się nie zmienia.** Gdy ekran potrzebuje czegoś, czego API nie daje, zaproponuj to autorowi.
+2. **Backend się nie zmienia.** Jedyny wyjątek to własny moduł kategorii zakupów (`shopping_categor*`). Gdy ekran potrzebuje czegoś, czego API nie daje, zaproponuj to autorowi.
 3. **Kolory i rozmiary tylko z tokenów** (§4).
 4. **Obecne adresy muszą działać**: ludzie mają zapisane i udostępnione linki (§3).
 5. **Najpierw telefon**, potem komputer. Wszystko działa dotykiem i z klawiatury, bez najeżdżania kursorem.
