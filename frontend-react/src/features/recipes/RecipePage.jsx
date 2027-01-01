@@ -24,6 +24,7 @@ import { RecipeMenu } from "./RecipeMenu.jsx";
 import classes from "./RecipePage.module.css";
 import { ShareButton } from "./ShareButton.jsx";
 import { Steps } from "./Steps.jsx";
+import { convertIngredients, UnitSystem, useUnitSystem } from "./UnitSystem.jsx";
 import { useWakeLock } from "./useWakeLock.js";
 
 // Most visits only read a recipe
@@ -59,6 +60,8 @@ export function Recipe({ recipe }) {
   // The meal plan opens a recipe with its planned scale
   const [amount, setAmount] = useState(() => base * (Number(params.get("scale")) > 0 ? Number(params.get("scale")) : 1));
   const scale = amount / base;
+  const [system, setSystem] = useUnitSystem();
+  const ingredients = convertIngredients(recipe.recipeIngredient, system, scale);
 
   const toggleCooking = () => {
     if (cooking) checks.clear();
@@ -89,10 +92,13 @@ export function Recipe({ recipe }) {
         </Stack>
       </header>
 
-      <Ingredients items={recipe.recipeIngredient} scale={scale} checks={cooking ? checks : null}>
-        <Amount recipe={recipe} value={amount} onChange={setAmount} />
+      <Ingredients items={ingredients} scale={scale} checks={cooking ? checks : null}>
+        <Group gap="sm" my="sm">
+          <Amount recipe={recipe} value={amount} onChange={setAmount} />
+          <UnitSystem items={recipe.recipeIngredient} value={system} onChange={setSystem} />
+        </Group>
       </Ingredients>
-      <Steps steps={recipe.recipeInstructions} ingredients={recipe.recipeIngredient} scale={scale} checks={cooking ? checks : null} />
+      <Steps steps={recipe.recipeInstructions} ingredients={ingredients} scale={scale} checks={cooking ? checks : null} />
       <Extras recipe={recipe} cooking={cooking} />
       {own && !cooking && !recipe.settings?.disableComments ? <div className={classes.screenOnly}><Comments recipe={recipe} /></div> : null}
     </article>

@@ -58,6 +58,23 @@
       "action-done": "Sent",
       "action-failed": "The action did not work. Try again."
     },
+    "units": {
+      "button": "Units: {name}",
+      "as-written": "as written",
+      "metric": "metric (g, ml)",
+      "us": "US (cups, oz)",
+      "gram": "g",
+      "kilogram": "kg",
+      "milliliter": "ml",
+      "liter": "l",
+      "ounce": "oz",
+      "pound": "lb",
+      "teaspoon": "tsp",
+      "tablespoon": "tbsp",
+      "cup": "cup",
+      "quart": "qt",
+      "gallon": "gal"
+    },
     "shopping": {
       "left": "Everything is in the cart | {n} item left | {n} items left",
       "item": "Item",

@@ -58,6 +58,23 @@
       "action-done": "Wysłano",
       "action-failed": "Akcja się nie udała. Spróbuj ponownie."
     },
+    "units": {
+      "button": "Miary: {name}",
+      "as-written": "jak w przepisie",
+      "metric": "metryczne (g, ml)",
+      "us": "amerykańskie (cup, oz)",
+      "gram": "g",
+      "kilogram": "kg",
+      "milliliter": "ml",
+      "liter": "l",
+      "ounce": "oz",
+      "pound": "lb",
+      "teaspoon": "łyżecz.",
+      "tablespoon": "łyż.",
+      "cup": "cup",
+      "quart": "qt",
+      "gallon": "gal"
+    },
     "shopping": {
       "left": "Wszystko w koszyku | Został {n} produkt | Zostały {n} produkty | Zostało {n} produktów",
       "item": "Produkt",

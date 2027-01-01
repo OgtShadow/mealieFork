@@ -174,6 +174,8 @@ frontend-react/src/
 - Strony dopisuj do `pages` w `app/router.jsx`: awaria jednej nie zabiera wtedy nawigacji. Test całej aplikacji
   zaczynaj od `openApp()` z `test/app.jsx` i `fakeServer()` z `test/server.js`.
 - Obliczenia (skalowanie, ułamki, łączenie pozycji) to czyste funkcje w `lib/`, z testami, poza komponentami.
+- Przeliczanie miar (`lib/unitConversion.js`) służy tylko do pokazywania. Zakupy, edycja i zapis dostają składniki z
+  przepisu. Tabelę `lib/unitSystems.js` tworzy `mise run dev:generate`, więc nie zmieniaj jej ręcznie.
 
 ## 6. Dane z serwera
 

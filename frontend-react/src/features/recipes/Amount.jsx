@@ -9,7 +9,7 @@ export function Amount({ recipe, value, onChange }) {
   const counted = recipe.recipeServings || recipe.recipeYieldQuantity;
   const step = counted ? 1 : 0.5;
   return (
-    <Group gap="xs" my="sm">
+    <Group gap="xs">
       <ActionIcon aria-label={t("home.recipe.fewer")} disabled={value - step <= 0} onClick={() => onChange(value - step)}><Icon path={mdiMinus} /></ActionIcon>
       <span role="status">{amountText(recipe, value)}</span>
       <ActionIcon aria-label={t("home.recipe.more")} onClick={() => onChange(value + step)}><Icon path={mdiPlus} /></ActionIcon>

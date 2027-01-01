@@ -19,6 +19,7 @@ const RECIPE = {
     { id: "s2", text: "Cook." },
   ],
 };
+let recipe;
 let ratings;
 let calls;
 let sent;
@@ -28,15 +29,17 @@ beforeEach(() => {
   sessionStorage.clear();
   setCookie(makeToken("anna"));
   startSession();
+  recipe = RECIPE;
   ratings = [200, { ratings: [{ recipeId: "1", rating: 4, isFavorite: false }] }];
   sent = [];
   calls = fakeServer(({ method, url, data }) => {
     if (method !== "get" && data) sent.push([url, JSON.parse(data)]);
     if (url.endsWith("/comments")) return [200, []];
     if (url === "/api/users/self") return [200, { id: "anna", username: "anna", groupSlug: "home" }];
-    if (url === "/api/recipes/pasta") return [200, RECIPE];
+    if (url === "/api/recipes/pasta") return [200, recipe];
     if (method === "get" && url.endsWith("/ratings")) return ratings;
     if (url.includes("/favorites/")) return [500];
+    if (method === "get" && url.startsWith("/api/households/shopping/lists")) return [200, { items: [{ id: "l1", name: "Home" }] }];
     return [200, {}];
   });
 });
@@ -55,6 +58,35 @@ test("scales the ingredients", async () => {
   await userEvent.click(screen.getByRole("button", { name: t("home.recipe.more") }));
   expect(screen.getByText("1 1/2")).toBeTruthy();
   expect(screen.getByText("tomatoes")).toBeTruthy();
+});
+
+test("shows other units, remembers the choice and shops with the saved ones", async () => {
+  const cup = { id: "u1", name: "cup", fraction: true, standardUnit: "cup", standardQuantity: 1 };
+  recipe = { ...RECIPE, recipeIngredient: [{ referenceId: "a", quantity: 1, unit: cup, food: { name: "milk" } }] };
+  localStorage.removeItem("mealie.units");
+  const router = openApp("/g/home/r/pasta");
+  expect(await screen.findByText("1 cup")).toBeTruthy();
+  await userEvent.click(screen.getByRole("button", { name: t("home.units.button", { name: t("home.units.as-written") }) }));
+  await userEvent.click(await screen.findByRole("menuitemradio", { name: t("home.units.metric") }));
+  expect(screen.getByText("240 ml")).toBeTruthy();
+  await userEvent.click(screen.getByRole("button", { name: t("home.recipe.more") }));
+  expect(screen.getByText("350 ml")).toBeTruthy();
+
+  await userEvent.click(screen.getByRole("button", { name: t("home.recipe.add") }));
+  const dialog = await screen.findByRole("dialog");
+  expect(await within(dialog).findByText("1 1/2 cup")).toBeTruthy();
+
+  // The list of ingredients and the step that needs them
+  await router.navigate("/g/home/r/pasta?cook=1");
+  await waitFor(() => expect(screen.getAllByText("350 ml").length).toBe(2));
+  expect(localStorage.getItem("mealie.units")).toContain("metric");
+  localStorage.removeItem("mealie.units");
+});
+
+test("has no choice of units when no amount can be converted", async () => {
+  openApp("/g/home/r/pasta");
+  await screen.findByText("tomato");
+  expect(screen.queryByRole("button", { name: t("home.units.button", { name: t("home.units.as-written") }) })).toBeNull();
 });
 
 test("cook mode shows the needed ingredients, folds finished steps and forgets them at the end", async () => {
