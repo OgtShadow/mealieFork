@@ -271,6 +271,8 @@ W sklepie zasięg znika, więc to najważniejsze miejsce na błędy.
 
 - Wpis planu z `endDate` dotyczy całego tygodnia, a nie dni po kolei. Dni i wpisy wybieraj funkcjami z
   `lib/mealPlan.js`. Pierwszy dzień tygodnia jest w ustawieniach gospodarstwa (`useHousehold()`).
+- Nowy wpis ma `food: { name }` bez `id`, tak jak go wpisano. Przy wysyłaniu `api/shoppingProducts.js` oddziela ilość, szuka produktu
+  Mealie (także w innej formie) albo go tworzy. Bez prawa do porządkowania nieznany produkt zostaje notatką.
 - Zmiany produktów idą tylko przez `useItemActions()` z `api/shopping.js`: trafiają do kolejki w `localStorage`
   (`shoppingQueue.js`), widać je od razu (`applyChanges`), a wysyła je `shoppingSync.js`.
 - Kolejka trzyma tylko zmienione pola. Przed zapisem pobieramy aktualny produkt, bo serwer podmienia go w całości,

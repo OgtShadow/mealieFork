@@ -21,6 +21,7 @@ export function createResource(queryKey, getClient, { changes = [], params = BY_
     });
   };
   return {
+    queryKey,
     // The parameters never change for one list
     // eslint-disable-next-line @tanstack/query/exhaustive-deps
     useAll: () => useQuery({ queryKey, queryFn: () => unwrap(getClient().getAll(1, -1, params)), select: data => data.items }),

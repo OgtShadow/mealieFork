@@ -17,6 +17,8 @@ let refused;
 let recipes;
 let calls;
 let categories;
+let foods;
+let mayAddFoods;
 
 /** A server that keeps one list. `down` cuts the connection, `refused` makes it refuse every change. */
 beforeEach(() => {
@@ -26,12 +28,21 @@ beforeEach(() => {
   startSession();
   [down, refused] = [false, false];
   recipes = [];
+  foods = [];
+  mayAddFoods = true;
   categories = { categories: [], rules: [] };
   items = [{ id: "milk", note: "milk", quantity: 1, checked: false, position: 0 }];
   calls = fakeServer(({ method, url, data }) => {
     if (url === "/api/users/self") return [200, { id: "u1", username: "anna", groupSlug: "home" }];
-    if (!url.startsWith("/api/households/shopping")) return [200, {}];
     if (down) return [0];
+    if (url.startsWith("/api/foods")) {
+      if (method === "get") return [200, { items: foods }];
+      if (!mayAddFoods) return [403];
+      foods = [...foods, { ...JSON.parse(data), id: `food-${foods.length}` }];
+      return [201, foods.at(-1)];
+    }
+    if (url.startsWith("/api/units")) return [200, { items: [{ id: "kg", name: "kilogram", abbreviation: "kg" }] }];
+    if (!url.startsWith("/api/households/shopping")) return [200, {}];
     if (url === `${LISTS}/l1`) return [200, { id: "l1", name: "Shop", listItems: items, labelSettings: [], recipeReferences: recipes }];
     if (url.startsWith(CATEGORIES)) {
       if (method === "post") categories = { categories: JSON.parse(data).map((category, position) => ({ ...category, id: category.department, position })), rules: [] };
@@ -87,7 +98,7 @@ test("changes made without a connection wait, and then keep what others did", as
   items = [{ ...items[0], quantity: 3 }];
   window.dispatchEvent(new Event("online"));
   await waitFor(() => expect(readQueue("u1")).toEqual([]));
-  expect(items).toMatchObject([{ id: "milk", quantity: 3, checked: true }, { note: "tea", shoppingListId: "l1" }]);
+  expect(items).toMatchObject([{ id: "milk", quantity: 3, checked: true }, { food: { name: "tea" }, foodId: "food-0", note: "", shoppingListId: "l1" }]);
   await waitFor(() => expect(screen.queryByText(new RegExp(t("home.shopping.offline")))).toBeNull());
 });
 
@@ -267,4 +278,42 @@ test("reorders the own categories, and keeps the dialog when the server does not
   await userEvent.click(within(dialog).getByRole("button", { name: t("general.save") }));
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   expect(headings()).toEqual(["Breakfast", "Aisle"]);
+});
+
+test("a new product becomes a food, and the next time it is the same one", async () => {
+  foods = [{ id: "potato", name: "potato", pluralName: "potatoes" }];
+  openApp("/shopping-lists/l1");
+  await add("2 kg potatoes");
+  await add("3 gizmos 50%");
+  await add("gizmos");
+  await waitFor(() => expect(items).toHaveLength(4));
+  expect(items.slice(1)).toMatchObject([
+    { foodId: "potato", quantity: 2, unitId: "kg", note: "" },
+    { foodId: "food-1", quantity: 3, unitId: null, note: "50%" },
+    { foodId: "food-1", quantity: 0, note: "" },
+  ]);
+  expect(foods.map(({ name }) => name)).toEqual(["potato", "gizmos"]);
+});
+
+test("without the right to add foods a known product is a food, and a new one stays a note", async () => {
+  mayAddFoods = false;
+  foods = [{ id: "potato", name: "potato" }];
+  openApp("/shopping-lists/l1");
+  await add("potato");
+  await add("2 kg gizmos");
+  await waitFor(() => expect(readQueue("u1")).toEqual([]));
+  expect(items.slice(1)).toMatchObject([{ foodId: "potato" }, { foodId: null, note: "2 kg gizmos", quantity: 0 }]);
+  expect(screen.queryByText(t("home.shopping.rejected", 1))).toBeNull();
+});
+
+test("changes the product and its note", async () => {
+  items = [{ id: "milk", food: { id: "f1", name: "milk" }, foodId: "f1", note: "", quantity: 2, checked: false, position: 0 }];
+  openApp("/shopping-lists/l1");
+  await userEvent.click(await screen.findByRole("button", { name: t("home.shopping.edit-item", { name: "milk" }) }));
+  const editor = within(await screen.findByRole("dialog"));
+  await userEvent.clear(editor.getByLabelText(t("home.shopping.item")));
+  await userEvent.type(editor.getByLabelText(t("home.shopping.item")), "gizmo");
+  await userEvent.type(editor.getByLabelText(t("home.shopping.note")), "blue");
+  await userEvent.click(editor.getByRole("button", { name: t("general.save") }));
+  await waitFor(() => expect(items[0]).toMatchObject({ foodId: "food-0", food: { name: "gizmo" }, note: "blue", quantity: 2 }));
 });

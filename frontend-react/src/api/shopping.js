@@ -55,8 +55,8 @@ export function useItemActions(list) {
   const send = (type, itemId, changes) => enqueue(userId, { listId: list.id, itemId, type, changes });
   const now = () => new Date().toISOString();
   return {
-    add: note => send("create", uuid(), {
-      note, quantity: 0, checked: false, createdAt: now(),
+    add: name => send("create", uuid(), {
+      food: { name }, note: "", quantity: 0, checked: false, createdAt: now(),
       position: Math.max(-1, ...list.listItems.map(item => item.position ?? 0)) + 1,
     }),
     update: (item, changes) => send("update", item.id, { ...changes, updatedAt: now() }),

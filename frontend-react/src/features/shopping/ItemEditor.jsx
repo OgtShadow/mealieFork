@@ -1,11 +1,12 @@
 import { Button, Group, Modal, Select, Stack, TextInput } from "@mantine/core";
 import { useState } from "react";
 import { locale, t } from "../../i18n/i18n.js";
-import { foodName, formatNumber } from "../../lib/quantity.js";
+import { formatNumber } from "../../lib/quantity.js";
 import { phraseOf, productName } from "../../lib/shoppingCategories.js";
 import { parseQuantity } from "../../lib/shoppingItems.js";
 
 /**
+ * People change the product and the note on their own. A new product is a food without an id, see api/shoppingProducts.js.
  * `own` comes from useCategories. Someone with own categories chooses one of them instead of a label, and then
  * onSave gets it as the second argument: { item, id }.
  */
@@ -19,23 +20,29 @@ export function ItemEditor({ item, labels, own, onSave, onRemove, onClose }) {
 
 function ItemForm({ item, labels, own, onSave, onRemove }) {
   const startQuantity = formatNumber(item.quantity, locale);
-  const [note, setNote] = useState(item.note ?? "");
+  // An ingredient that is only a text says more than the name of a product
+  const isText = !item.food && item.recipeReferences?.length > 0;
+  // Older items, and the ones of people who may not add foods, have the product in the note
+  const start = item.food || isText ? { product: item.food?.name ?? "", note: item.note ?? "" } : { product: item.note ?? "", note: "" };
+  const [product, setProduct] = useState(start.product);
+  const [note, setNote] = useState(start.note);
   const [quantity, setQuantity] = useState(startQuantity);
   const [labelId, setLabelId] = useState(item.label?.id ?? null);
   // undefined: the user has not chosen, so the category follows the name
   const [chosenId, setChosenId] = useState();
-  const renamed = { ...item, note: note.trim() };
+  const isNewProduct = !isText && (product.trim() !== start.product || (!item.food && note.trim() !== ""));
+  const renamed = isNewProduct ? { ...item, food: { name: product.trim() } } : { ...item, note: item.food || isText ? note.trim() : item.note };
   const phrase = phraseOf(productName(renamed));
   const [confirming, setConfirming] = useState(false);
-  const food = foodName(item.food, false);
   const amount = parseQuantity(quantity);
-  const nameMissing = !food && !note.trim();
+  const nameMissing = !(isText ? note : product).trim();
 
   const submit = (event) => {
     event.preventDefault();
     if (nameMissing || amount === null) return;
     const changes = {};
-    if (note.trim() !== (item.note ?? "")) changes.note = note.trim();
+    if (isNewProduct) Object.assign(changes, { food: { name: product.trim() }, note: note.trim() });
+    else if (note.trim() !== start.note) changes.note = note.trim();
     // An untouched field may show a rounded number
     if (quantity !== startQuantity) changes.quantity = amount;
     if (labelId !== (item.label?.id ?? null)) Object.assign(changes, { labelId, label: labels.find(label => label.id === labelId) ?? null });
@@ -46,12 +53,13 @@ function ItemForm({ item, labels, own, onSave, onRemove }) {
     <form onSubmit={submit}>
       <Stack gap="md">
         <TextInput
-          label={food ? `${food}: ${t("home.shopping.note")}` : t("home.shopping.item")}
-          value={note}
-          onChange={event => setNote(event.currentTarget.value)}
+          label={t("home.shopping.item")}
+          value={isText ? note : product}
+          onChange={event => (isText ? setNote : setProduct)(event.currentTarget.value)}
           error={nameMissing ? t("home.shopping.name-missing") : null}
           data-autofocus
         />
+        {isText ? null : <TextInput label={t("home.shopping.note")} value={note} onChange={event => setNote(event.currentTarget.value)} />}
         <TextInput
           label={item.unit ? `${t("home.shopping.quantity")} (${item.unit.name})` : t("home.shopping.quantity")}
           inputMode="decimal"

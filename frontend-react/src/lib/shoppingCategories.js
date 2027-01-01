@@ -2,7 +2,7 @@ import { DEPARTMENTS } from "./departments.js";
 import { simplify } from "./shoppingItems.js";
 
 /** Amounts say nothing about the product. */
-const UNITS = new Set("kg dag dkg g mg l ml szt sztuk sztuka sztuki opak lb lbs oz pcs x".split(" "));
+export const UNITS = new Set("kg dag dkg g mg l ml szt sztuk sztuka sztuki opak lb lbs oz pcs x".split(" "));
 /** What comes after these words only describes the product: a knife for butter is not dairy. */
 const LINKS = { pl: "do dla na z ze w we bez od po przy pod".split(" "), en: "for with without in from to".split(" ") };
 /** "jabłkowy" alone is not an apple, it is the taste of something else. */
@@ -10,7 +10,7 @@ const ADJECTIVE = /^ow(?:[yaei]|ego|ej|emu|ym|ymi|ych)$/;
 /** Word endings that change with the case and number. Only endings from the same row belong to one word. */
 const ENDINGS = ["|a|ą|e|ę|i|y|o|u|ów|om|ami|ach|em|owi|ie|ia|ię|ii|s|es", "ka|ki|ke|kę|ką|ko|ku|ek|ków|kom|kami|kach|kiem"].map(row => new Set(row.split("|")));
 
-const readWords = text => (text.normalize("NFC").toLowerCase().match(/[\p{L}\p{M}]+/gu) ?? [])
+export const readWords = text => (text.normalize("NFC").toLowerCase().match(/[\p{L}\p{M}]+/gu) ?? [])
   .filter(word => !UNITS.has(word))
   .map(raw => ({ raw, simple: simplify(raw) }));
 const join = (words, form) => words.map(word => word[form]).join(" ");
@@ -57,7 +57,7 @@ export function applyRules(rules, queue) {
 }
 
 /** True for two forms of one word, such as "bułka" and "bułek". When unsure it says no. */
-function sameWord({ raw: a, simple }, { raw: b, simple: other }) {
+export function sameWord({ raw: a, simple }, { raw: b, simple: other }) {
   if (simple === other) return true;
   let common = 0;
   while (common < a.length && a[common] === b[common]) common += 1;

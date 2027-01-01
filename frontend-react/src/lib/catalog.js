@@ -13,7 +13,7 @@ const NOT_POLISH = new Set(`mushroom, corn, green onion, lemon juice, lime juice
 
 export const MORE = {
   pl: `pieczarki, kukurydza, szczypiorek, mięso mielone, kurczak, pierś z kurczaka, wołowina, wieprzowina, jagnięcina, cielęcina, mięso z indyka, ryba, tuńczyk, makaron, oliwki, fasola, orzechy, bulion, miód,
-    sól, sól morska, pieprz czarny, olej, sok z cytryny, sok z limonki;
+    sól, sól morska, pieprz czarny, olej, sok z cytryny, sok z limonki, woda, wino, lód;
     chleb, chleb żytni, chleb razowy, chleb tostowy, bułki, bułka grahamka, kajzerki, bagietka, rogale, chałka, drożdżówki, pączki, croissanty, tortilla, ciabatta, pieczywo chrupkie;
     frytki, pierogi, pizza mrożona, lody, mrożone warzywa, mrożone owoce, mrożone truskawki, mrożony szpinak, warzywa na patelnię, kopytka, knedle, kluski śląskie, pyzy, uszka, ciasto francuskie, kostki lodu;
     woda gazowana, woda niegazowana, sok jabłkowy, sok pomarańczowy, sok pomidorowy, cola, tonik, lemoniada, oranżada, kompot, herbata zielona, herbata owocowa, kawa mielona, kawa ziarnista, kawa zbożowa, kapsułki do kawy, syrop malinowy, napój owsiany, napój izotoniczny;

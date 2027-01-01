@@ -3,6 +3,7 @@ import { useEffect, useSyncExternalStore } from "react";
 import { applyChanges, readFailure } from "../lib/shoppingChanges.js";
 import { findOne, unwrap } from "./client.js";
 import { CATEGORIES_URL, categoriesOptions, listOptions, shopping, shoppingRequests } from "./shoppingClient.js";
+import { resolveProduct } from "./shoppingProducts.js";
 import { finish, readQueue, reject, useQueue } from "./shoppingQueue.js";
 import { useUser } from "./user.js";
 
@@ -44,11 +45,11 @@ async function send(client, userId) {
         setConnected(true);
         continue;
       }
-      await sendOne(waiting);
+      const sent = { ...waiting, changes: await resolveProduct(client, waiting.changes) };
+      await sendOne(sent);
       const { queryKey } = listOptions(waiting.listId);
       // An answer that is on its way does not know about this change yet
       await client.cancelQueries({ queryKey });
-      const sent = waiting;
       client.setQueryData(queryKey, list => list && { ...list, listItems: applyChanges(list.listItems, [sent]) });
       finish(userId, waiting);
       changedLists.add(waiting.listId);

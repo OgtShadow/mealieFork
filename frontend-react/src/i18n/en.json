@@ -94,7 +94,7 @@
       "other-list": "Open another list",
       "edit": "Change the item",
       "edit-item": "Change: {name}",
-      "note": "note",
+      "note": "Note",
       "quantity": "Quantity",
       "quantity-wrong": "Enter a number, such as 2, 1.5 or 1/2",
       "name-missing": "Enter the name of the item",
