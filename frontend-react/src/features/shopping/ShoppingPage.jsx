@@ -15,6 +15,7 @@ import { Message, PageState } from "../../ui/PageState.jsx";
 import { PageTitle } from "../../ui/PageTitle.jsx";
 import { ItemEditor } from "./ItemEditor.jsx";
 import { ListMenu } from "./ListMenu.jsx";
+import { AiProposals } from "./AiProposals.jsx";
 import { ListRecipes } from "./ListRecipes.jsx";
 import { itemText } from "./itemText.js";
 import classes from "./ShoppingPage.module.css";
@@ -76,6 +77,7 @@ function ShoppingList({ list, offline }) {
       {groups.map(({ label, items }) => (
         <ItemList key={label?.id ?? ""} title={label?.name ?? t("home.shopping.other")} color={label?.color} items={items} {...listProps} />
       ))}
+      {searching ? null : <AiProposals items={list.listItems} categories={own.categories} onReplaceFood={(item, food) => actions.update(item, { food, foodId: food.id })} />}
       {inCart.length > 0 ? (
         <ItemList title={t("home.shopping.in-cart")} items={inCart} {...listProps}>
           {/* These work on all checked items, also on the ones that the search hides */}

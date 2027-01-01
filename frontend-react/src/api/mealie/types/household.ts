@@ -290,6 +290,8 @@ export interface SetPermissions {
 export interface ShoppingCategoriesOut {
   categories: ShoppingCategoryOut[];
   rules: ShoppingCategoryRuleOut[];
+  guesses: ShoppingCategoryGuessOut[];
+  hasAiKey: boolean;
 }
 export interface ShoppingCategoryOut {
   id: string;
@@ -303,6 +305,18 @@ export interface ShoppingCategoryRuleOut {
   id: string;
   phrase: string;
   categoryId: string;
+}
+export interface ShoppingCategoryGuessOut {
+  id: string;
+  phrase: string;
+  categoryId: string | null;
+  name: string | null;
+}
+export interface ShoppingAiKeySet {
+  apiKey: string;
+}
+export interface ShoppingCategoryAsk {
+  phrases: string[];
 }
 export interface ShoppingCategoryCreate {
   name: string;

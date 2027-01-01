@@ -129,18 +129,51 @@ function searchDepartment(text, language) {
   return other?.size === words.length ? other : undefined;
 }
 
+const sameProduct = (phrase, words) => join(readWords(phrase), "simple") === join(words, "simple");
+
+/** What the AI said about exactly this product: { id, phrase, categoryId, name }, or undefined. */
+const findGuess = (item, guesses = []) => {
+  const words = readWords(productName(item));
+  return words.length > 0 ? guesses.find(({ phrase }) => sameProduct(phrase, words)) : undefined;
+};
+
 /**
- * The category of a shopping item in the set of one person, or null.
- * `categories`: [{ id, department, labelId }], `rules`: [{ phrase, categoryId }] made from the corrections of that person.
+ * The category of a shopping item in the set of one person, or null. The AI has the last word, so a better dictionary wins with it.
+ * `categories`: [{ id, department, labelId }], `rules`: [{ phrase, categoryId }] made from the corrections of that person,
+ * `guesses`: [{ phrase, categoryId }] from the AI.
  */
-export function chooseCategory(item, { categories, rules }, language) {
+export function chooseCategory(item, set, language) {
+  const known = chooseKnown(item, set, language);
+  if (known) return known;
+  const categoryId = findGuess(item, set.guesses)?.categoryId;
+  return set.categories.find(({ id }) => id === categoryId) ?? null;
+}
+
+/** The guesses of the AI that wait for a decision of this person, one for each product: [{ guess, item, category }]. */
+export function findProposals(items, set, language) {
+  const proposals = new Map();
+  for (const item of items) {
+    const guess = findGuess(item, set.guesses);
+    const category = guess && set.categories.find(({ id }) => id === guess.categoryId);
+    if (category && !proposals.has(guess.id) && !chooseKnown(item, set, language)) proposals.set(guess.id, { guess, item, category });
+  }
+  return [...proposals.values()];
+}
+
+/** The products that nobody can place and that the AI has not seen: their phrases, each of them once. */
+export function findUnknown(items, set, language) {
+  const unknown = items.filter(item => !findGuess(item, set.guesses) && !chooseKnown(item, set, language));
+  return [...new Map(unknown.map(item => phraseOf(productName(item))).filter(Boolean).map(phrase => [simplify(phrase), phrase])).values()];
+}
+
+/** Without the AI: from the corrections, the labels and the dictionary. */
+function chooseKnown(item, { categories, rules }, language) {
   const text = productName(item);
   const words = readWords(text);
   const byId = id => categories.find(category => category.id === id);
   const byLabel = label => label && categories.find(category => category.labelId === label.id);
 
-  const name = join(words, "simple");
-  const exact = name && rules.find(rule => join(readWords(rule.phrase), "simple") === name);
+  const exact = words.length > 0 && rules.find(rule => sameProduct(rule.phrase, words));
   if (exact && byId(exact.categoryId)) return byId(exact.categoryId);
 
   const guess = findDepartment(text, language);

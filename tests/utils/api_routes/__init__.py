@@ -129,6 +129,10 @@ households_self = "/api/households/self"
 """`/api/households/self`"""
 households_shopping_categories = "/api/households/shopping/categories"
 """`/api/households/shopping/categories`"""
+households_shopping_categories_ai_key = "/api/households/shopping/categories/ai-key"
+"""`/api/households/shopping/categories/ai-key`"""
+households_shopping_categories_guesses = "/api/households/shopping/categories/guesses"
+"""`/api/households/shopping/categories/guesses`"""
 households_shopping_categories_order = "/api/households/shopping/categories/order"
 """`/api/households/shopping/categories/order`"""
 households_shopping_categories_rules = "/api/households/shopping/categories/rules"
@@ -471,6 +475,11 @@ def households_shopping_categories_category_id(category_id):
 def households_shopping_categories_copy_from_user_id(user_id):
     """`/api/households/shopping/categories/copy-from/{user_id}`"""
     return f"{prefix}/households/shopping/categories/copy-from/{user_id}"
+
+
+def households_shopping_categories_guesses_guess_id(guess_id):
+    """`/api/households/shopping/categories/guesses/{guess_id}`"""
+    return f"{prefix}/households/shopping/categories/guesses/{guess_id}"
 
 
 def households_shopping_categories_rules_rule_id(rule_id):

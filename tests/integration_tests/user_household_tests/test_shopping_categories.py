@@ -54,7 +54,12 @@ def empty_sets(unique_user: TestUser, user_tuple: list[TestUser], h2_user: TestU
 
 
 def test_starts_empty_and_keeps_the_order(api_client: TestClient, unique_user: TestUser):
-    assert get_set(api_client, unique_user) == {"categories": [], "rules": []}
+    assert get_set(api_client, unique_user) == {
+        "categories": [],
+        "rules": [],
+        "guesses": [],
+        "hasAiKey": False,
+    }
 
     add(api_client, unique_user, "Dairy", "Fruit", color="#123abc", department="dairy")
     ids = add(api_client, unique_user, "Bread")

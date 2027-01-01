@@ -4,6 +4,8 @@ import { ShoppingApi } from "./mealie/user/group-shopping-lists.ts";
 
 /** Gives up after 10 seconds: without a connection to the server a request could hang for minutes. */
 export const shoppingRequests = createRequests({ timeout: 10_000 });
+/** An AI needs more time to answer. */
+export const aiRequests = createRequests({ timeout: 30_000 });
 export const shopping = new ShoppingApi(shoppingRequests);
 
 export const CATEGORIES_URL = "/api/households/shopping/categories";

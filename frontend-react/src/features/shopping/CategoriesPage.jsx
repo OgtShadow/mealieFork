@@ -10,6 +10,7 @@ import { ConfirmDialog } from "../../ui/ConfirmDialog.jsx";
 import { CrudList } from "../../ui/CrudList.jsx";
 import { ErrorText } from "../../ui/ErrorText.jsx";
 import { PageState } from "../../ui/PageState.jsx";
+import { AiKeySection } from "./AiKeySection.jsx";
 import { OrderDialog } from "./OrderDialog.jsx";
 import { StartCategories } from "./StartCategories.jsx";
 
@@ -70,6 +71,7 @@ export function CategoriesPage() {
           {isOwn ? <Button variant="outline" color="danger" onClick={() => setDialog("off")}>{t("home.shopping.turn-off")}</Button> : null}
         </Group>
       ) : null}
+      {categories ? <AiKeySection /> : null}
       <OrderDialog what={dialog === "order" ? "categories" : null} onClose={close} />
       <StartCategories opened={dialog === "start"} onClose={close} />
       <Modal opened={dialog === "copy"} onClose={close} title={t("home.shopping.copy-categories")} closeButtonProps={{ "aria-label": t("general.close") }}>
