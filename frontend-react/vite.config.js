@@ -32,8 +32,8 @@ export default defineConfig({
   server: {
     port: 3001,
     proxy: { "^/(api/|manifest\\.webmanifest)": process.env.MEALIE_URL || "http://localhost:9000" },
-    // Mealie's own texts, kept where upstream has them
-    fs: { allow: [path("."), path("../frontend/app/lang/messages")] },
+    // Mealie's own texts and names of foods, kept where upstream has them
+    fs: { allow: [path("."), path("../frontend/app/lang/messages"), path("../mealie/repos/seed/resources/foods/locales")] },
   },
   // The backend gives files in _nuxt/ a long cache lifetime
   build: { assetsDir: "_nuxt" },

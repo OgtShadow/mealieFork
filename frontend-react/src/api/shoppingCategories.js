@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { locale, t } from "../i18n/i18n.js";
+import { loadCatalog } from "../lib/catalog.js";
 import { applyRules, chooseCategory, listProducts, phraseOf, productName } from "../lib/shoppingCategories.js";
 import { arrangeItems, simplify } from "../lib/shoppingItems.js";
 import { starterCategories } from "../lib/starterCategories.js";
@@ -54,8 +55,8 @@ export function useRememberCategory() {
 }
 
 /**
- * Everything that this user can buy, as far as the app knows: the foods of the recipes, what is on the lists now, and the
- * products with a correction. Gives a query of { key, name, item, ruleId, category }, where `ruleId` is the saved correction.
+ * Everything that this user can buy, as far as the app knows: the foods of the recipes, what is on the lists now, the
+ * products with a correction, and the catalog of the app. Gives a query of { key, name, item, ruleId, category }, where `ruleId` is the saved correction.
  */
 export function useProducts() {
   const known = foods.useAll();
@@ -66,10 +67,12 @@ export function useProducts() {
     queryFn: () => unwrap(shopping.items.getAll(1, -1)),
     select: data => data.items,
   });
+  const language = locale.slice(0, 2);
+  const { data: catalog, isPending: isLoading } = useQuery({ queryKey: ["products", "catalog", language], queryFn: () => loadCatalog(language), staleTime: Infinity });
   const { data: set } = useCategorySet();
-  const data = useMemo(() => (known.data && set && !isPending
-    ? listProducts(known.data, bought ?? [], set.rules, locale).map(product => ({ ...product, category: chooseCategory(product.item, set, locale.slice(0, 2)) }))
-    : undefined), [known.data, bought, isPending, set]);
+  const data = useMemo(() => (known.data && set && !isPending && !isLoading
+    ? listProducts({ foods: known.data, items: bought, rules: set.rules, catalog }, locale).map(product => ({ ...product, category: chooseCategory(product.item, set, language) }))
+    : undefined), [known.data, bought, isPending, catalog, isLoading, set, language]);
   return { ...known, data };
 }
 

@@ -1,11 +1,14 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, expect, test } from "vitest";
+import { beforeEach, expect, test, vi } from "vitest";
 import { queryClient } from "../../app/queryClient.js";
 import { startSession } from "../../app/session.js";
 import { t } from "../../i18n/i18n.js";
 import { openApp } from "../../test/app.jsx";
 import { fakeServer, makeToken, setCookie } from "../../test/server.js";
+
+// The real one has hundreds of products
+vi.mock("../../lib/catalog.js", () => ({ loadCatalog: async () => [{ name: "milk" }, { name: "butter" }] }));
 
 const URL = "/api/households/shopping/categories";
 const DAIRY = { id: "a", name: "Aisle", color: "#111111", position: 0, department: "dairy", labelId: "label" };
@@ -102,7 +105,7 @@ test("shows every product once and changes its category there and back", async (
   openApp("/user/shopping-products");
   expect((await select("Milk")).value).toBe("Aisle");
   expect((await select("balloons")).value).toBe("");
-  expect(screen.getByText(t("home.crud.count", 3))).toBeTruthy();
+  expect(screen.getByText(t("home.crud.count", 4))).toBeTruthy();
 
   await pick(t("home.shopping.category-show"), t("home.shopping.other"));
   await waitFor(() => expect(screen.queryByText("Milk")).toBeNull());
@@ -137,12 +140,12 @@ test("without own categories the list of products offers to turn them on", async
 test("edits all products of a category in one field", async () => {
   set.rules = [{ id: "r1", phrase: "gizmo", categoryId: "a" }];
   openApp("/user/shopping-categories");
-  await waitFor(() => expect(screen.getByRole("link", { name: /^Aisle/ }).textContent).toContain(t("home.shopping.category-size", 2)));
+  await waitFor(() => expect(screen.getByRole("link", { name: /^Aisle/ }).textContent).toContain(t("home.shopping.category-size", 3)));
   await userEvent.click(screen.getByRole("link", { name: /^Aisle/ }));
   const field = await screen.findByRole("textbox", { name: t("home.shopping.contents") });
-  expect(field.value).toBe("Gizmo\nMilk");
+  expect(field.value).toBe("butter\nGizmo\nMilk");
   await userEvent.clear(field);
-  await userEvent.type(field, "balloons\nconfetti");
+  await userEvent.type(field, "balloons\nbutter\nconfetti");
   await press(t("general.save"));
   expect(screen.getByText(t("home.shopping.contents-target-missing"))).toBeTruthy();
   expect(sent).toEqual([]);

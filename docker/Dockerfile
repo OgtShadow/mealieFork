@@ -13,8 +13,9 @@ COPY frontend-react/package.json frontend-react/pnpm-lock.yaml ./
 RUN pnpm clean-install
 
 COPY frontend-react .
-# The app imports Mealie's own texts from here, at the same path as in the repo
+# The app imports Mealie's own texts and names of foods from here, at the same paths as in the repo
 COPY frontend/app/lang/messages /frontend/app/lang/messages
+COPY mealie/repos/seed/resources/foods/locales /mealie/repos/seed/resources/foods/locales
 
 RUN pnpm build
 

@@ -214,7 +214,7 @@ export function usePlanDay(date) {
 - Kategoria na liście zakupów nie jest zapisana w produkcie. Każdy widzi własny układ: liczy go `useCategories(list)` z
   `api/shoppingCategories.js`, a bez własnych kategorii układ idzie według etykiet. Nie czytaj `item.label` w nowych widokach listy.
   Poprawki kategorii czekają w tej samej kolejce co zmiany produktów (`type: "rule"`). Źle rozpoznany produkt dopisz do
-  `lib/departments.js` i do testu. Listę wszystkich znanych produktów (z przepisów, list i poprawek) daje `useProducts()`.
+  `lib/departments.js` i do testu. Listę wszystkich znanych produktów (z przepisów, list, poprawek i katalogu `lib/catalog.js`) daje `useProducts()`.
 - `useEffect` służy do synchronizacji z czymś poza Reactem. Nie pobieraj nim danych i nie licz nim wartości, którą
   da się wyliczyć podczas renderowania.
 

@@ -23,10 +23,10 @@ export const productName = item => item.food?.name ?? item.note ?? "";
 
 /**
  * One row for each product that the app knows: { key, name, item, ruleId, onlyRule }, by name. The same product can be a food, on
- * a list and in a correction, and then the food gives the name. `ruleId` is the saved correction of exactly this product,
+ * a list, in a correction and in the `catalog`, and then the food gives the name. `ruleId` is the saved correction of exactly this product,
  * and `onlyRule` means that the app knows the product only from a correction.
  */
-export function listProducts(foods, items, rules, locale) {
+export function listProducts({ foods = [], items = [], rules = [], catalog = [] }, locale) {
   const products = new Map();
   const add = (item, name = phraseOf(productName(item))) => {
     const key = simplify(phraseOf(productName(item)));
@@ -34,6 +34,12 @@ export function listProducts(foods, items, rules, locale) {
   };
   foods.forEach(food => add({ food }, food.name));
   items.forEach(item => add(item, item.food?.name));
+  const own = [...products.values()].map(({ name }) => readWords(name));
+  const isOwn = name => own.some(words => words.length === name.length && name.every(word => words.some(other => sameWord(word, other))));
+  // People may have the same product in another form, such as "ziemniaki" and "ziemniak"
+  catalog.forEach(({ name, plural }) => {
+    if (!products.has(simplify(phraseOf(plural ?? ""))) && !isOwn(readWords(name))) add({ note: name }, name);
+  });
   const others = new Set(products.keys());
   rules.forEach(({ phrase }) => add({ note: phrase }));
   rules.forEach(({ id, phrase }) => {

@@ -112,7 +112,7 @@ test("lists each product once, with the correction of exactly this product", () 
   const foods = [{ name: "Żurek" }, { name: "Mleko" }];
   const items = [{ note: "2 l mleka" }, { note: "mleko 3,2%" }, { food: foods[0], note: "duży" }, { note: "500 g" }, {}];
   const rules = [{ id: "r1", phrase: "mleko" }, { id: "r2", phrase: "łopata" }, { phrase: "mleka" }];
-  expect(listProducts(foods, items, rules, "pl-PL").map(({ name, ruleId }) => [name, ruleId])).toEqual([
+  expect(listProducts({ foods, items, rules }, "pl-PL").map(({ name, ruleId }) => [name, ruleId])).toEqual([
     ["łopata", "r2"], ["mleka", undefined], ["Mleko", "r1"], ["Żurek", undefined],
   ]);
 });
@@ -123,7 +123,7 @@ test("edits the products of a category as text", () => {
     rules: [{ id: "r1", phrase: "serpentyny", categoryId: "dairy" }, { id: "r2", phrase: "zorbka", categoryId: "dairy" }],
   };
   const foods = [{ name: "mleko" }, { name: "masło" }, { name: "zorbka duża" }, { name: "balony" }];
-  const products = listProducts(foods, [], set.rules, "pl-PL").map(product => ({ ...product, category: chooseCategory(product.item, set, "pl") }));
+  const products = listProducts({ foods, rules: set.rules }, "pl-PL").map(product => ({ ...product, category: chooseCategory(product.item, set, "pl") }));
   const edit = (text, targetId) => {
     const { added, removed, homeless, forget, remember } = editContents(text, { categoryId: "dairy", targetId, products, set, language: "pl" });
     const name = item => item.food?.name ?? item.note;
@@ -140,4 +140,13 @@ test("edits the products of a category as text", () => {
   expect(edit("masło\nserpentyny\nzorbka\nzorbka duża", "party")).toMatchObject({ remember: [["mleko", "party"]] });
   // A similar product was here thanks to the correction that goes away, and the text still has it
   expect(edit("masło\nmleko\nserpentyny\nzorbka duża")).toMatchObject({ forget: ["r2"], remember: [["zorbka duża", "dairy"]] });
+});
+
+test("the catalog adds what is not there in any form", () => {
+  const catalog = [{ name: "ziemniak", plural: "ziemniaki" }, { name: "jabłko" }, { name: "sok jabłkowy" }, { name: "mop" }];
+  const rules = [{ id: "r1", phrase: "mop" }];
+  const products = listProducts({ foods: [{ name: "Ziemniaki" }], items: [{ note: "3 jabłka" }], rules, catalog }, "pl-PL");
+  expect(products.map(({ name }) => name)).toEqual(["jabłka", "mop", "sok jabłkowy", "Ziemniaki"]);
+  // Without the correction it is still there
+  expect(products.find(({ name }) => name === "mop").onlyRule).toBe(false);
 });
