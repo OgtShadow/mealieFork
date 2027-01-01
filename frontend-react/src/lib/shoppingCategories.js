@@ -21,6 +21,25 @@ export const phraseOf = text => join(readWords(text), "raw");
 /** What the item is, without the amount and the note of a recipe ingredient */
 export const productName = item => item.food?.name ?? item.note ?? "";
 
+/**
+ * One row for each product that the app knows: { key, name, item, ruleId }, by name. The same product can be a food, on
+ * a list and in a correction, and then the food gives the name. `ruleId` is the saved correction of exactly this product.
+ */
+export function listProducts(foods, items, rules, locale) {
+  const products = new Map();
+  const add = (item, name = phraseOf(productName(item))) => {
+    const key = simplify(phraseOf(productName(item)));
+    if (key && !products.has(key)) products.set(key, { key, name, item });
+  };
+  foods.forEach(food => add({ food }, food.name));
+  items.forEach(item => add(item, item.food?.name));
+  rules.forEach(({ phrase }) => add({ note: phrase }));
+  rules.forEach(({ id, phrase }) => {
+    products.get(simplify(phraseOf(phrase))).ruleId = id;
+  });
+  return [...products.values()].toSorted((a, b) => a.name.localeCompare(b.name, locale));
+}
+
 /** The rules with the waiting corrections from the queue on top. */
 export function applyRules(rules, queue) {
   const waiting = queue.filter(({ type }) => type === "rule").map(({ changes }) => changes);

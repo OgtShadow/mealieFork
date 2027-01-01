@@ -35,7 +35,13 @@ beforeEach(() => {
     if (url === `${LISTS}/l1`) return [200, { id: "l1", name: "Shop", listItems: items, labelSettings: [], recipeReferences: recipes }];
     if (url.startsWith(CATEGORIES)) {
       if (method === "post") categories = { categories: JSON.parse(data).map((category, position) => ({ ...category, id: category.department, position })), rules: [] };
-      if (method === "put") {
+      if (url.endsWith("/order")) {
+        if (down) return [0];
+        const place = id => JSON.parse(data).indexOf(id);
+        const moved = categories.categories.map(category => ({ ...category, position: place(category.id) })).toSorted((a, b) => a.position - b.position);
+        categories = { ...categories, categories: moved };
+      }
+      else if (method === "put") {
         const rule = JSON.parse(data);
         if (!categories.categories.some(({ id }) => id === rule.categoryId)) return [404];
         categories = { ...categories, rules: [{ ...rule, id: "rule" }] };
@@ -241,4 +247,24 @@ test("a correction to a category that another device removed goes away quietly",
   await waitFor(() => expect(readQueue("u1")).toEqual([]));
   await waitFor(() => expect(groupOf(/milk/)).toBe("Aisle"));
   expect(screen.queryByText(t("home.shopping.rejected", 1))).toBeNull();
+});
+
+test("reorders the own categories, and keeps the dialog when the server does not answer", async () => {
+  items = [...items, { id: "tea", note: "tea", quantity: 0, checked: false, position: 1 }];
+  categories = { ...OWN, rules: [{ id: "rule", phrase: "tea", categoryId: "b" }] };
+  openApp("/shopping-lists/l1");
+  await waitFor(() => expect(groupOf(/milk/)).toBe("Aisle"));
+  const headings = () => screen.getAllByRole("heading", { level: 2 }).map(heading => heading.textContent);
+  expect(headings()).toEqual(["Aisle", "Breakfast"]);
+
+  await openMenuItem(t("home.shopping.order-categories"));
+  const dialog = await screen.findByRole("dialog");
+  await userEvent.click(within(dialog).getByRole("button", { name: t("home.order.up", { name: "Breakfast" }) }));
+  down = true;
+  await userEvent.click(within(dialog).getByRole("button", { name: t("general.save") }));
+  expect(await within(dialog).findByText(t("home.shopping.needs-connection"))).toBeTruthy();
+  down = false;
+  await userEvent.click(within(dialog).getByRole("button", { name: t("general.save") }));
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  expect(headings()).toEqual(["Breakfast", "Aisle"]);
 });

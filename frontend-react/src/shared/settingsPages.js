@@ -1,7 +1,7 @@
 import {
-  mdiAccountGroupOutline, mdiAccountMultipleOutline, mdiAccountOutline, mdiBackupRestore, mdiBellOutline, mdiBookOpenPageVariantOutline, mdiCalendarCheckOutline,
+  mdiAccountGroupOutline, mdiAccountMultipleOutline, mdiAccountOutline, mdiBackupRestore, mdiBellOutline, mdiBookOpenPageVariantOutline, mdiCalendarCheckOutline, mdiCartOutline,
   mdiCheckboxMultipleMarkedOutline, mdiDatabaseImportOutline, mdiHarddisk, mdiHeartOutline, mdiHomeGroup, mdiHomeOutline, mdiKeyOutline, mdiPaletteOutline,
-  mdiServer, mdiShieldAccountOutline, mdiTagMultipleOutline, mdiTuneVariant, mdiWebhook,
+  mdiServer, mdiShapeOutline, mdiShieldAccountOutline, mdiTagMultipleOutline, mdiTuneVariant, mdiWebhook,
 } from "@mdi/js";
 
 export const ADMIN_PAGES = [
@@ -23,6 +23,8 @@ export function settingsPages(user) {
     { title: "home.settings.account", pages: [
       { to: "/user/profile/edit", name: "home.settings.profile", hint: "profile-hint", icon: mdiAccountOutline },
       { to: "/user/appearance", name: "home.settings.appearance", hint: "appearance-hint", icon: mdiPaletteOutline },
+      { to: "/user/shopping-categories", name: "home.shopping.my-categories", hint: "shopping-categories-hint", icon: mdiShapeOutline },
+      { to: "/user/shopping-products", name: "home.shopping.product-categories", hint: "shopping-products-hint", icon: mdiCartOutline },
       { to: `/user/${user.id}/favorites`, name: "home.settings.favorites", hint: "favorites-hint", icon: mdiHeartOutline, outside: true },
       { to: "/user/profile/api-tokens", name: "settings.token.api-tokens", hint: "tokens-hint", icon: mdiKeyOutline, advanced: true },
     ] },

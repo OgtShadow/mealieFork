@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { DEPARTMENTS } from "./departments.js";
-import { chooseCategory, findDepartment, phraseOf } from "./shoppingCategories.js";
+import { chooseCategory, findDepartment, listProducts, phraseOf } from "./shoppingCategories.js";
 
 /** What people really write on a list. Add an entry here when the app gets one wrong. */
 const POLISH = {
@@ -106,4 +106,13 @@ test("uses the label of the food, then the dictionary, then the label from the s
 
 test("ignores a correction to a category that is gone", () => {
   expect(choose("mleko", [rule("mleko", "removed")])).toBe("dairy");
+});
+
+test("lists each product once, with the correction of exactly this product", () => {
+  const foods = [{ name: "Żurek" }, { name: "Mleko" }];
+  const items = [{ note: "2 l mleka" }, { note: "mleko 3,2%" }, { food: foods[0], note: "duży" }, { note: "500 g" }, {}];
+  const rules = [{ id: "r1", phrase: "mleko" }, { id: "r2", phrase: "łopata" }, { phrase: "mleka" }];
+  expect(listProducts(foods, items, rules, "pl-PL").map(({ name, ruleId }) => [name, ruleId])).toEqual([
+    ["łopata", "r2"], ["mleka", undefined], ["Mleko", "r1"], ["Żurek", undefined],
+  ]);
 });

@@ -1,6 +1,6 @@
 import { Button, Group, Modal, Stack, Text } from "@mantine/core";
 import { useState } from "react";
-import { useCategories } from "../../api/shoppingCategories.js";
+import { useCategories, useOrderCategories } from "../../api/shoppingCategories.js";
 import { useItemActions, useOrderLabels } from "../../api/shopping.js";
 import { t } from "../../i18n/i18n.js";
 import { moveItems } from "../../lib/shoppingItems.js";
@@ -8,16 +8,19 @@ import { ErrorText } from "../../ui/ErrorText.jsx";
 import { OrderList } from "../../ui/OrderList.jsx";
 import { itemText } from "./itemText.js";
 
-/** Sets the order of the labels, as the shelves go in the shop, or of the items under each label. */
+const TITLES = { labels: "shopping-list.reorder-labels", categories: "home.shopping.order-categories", items: "home.shopping.order-items" };
+
+/** Sets the order of the labels or the own categories, as the shelves go in the shop, or of the items under each of them. The categories need no `list`. */
 export function OrderDialog({ list, what, onClose }) {
   return (
     <Modal
       opened={!!what}
       onClose={onClose}
-      title={t(what === "labels" ? "shopping-list.reorder-labels" : "home.shopping.order-items")}
+      title={what ? t(TITLES[what]) : null}
       closeButtonProps={{ "aria-label": t("general.close") }}
     >
       {what === "labels" ? <Labels list={list} onDone={onClose} /> : null}
+      {what === "categories" ? <Categories list={list} onDone={onClose} /> : null}
       {what === "items" ? <Items list={list} onDone={onClose} /> : null}
     </Modal>
   );
@@ -38,6 +41,20 @@ function Labels({ list, onDone }) {
       />
       {save.isError ? <ErrorText>{t("home.shopping.needs-connection")}</ErrorText> : null}
       <SaveButton loading={save.isPending} onClick={() => save.mutate({ id: list.id, settings }, { onSuccess: onDone })} />
+    </Stack>
+  );
+}
+
+function Categories({ list, onDone }) {
+  const { categories } = useCategories(list);
+  const [rows, setRows] = useState(categories);
+  const save = useOrderCategories();
+  return (
+    <Stack gap="md">
+      <Text>{t("home.shopping.order-categories-text")}</Text>
+      <OrderList rows={rows} onMove={ids => setRows(sortBy(rows, ids))} />
+      {save.isError ? <ErrorText>{t("home.shopping.needs-connection")}</ErrorText> : null}
+      <SaveButton loading={save.isPending} onClick={() => save.mutate(rows.map(({ id }) => id), { onSuccess: onDone })} />
     </Stack>
   );
 }

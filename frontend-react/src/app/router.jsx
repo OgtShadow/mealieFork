@@ -5,7 +5,7 @@ import { LoginPage } from "./LoginPage.jsx";
 import { NotFoundPage } from "./NotFoundPage.jsx";
 import {
   loadAdmin, loadCookbooks, loadCreateRecipe, loadFinder, loadOrganizers, loadPlan, loadRecipe, loadRecipes, loadSettings, loadSharedRecipe,
-  loadShopping, loadShoppingIndex, loadTimeline, loadToday,
+  loadShopping, loadShoppingCategories, loadShoppingIndex, loadShoppingProducts, loadTimeline, loadToday,
 } from "./pages.js";
 import { ForgotPasswordPage, ResetPasswordPage } from "./PasswordPages.jsx";
 import { RequireSession } from "./RequireSession.jsx";
@@ -49,6 +49,8 @@ const pages = [
   page("/g/:groupSlug/shared/r/:shareId", loadSharedRecipe, "SharedRecipePage"),
   page("/shopping-lists", loadShoppingIndex, "ShoppingIndexPage"),
   page("/shopping-lists/:listId", loadShopping, "ShoppingPage"),
+  page("/user/shopping-categories", loadShoppingCategories, "CategoriesPage"),
+  page("/user/shopping-products", loadShoppingProducts, "ProductsPage"),
   { path: "/household/mealplan/planner", Component: PlanRedirect },
   { path: "/household/mealplan/planner/edit", Component: PlanRedirect },
   page(PLAN, loadPlan, "PlanPage"),
