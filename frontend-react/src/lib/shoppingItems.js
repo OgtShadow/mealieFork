@@ -25,7 +25,7 @@ export function moveItems(items) {
 }
 
 /** Lower case and without accents, so "zolty" finds "Żółty". */
-const simplify = text => text.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replaceAll("ł", "l");
+export const simplify = text => text.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replaceAll("ł", "l");
 
 /** True when the text has every word that people look for. */
 export function matches(text, search) {

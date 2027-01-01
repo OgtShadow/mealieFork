@@ -1,0 +1,113 @@
+import { DEPARTMENTS } from "./departments.js";
+import { simplify } from "./shoppingItems.js";
+
+/** Amounts say nothing about the product. */
+const UNITS = new Set("kg dag dkg g mg l ml szt sztuk sztuka sztuki opak lb lbs oz pcs x".split(" "));
+/** What comes after these words only describes the product: a knife for butter is not dairy. */
+const LINKS = { pl: "do dla na z ze w we bez od po przy pod".split(" "), en: "for with without in from to".split(" ") };
+/** "jabłkowy" alone is not an apple, it is the taste of something else. */
+const ADJECTIVE = /^ow(?:[yaei]|ego|ej|emu|ym|ymi|ych)$/;
+/** Word endings that change with the case and number. Only endings from the same row belong to one word. */
+const ENDINGS = ["|a|ą|e|ę|i|y|o|u|ów|om|ami|ach|em|owi|ie|ia|ię|ii|s|es", "ka|ki|ke|kę|ką|ko|ku|ek|ków|kom|kami|kach|kiem"].map(row => new Set(row.split("|")));
+
+const readWords = text => (text.normalize("NFC").toLowerCase().match(/[\p{L}\p{M}]+/gu) ?? [])
+  .filter(word => !UNITS.has(word))
+  .map(raw => ({ raw, simple: simplify(raw) }));
+const join = (words, form) => words.map(word => word[form]).join(" ");
+
+/** The product without its amount: "2 kg Ziemniaków" gives "ziemniaków". Use it as the phrase of a rule. */
+export const phraseOf = text => join(readWords(text), "raw");
+
+/** True for two forms of one word, such as "bułka" and "bułek". When unsure it says no. */
+function sameWord({ raw: a, simple }, { raw: b, simple: other }) {
+  if (simple === other) return true;
+  let common = 0;
+  while (common < a.length && a[common] === b[common]) common += 1;
+  // The letter k belongs to both rows of endings, so try one letter less too
+  return [common, common - 1].some(length => length >= 3 && ENDINGS.some(row => row.has(a.slice(length)) && row.has(b.slice(length))));
+}
+
+function fitsPattern({ text, open, named, strict }, { raw, simple }) {
+  const word = strict ? raw : simple;
+  if (!open) return word === text;
+  return word.startsWith(text) && (named || !ADJECTIVE.test(word.slice(text.length)));
+}
+
+/**
+ * Where a phrase is among the words: { size, place, length }, or null. Every word of the phrase must be there, in any order.
+ * The name of a product is before the first link word, so a phrase that is only behind it does not count.
+ */
+function locate(phrase, words, language, fits) {
+  const places = phrase.map(part => words.findIndex(word => fits(part, word)));
+  if (!phrase.length || places.includes(-1)) return null;
+  const link = words.findIndex(({ raw }) => LINKS[language].includes(raw));
+  const first = Math.min(...places);
+  if (link !== -1 && first > link) return null;
+  // The product comes first in Polish ("sok pomarańczowy") and last in English ("orange juice")
+  const place = language === "en" ? words.length - 1 - Math.max(...places) : first;
+  return { size: phrase.length, place, length: phrase.reduce((sum, part) => sum + (part.text ?? part.raw).length, 0) };
+}
+
+/** More words say more about the product, then the word nearest to its name, then the longer one. */
+const compare = (a, b) => b.size - a.size || a.place - b.place || b.length - a.length;
+
+const readPhrases = list => list.split(",").map(phrase => phrase.trim().split(/\s+/).map((word, _, all) => {
+  const [, mark, name, star] = /^(!?)(.*?)(\*?)$/.exec(word);
+  return { text: mark ? name : simplify(name), strict: !!mark, open: !!star, named: all.length > 1 };
+}));
+
+const dictionaries = new Map();
+function readDictionary(language) {
+  if (!dictionaries.has(language)) {
+    dictionaries.set(language, Object.entries(DEPARTMENTS[language]).flatMap(([department, list]) =>
+      readPhrases(list).map(phrase => ({ department, phrase }))));
+  }
+  return dictionaries.get(language);
+}
+
+function searchDictionary(words, language) {
+  return readDictionary(language)
+    .map(({ department, phrase }) => ({ department, ...locate(phrase, words, language, fitsPattern) }))
+    .filter(({ size }) => size)
+    .toSorted(compare)[0];
+}
+
+/** The department of a product: { department, size, place, length }, or undefined when it is not certain. */
+export function findDepartment(text, language) {
+  const words = readWords(text);
+  const own = language === "en" ? "en" : "pl";
+  const found = searchDictionary(words, own);
+  if (found) return found;
+  const other = searchDictionary(words, own === "pl" ? "en" : "pl");
+  // People mix languages, but "pasta do butów" is no pasta: the other language must explain every word
+  return other?.size === words.length ? other : undefined;
+}
+
+/**
+ * The category of a shopping item in the set of one person, or null.
+ * `categories`: [{ id, department, labelId }], `rules`: [{ phrase, categoryId }] made from the corrections of that person.
+ */
+export function chooseCategory(item, { categories, rules }, language) {
+  const text = item.food?.name ?? item.note ?? "";
+  const words = readWords(text);
+  const byId = id => categories.find(category => category.id === id);
+  const byLabel = label => label && categories.find(category => category.labelId === label.id);
+
+  const name = join(words, "simple");
+  const exact = name && rules.find(rule => join(readWords(rule.phrase), "simple") === name);
+  if (exact && byId(exact.categoryId)) return byId(exact.categoryId);
+
+  const guess = findDepartment(text, language);
+  const order = language === "en" ? "en" : "pl";
+  const near = rules
+    .map(rule => ({ category: byId(rule.categoryId), ...locate(readWords(rule.phrase), words, order, sameWord) }))
+    .filter(({ category, size }) => category && size)
+    .toSorted(compare)[0];
+  // A rule for "masło" must not catch "masło orzechowe", which the dictionary knows better
+  if (near && !(guess && (guess.size - near.size || near.place - guess.place) > 0)) return near.category;
+
+  return byLabel(item.food?.label)
+    ?? (guess && categories.find(category => category.department === guess.department))
+    ?? byLabel(item.label)
+    ?? null;
+}
