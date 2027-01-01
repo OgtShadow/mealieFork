@@ -79,3 +79,55 @@ test("a new Mealie starts with the setup", async () => {
   openApp("/");
   expect(await screen.findByRole("heading", { level: 1, name: t("home.setup.title") })).toBeTruthy();
 });
+
+test("changes what the AI service is told, and goes back to Mealie's text", async () => {
+  user = { ...user, canManage: true };
+  const PROMPT = { name: "recipes.build-recipe", isSystem: false, defaultContent: "Make a recipe.", mode: "append", content: "Be short.", defaultChanged: false };
+  sent = [];
+  fakeServer(({ method, url, data }) => {
+    if (url === "/api/users/self") return [200, user];
+    if (method !== "get") {
+      sent.push([method, url, data ? JSON.parse(data) : null]);
+      return [200, {}];
+    }
+    if (url === "/api/groups/self") return [200, { id: "g", name: "Home", preferences: {}, aiProviderSettings: { aiEnabled: false, providers: [] } }];
+    if (url === "/api/groups/ai-providers/prompts") return [200, { globalInstructions: "Use grams.", prompts: [PROMPT] }];
+    return list([]);
+  });
+  openApp("/group");
+
+  const all = await screen.findByRole("textbox", { name: t("home.prompts.all") });
+  expect(all.value).toBe("Use grams.");
+  const form = within(all.closest("form"));
+  await userEvent.type(all, " Be exact.");
+  await userEvent.click(form.getByRole("button", { name: t("general.save") }));
+  await form.findByText(t("home.form.saved"));
+  await userEvent.clear(all);
+  await userEvent.click(form.getByRole("button", { name: t("general.save") }));
+  await waitFor(() => expect(sent).toHaveLength(2));
+
+  const open = () => userEvent.click(screen.getByRole("button", { name: t("home.prompts.edit", { name: t("home.prompts.build") }) }));
+  const choose = async (mode) => {
+    const dialog = within(await screen.findByRole("dialog"));
+    await userEvent.click(dialog.getByRole("combobox", { name: t("home.prompts.mode") }));
+    await userEvent.click(await screen.findByRole("option", { name: t(`home.prompts.${mode}`) }));
+    return dialog;
+  };
+  await open();
+  let dialog = await choose("mode-override");
+  await userEvent.type(dialog.getByRole("textbox", { name: t("home.prompts.override") }), " Now.");
+  await userEvent.click(dialog.getByRole("button", { name: t("general.save") }));
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  await open();
+  dialog = await choose("mode-default");
+  await userEvent.click(dialog.getByRole("button", { name: t("general.save") }));
+  await waitFor(() => expect(sent).toHaveLength(4));
+
+  const url = "/api/groups/ai-providers/prompts";
+  expect(sent).toEqual([
+    ["put", `${url}/global`, { mode: "append", content: "Use grams. Be exact." }],
+    ["delete", `${url}/global`, null],
+    ["put", `${url}/recipes.build-recipe`, { mode: "override", content: "Make a recipe. Now." }],
+    ["delete", `${url}/recipes.build-recipe`, null],
+  ]);
+});

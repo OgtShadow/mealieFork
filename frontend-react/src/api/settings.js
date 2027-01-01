@@ -41,6 +41,12 @@ export const useSaveAiProvider = () => useChange(({ id, ...provider }) => unwrap
 export const useDeleteAiProvider = () => useChange(id => unwrap(api.aiProviders.deleteOne(id)), "group");
 export const useTestAiProvider = () => useMutation({ mutationFn: ({ id, ...provider }) => unwrap(id ? api.aiProviders.testSavedOne(id, provider) : api.aiProviders.testOne(provider)) });
 
+/** The texts that Mealie sends to the AI service, with the changes of the group */
+export const useAiPrompts = () => useQuery({ queryKey: ["ai-prompts"], queryFn: () => unwrap(api.aiProviders.getPrompts()) });
+/** Without a text, or with the mode "default", Mealie's own prompt comes back. The prompt "global" goes with all tasks. */
+export const useSaveAiPrompt = () => useChange(({ name, mode, content }) =>
+  unwrap(mode === "default" || !content ? api.aiProviders.deletePrompt(name) : api.aiProviders.updatePrompt(name, { mode, content })), "ai-prompts");
+
 export const useReports = category =>
   useQuery({
     queryKey: ["reports", category],

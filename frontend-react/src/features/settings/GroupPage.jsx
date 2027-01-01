@@ -6,6 +6,7 @@ import { Allowed } from "../../shared/Allowed.jsx";
 import { groupFields } from "../../shared/preferenceFields.js";
 import { FieldsForm } from "../../ui/FieldsForm.jsx";
 import { PageState } from "../../ui/PageState.jsx";
+import { AiPrompts } from "./AiPrompts.jsx";
 import { AiSettings } from "./AiSettings.jsx";
 import { SettingsLayout } from "../../shared/SettingsLayout.jsx";
 
@@ -20,6 +21,7 @@ export function GroupPage() {
               <Text>{t("home.settings.group-name", { name: group.name })}</Text>
               <FieldsForm guard initial={group.preferences} fields={groupFields()} save={save} />
               <AiSettings settings={group.aiProviderSettings} />
+              <AiPrompts aiEnabled={group.aiProviderSettings.aiEnabled} />
             </>
           )}
         </PageState>
