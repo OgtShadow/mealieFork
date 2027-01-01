@@ -43,3 +43,19 @@
 html {
   scroll-padding-block: var(--size-nav);
 }
+
+/* On paper there is nothing to press. Mantine's own classes would win without !important. */
+@media print {
+  button,
+  form,
+  .mantine-Button-root,
+  [data-portal] {
+    display: none !important;
+  }
+
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+}

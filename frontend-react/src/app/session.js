@@ -2,6 +2,7 @@ import { useSyncExternalStore } from "react";
 import { http } from "../api/http.js";
 import { clearQueues } from "../api/shoppingQueue.js";
 import { nextRefreshDelay, readClaims, readToken, removeToken } from "../lib/token.js";
+import { keepOfflineCopy, restoreOfflineCopy } from "./offlineCopy.js";
 import { queryClient } from "./queryClient.js";
 
 /** A 401 from these paths must not start a refresh, or the refresh would wait for itself. */
@@ -26,6 +27,7 @@ function setToken(next) {
   // The next person on this device must not see the data of the previous one
   queryClient.removeQueries({ predicate: ({ queryKey }) => queryKey[0] !== "app" });
   queryClient.getMutationCache().clear();
+  restoreOfflineCopy(queryClient, getUserId());
   listeners.forEach(notify => notify());
 }
 
@@ -96,6 +98,7 @@ function syncWithCookie() {
 
 /** Call once, before the first render. */
 export function startSession() {
+  keepOfflineCopy(queryClient, getUserId);
   syncWithCookie();
   window.addEventListener("focus", syncWithCookie);
   window.addEventListener("online", syncWithCookie);

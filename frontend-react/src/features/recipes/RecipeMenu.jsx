@@ -40,6 +40,7 @@ export function RecipeMenu({ recipe, scale }) {
           {canEdit ? <Menu.Item component={Link} to={editRecipePath(groupSlug, recipe.slug)}>{t("general.edit")}</Menu.Item> : null}
           <Menu.Item onClick={() => setDialog("copy")}>{t("general.duplicate")}</Menu.Item>
           <Menu.Item onClick={() => pdf.mutate({ url: `/api/recipes/${recipe.slug}/pdf`, name: `${recipe.slug}.pdf` })}>{t("home.recipe.pdf")}</Menu.Item>
+          <Menu.Item onClick={() => window.print()}>{t("general.print")}</Menu.Item>
           {actions.map(item => <Menu.Item key={item.id} onClick={() => action.mutate(item)}>{item.title}</Menu.Item>)}
           {canDelete ? <Menu.Item color="danger" onClick={() => setDialog("delete")}>{t("home.edit.delete")}</Menu.Item> : null}
         </Menu.Dropdown>

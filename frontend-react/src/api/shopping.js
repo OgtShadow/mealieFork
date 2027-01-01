@@ -19,7 +19,6 @@ export const useShoppingLists = () =>
   useQuery({
     queryKey: LISTS,
     queryFn: () => unwrap(shopping.lists.getAll(1, -1, { orderBy: "name", orderDirection: "asc" })),
-    networkMode: "always",
     select: data => data.items,
   });
 

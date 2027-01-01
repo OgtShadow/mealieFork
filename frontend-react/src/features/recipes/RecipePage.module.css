@@ -199,3 +199,46 @@
     grid-column: 2;
   }
 }
+
+@media print {
+  .screenOnly {
+    display: none;
+  }
+
+  .recipe {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+
+  .header {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: var(--space-5);
+    align-items: start;
+  }
+
+  .image {
+    order: 1;
+  }
+
+  .ingredients {
+    columns: 2;
+    column-gap: var(--space-6);
+  }
+
+  .ingredients li {
+    padding-block: var(--space-1);
+  }
+
+  .ingredients li,
+  .step {
+    break-inside: avoid;
+  }
+
+  .step {
+    padding-block: var(--space-1);
+  }
+
+  .extras {
+    grid-column: auto;
+  }
+}

@@ -72,7 +72,7 @@ export function Recipe({ recipe }) {
   return (
     <article className={cooking ? `${classes.recipe} ${classes.cooking}` : classes.recipe}>
       <header className={classes.header}>
-        {cooking ? null : <div className={classes.image}><RecipeImage recipe={recipe} /></div>}
+        {cooking ? null : <div className={recipe.image ? classes.image : `${classes.image} ${classes.screenOnly}`}><RecipeImage recipe={recipe} /></div>}
         <Stack gap="sm" align="flex-start">
           <PageTitle>{recipe.name}</PageTitle>
           {cooking ? null : <Summary recipe={recipe} scale={scale} own={own} />}
@@ -94,7 +94,7 @@ export function Recipe({ recipe }) {
       </Ingredients>
       <Steps steps={recipe.recipeInstructions} ingredients={recipe.recipeIngredient} scale={scale} checks={cooking ? checks : null} />
       <Extras recipe={recipe} cooking={cooking} />
-      {own && !cooking && !recipe.settings?.disableComments ? <Comments recipe={recipe} /> : null}
+      {own && !cooking && !recipe.settings?.disableComments ? <div className={classes.screenOnly}><Comments recipe={recipe} /></div> : null}
     </article>
   );
 }
@@ -119,7 +119,7 @@ function Summary({ recipe, scale, own }) {
       ) : null}
       {/* A shared link opens only this recipe */}
       {shareId ? null : <Organizers groupSlug={groupSlug} recipe={recipe} />}
-      {own ? <Opinion recipe={recipe} /> : null}
+      {own ? <div className={classes.screenOnly}><Opinion recipe={recipe} /></div> : null}
       {own ? <LastMade slug={recipe.slug} /> : null}
     </>
   );
@@ -128,7 +128,7 @@ function Summary({ recipe, scale, own }) {
 /** Only a hint, so the page works without it when it cannot load. */
 function LastMade({ slug }) {
   const { data } = useLastMade(slug);
-  return data ? <Text c="dimmed">{t("home.history.last", { date: formatDate(data) })}</Text> : null;
+  return data ? <Text c="dimmed" className={classes.screenOnly}>{t("home.history.last", { date: formatDate(data) })}</Text> : null;
 }
 
 function Organizers({ groupSlug, recipe }) {
@@ -138,7 +138,7 @@ function Organizers({ groupSlug, recipe }) {
   ];
   if (links.length === 0) return null;
   return (
-    <Group gap="md">
+    <Group gap="md" className={classes.screenOnly}>
       {links.map(({ name, to }) => <Anchor key={to} className={classes.organizer} component={Link} to={to}>{name}</Anchor>)}
     </Group>
   );

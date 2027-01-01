@@ -9,5 +9,4 @@ export const shopping = new ShoppingApi(createRequests({ timeout: 10_000 }));
 export const listOptions = listId => ({
   queryKey: ["shopping", "list", listId],
   queryFn: () => unwrap(shopping.lists.getOne(listId)),
-  networkMode: "always",
 });

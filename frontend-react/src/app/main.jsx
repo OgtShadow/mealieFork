@@ -11,11 +11,13 @@ import { cssVariablesResolver, theme } from "../theme/theme.js";
 import { followThemeColor } from "../theme/themeColor.js";
 import { queryClient } from "./queryClient.js";
 import { createRouter } from "./router.jsx";
+import { startServiceWorker } from "./serviceWorker.js";
 import { startSession } from "./session.js";
 
 await loadMessages();
 startSession();
 followThemeColor();
+void startServiceWorker();
 const router = createRouter();
 
 createRoot(document.getElementById("root")).render(
