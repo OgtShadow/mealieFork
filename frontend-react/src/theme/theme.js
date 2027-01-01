@@ -21,7 +21,7 @@ function variantColorResolver(input) {
 const BUTTON_STYLES = {
   root: { display: "inline-flex", alignItems: "center", justifyContent: "center", height: "auto", minHeight: "var(--size-touch)", paddingBlock: "var(--space-2)" },
   inner: { height: "auto" },
-  label: { height: "auto", whiteSpace: "normal" },
+  label: { height: "auto", whiteSpace: "normal", overflow: "visible" },
 };
 
 const INPUT_STYLES = { input: { minHeight: "var(--size-touch)" } };
@@ -63,7 +63,7 @@ export const theme = createTheme({
     Title: { styles: { root: { overflowWrap: "anywhere", hyphens: "auto" } } },
     Badge: { defaultProps: { variant: "light", size: "lg" } },
     Card: { defaultProps: { radius: "lg", withBorder: true } },
-    Menu: { styles: { item: { minHeight: "var(--size-touch)", fontSize: "var(--text-md)" } } },
+    Menu: { styles: { dropdown: { maxWidth: "calc(100vw - 2 * var(--space-2))" }, item: { minHeight: "var(--size-touch)", fontSize: "var(--text-md)" } } },
     Modal: { defaultProps: { radius: "lg", centered: true }, styles: { close: { width: "var(--size-touch)", height: "var(--size-touch)" } } },
   },
 });
