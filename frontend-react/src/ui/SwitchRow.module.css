@@ -1,0 +1,12 @@
+.root {
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.body {
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.withHint {
+  padding-bottom: var(--space-3);
+}

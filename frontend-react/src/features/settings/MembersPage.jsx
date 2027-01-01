@@ -1,10 +1,11 @@
-import { Switch, Text } from "@mantine/core";
+import { Text } from "@mantine/core";
 import { useMemberRights, useSaveRights } from "../../api/settings.js";
 import { useUser } from "../../api/user.js";
 import { t } from "../../i18n/i18n.js";
 import { Allowed } from "../../shared/Allowed.jsx";
 import { ErrorText } from "../../ui/ErrorText.jsx";
 import { PageState } from "../../ui/PageState.jsx";
+import { SwitchRow } from "../../ui/SwitchRow.jsx";
 import { SettingsLayout } from "../../shared/SettingsLayout.jsx";
 import classes from "../../shared/Settings.module.css";
 
@@ -35,7 +36,7 @@ function Members() {
                 <Text fw="var(--weight-bold)">{member.fullName || member.username}</Text>
                 {/* The server refuses a change of the own rights and of an administrator */}
                 {member.admin ? <Text c="dimmed">{t("home.settings.admin-rights")}</Text> : RIGHTS.map(([right, label]) => (
-                  <Switch key={right} label={t(label)} checked={member[right]} disabled={member.id === ownId || save.isPending} onChange={event => change(member, right, event.currentTarget.checked)} />
+                  <SwitchRow key={right} label={t(label)} checked={member[right]} disabled={member.id === ownId || save.isPending} onChange={value => change(member, right, value)} />
                 ))}
               </li>
             ))}

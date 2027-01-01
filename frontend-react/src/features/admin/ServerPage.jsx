@@ -2,24 +2,21 @@ import { List, Stack, Text } from "@mantine/core";
 import { useServerChecks, useServerInfo, useStatistics, useTestEmail } from "../../api/admin.js";
 import { t } from "../../i18n/i18n.js";
 import { Allowed } from "../../shared/Allowed.jsx";
+import { PageList } from "../../shared/PageList.jsx";
 import classes from "../../shared/Settings.module.css";
-import { LinkList, Section } from "../../shared/SettingsLayout.jsx";
+import { Section } from "../../shared/SettingsLayout.jsx";
+import { ADMIN_PAGES } from "../../shared/settingsPages.js";
 import { FieldsForm } from "../../ui/FieldsForm.jsx";
 import { PageState } from "../../ui/PageState.jsx";
 import { PageTitle } from "../../ui/PageTitle.jsx";
 import { AdminLayout } from "./AdminLayout.jsx";
-
-const PAGES = [
-  ["/admin/manage/users", "user.users"], ["/admin/manage/households", "household.households"], ["/admin/manage/groups", "group.groups"],
-  ["/admin/backups", "home.admin.backups"], ["/admin/maintenance", "home.admin.storage"], ["/admin/site-settings", "home.admin.server"],
-];
 
 export function AdminPage() {
   return (
     <Allowed to="admin">
       <Stack gap="lg" maw="var(--width-text)">
         <PageTitle>{t("home.settings.admin")}</PageTitle>
-        <LinkList links={PAGES.map(([to, name]) => [to, t(name)])} />
+        <PageList pages={ADMIN_PAGES} />
       </Stack>
     </Allowed>
   );

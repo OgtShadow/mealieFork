@@ -22,7 +22,7 @@ function PlanRedirect() {
 const page = (path, load, name) => ({ path, lazy: async () => ({ Component: (await load())[name] }) });
 
 const settings = [
-  ["/user/profile", "SettingsPage"], ["/user/profile/edit", "ProfilePage"], ["/user/profile/api-tokens", "TokensPage"], ["/user/:id/favorites", "FavoritesRedirect"],
+  ["/user/profile", "SettingsPage"], ["/user/profile/edit", "ProfilePage"], ["/user/appearance", "AppearancePage"], ["/user/profile/api-tokens", "TokensPage"], ["/user/:id/favorites", "FavoritesRedirect"],
   ["/household", "HouseholdPage"], ["/household/members", "MembersPage"], ["/household/mealplan/settings", "PlanRulesPage"],
   ["/household/webhooks", "WebhooksPage"], ["/household/notifiers", "NotifiersPage"],
   ["/group", "GroupPage"], ["/group/migrations", "MigrationsPage"], ["/group/reports/:id", "ReportPage"],

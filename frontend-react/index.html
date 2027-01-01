@@ -11,11 +11,12 @@
     <meta name="description" content="Mealie" />
     <meta name="theme-color" />
     <script>
-      // Sets the color scheme before the first paint
+      // Sets the color scheme and the main color before the first paint
       try {
         var scheme = localStorage.getItem("mantine-color-scheme-value");
         if (scheme !== "light" && scheme !== "dark") scheme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
         document.documentElement.setAttribute("data-mantine-color-scheme", scheme);
+        document.documentElement.setAttribute("data-color", localStorage.getItem("mealie.color") || "basil");
       } catch (e) {}
     </script>
   </head>

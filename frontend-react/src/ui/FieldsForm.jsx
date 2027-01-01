@@ -1,9 +1,11 @@
-import { Button, ColorInput, MultiSelect, PasswordInput, Select, Stack, Switch, TagsInput, Text, Textarea, TextInput } from "@mantine/core";
+import { Button, ColorInput, MultiSelect, PasswordInput, Select, Stack, TagsInput, Text, Textarea, TextInput } from "@mantine/core";
 import { useRef, useState } from "react";
 import { locale, t } from "../i18n/i18n.js";
 import { formatNumber } from "../lib/quantity.js";
 import { parseQuantity } from "../lib/shoppingItems.js";
 import { ErrorText } from "./ErrorText.jsx";
+import classes from "./FieldsForm.module.css";
+import { SwitchRow } from "./SwitchRow.jsx";
 import { useUnsaved } from "./unsaved.js";
 
 const INPUTS = { text: TextInput, email: TextInput, url: TextInput, time: TextInput, date: TextInput, number: TextInput, textarea: Textarea, password: PasswordInput, color: ColorInput };
@@ -89,7 +91,7 @@ export function FieldsForm({ fields, initial, save, submit = t("general.save"), 
         ))}
         {save.isError ? <ErrorText>{(typeof error === "function" ? error(save.error) : error) ?? t("home.recipe.save-failed")}</ErrorText> : null}
         <Text role="status">{save.isSuccess && !dirty && !onSaved ? done : null}</Text>
-        <Button type="submit" variant={submitVariant} loading={save.isPending}>{submit}</Button>
+        <Button type="submit" className={classes.submit} variant={submitVariant} loading={save.isPending}>{submit}</Button>
         {actions?.({ ...initial, ...values })}
       </Stack>
     </form>
@@ -100,7 +102,7 @@ function Field({ field, value, error, onChange }) {
   const { type = "text", label, hint, options, disabled, autoComplete, placeholder, render } = field;
   if (render) return render({ value, onChange });
   if (type === "switch") {
-    return <Switch label={label} description={hint} checked={value} disabled={disabled} onChange={event => onChange(event.currentTarget.checked)} />;
+    return <SwitchRow label={label} description={hint} checked={value} disabled={disabled} onChange={onChange} />;
   }
   const shared = { label, description: hint, disabled, error, placeholder };
   if (LISTS[type]) {

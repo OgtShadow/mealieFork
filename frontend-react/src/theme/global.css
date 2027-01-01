@@ -26,6 +26,12 @@
   background-color: var(--color-surface-hover);
 }
 
+/* A switch that is off must be visible too */
+.mantine-Switch-input:not(:checked, :disabled) + .mantine-Switch-track {
+  border-color: var(--color-border-strong);
+  background-color: var(--color-border-strong);
+}
+
 .mantine-Badge-root {
   text-transform: none;
 }

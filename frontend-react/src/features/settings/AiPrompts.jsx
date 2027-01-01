@@ -2,7 +2,7 @@ import { Alert, Badge, Button, Group, Modal, Stack, Text, Textarea } from "@mant
 import { useState } from "react";
 import { useAiPrompts, useSaveAiPrompt } from "../../api/settings.js";
 import { t } from "../../i18n/i18n.js";
-import classes from "../../shared/Settings.module.css";
+import { OpenList } from "../../shared/PageList.jsx";
 import { Section } from "../../shared/SettingsLayout.jsx";
 import { FieldsForm } from "../../ui/FieldsForm.jsx";
 import { PageState } from "../../ui/PageState.jsx";
@@ -54,19 +54,20 @@ function Tasks({ prompts }) {
   const close = () => setEditedName(null);
   return (
     <>
-      <ul className={classes.rows}>
-        {prompts.map(prompt => (
-          <li key={prompt.name} className={classes.row}>
-            <Stack gap="xs" flex="1 1 14rem" align="flex-start">
-              <strong>{nameOf(prompt)}</strong>
-              <Text c="dimmed">{hintOf(prompt)}</Text>
-              {prompt.mode ? <Badge>{t(prompt.mode === "override" ? "home.prompts.replaced" : "home.prompts.added")}</Badge> : null}
-              {prompt.defaultChanged ? <Text c="warning">{t("home.prompts.changed-short")}</Text> : null}
-            </Stack>
-            <Button variant="outline" aria-label={t("home.prompts.edit", { name: nameOf(prompt) })} onClick={() => setEditedName(prompt.name)}>{t("general.edit")}</Button>
-          </li>
-        ))}
-      </ul>
+      <OpenList
+        items={prompts.map(prompt => ({
+          key: prompt.name,
+          name: nameOf(prompt),
+          hint: hintOf(prompt),
+          onOpen: () => setEditedName(prompt.name),
+          mark: (
+            <>
+              {prompt.mode ? <Badge component="span">{t(prompt.mode === "override" ? "home.prompts.replaced" : "home.prompts.added")}</Badge> : null}
+              {prompt.defaultChanged ? <Text span c="warning">{t("home.prompts.changed-short")}</Text> : null}
+            </>
+          ),
+        }))}
+      />
       {/* A tap next to the window must not lose a long text */}
       <Modal opened={!!edited} onClose={close} closeOnClickOutside={false} size="lg" title={edited ? nameOf(edited) : ""} closeButtonProps={{ "aria-label": t("general.close") }}>
         {edited ? <PromptForm prompt={edited} onSaved={close} /> : null}

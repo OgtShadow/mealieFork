@@ -24,3 +24,101 @@
   gap: var(--space-2) var(--space-4);
   overflow-wrap: anywhere;
 }
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--size-touch);
+}
+
+/* sm in theme.js */
+@media (min-width: 40em) {
+  .content > button,
+  .section > button {
+    align-self: flex-start;
+  }
+}
+
+.section {
+  padding-top: var(--space-5);
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+/* The list of all settings: groups next to each other when there is room */
+.groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
+  align-items: start;
+  gap: var(--space-5);
+}
+
+.groupTitle {
+  margin-bottom: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--text-md);
+}
+
+.content {
+  min-width: 0;
+  max-width: var(--width-text);
+}
+
+.nav {
+  display: none;
+}
+
+/* md in theme.js */
+@media (min-width: 60em) {
+  .layout {
+    display: grid;
+    grid-template-columns: 17rem minmax(0, 1fr);
+    gap: var(--space-7);
+    padding-top: var(--space-4);
+  }
+
+  .nav {
+    display: grid;
+    align-content: start;
+    gap: var(--space-4);
+  }
+
+  .back {
+    display: none;
+  }
+}
+
+.navTitle {
+  margin: 0;
+  padding-inline: var(--space-3);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+}
+
+.navLink {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--size-touch);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.navLink:hover {
+  background: var(--color-surface-hover);
+}
+
+.navLink[aria-current="page"] {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-weight: var(--weight-bold);
+}
+
+@media print {
+  .nav {
+    display: none;
+  }
+}

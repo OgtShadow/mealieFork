@@ -1,4 +1,5 @@
 // One file for all settings: the pages are small, and people go from one to another
+export { AppearancePage } from "./AppearancePage.jsx";
 export { DataPage } from "./DataPage.jsx";
 export { FavoritesRedirect } from "./FavoritesRedirect.jsx";
 export { GroupPage } from "./GroupPage.jsx";

@@ -116,6 +116,9 @@ Zasady:
 - Gdy brakuje tokenu, dodaj go do `tokens.css` w obu trybach, a do sprawdzanych par w skrypcie dopisz jego kontrast.
   Nie twórz tokenu dla jednego miejsca.
 - Tryb ciemny wynika z tokenów. Jeśli piszesz osobną regułę dla trybu ciemnego, najpewniej brakuje tokenu.
+- Kolor główny wybiera użytkownik w „Wygląd” (`theme/color.js`): bazylia, śliwka, pomarańczowy albo błękitny. Każdy ma w
+  `tokens.css` własny blok `[data-color]` dla obu trybów. Nowy kolor dopisz tam, do `COLORS` i do obu plików tekstów.
+  Skrypt sprawdza kontrast każdego z nich.
 - Nie używaj odcieni Mantine (`blue.6`, `c="gray"`, `--mantine-color-*`). Z nazw kolorów dozwolone są `brand`,
   `danger`, `success`, `warning`, `info` i `dimmed`.
 - Kolor etykiety zakupów ustawia użytkownik, więc to dane, a nie styl. Tekst na nim dobieraj według jasności tła.
@@ -136,6 +139,8 @@ roli ani brzydkiego układu, więc ekran i tak trzeba obejrzeć. Linię z uzasad
 - Jeden główny przycisk (wypełniony) na ekran. Pozostałe: `light`, `outline` lub `subtle`.
 - Usuwanie jest w kolorze `danger` i zawsze z potwierdzeniem albo możliwością cofnięcia.
 - Karty tylko dla rzeczy, które się otwiera lub przesuwa. Zwykłe sekcje oddziela odstęp i nagłówek.
+- Strona ustawień to `SettingsLayout` z częściami `Section`. Nową dopisz do `shared/settingsPages.js`: stamtąd bierze ją
+  lista ustawień i menu z boku. Listy rzeczy do otwarcia to `PageList` i `OpenList`, a przełącznik to `SwitchRow`.
 - Cienie tylko pod menu i oknami. Animacja tylko wtedy, gdy pokazuje zmianę stanu.
 - Zdjęcie potrawy ma stałe proporcje i miejsce zastępcze w `--color-primary-soft`, żeby układ nie skakał.
 - Tryb gotowania: tekst co najmniej `--text-lg`, ekran nie gaśnie, a kroki odhacza się dużym polem.

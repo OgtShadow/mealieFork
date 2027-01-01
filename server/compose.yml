@@ -1,0 +1,31 @@
+# Mealie on the home server. Settings are in .env, see README.md.
+name: mealie-home
+
+services:
+  mealie:
+    image: mealie-home:${MEALIE_TAG:-latest}
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      target: production
+      args:
+        COMMIT: ${COMMIT:-unknown}
+    restart: unless-stopped
+    ports:
+      - "${MEALIE_PORT:-9000}:9000"
+    volumes:
+      - data:/app/data
+    environment:
+      BASE_URL: ${BASE_URL:?Copy .env.example to .env and set BASE_URL}
+      TZ: ${TZ:-Europe/Warsaw}
+      ALLOW_SIGNUP: "false"
+    healthcheck:
+      start_period: 2m
+      start_interval: 2s
+    logging:
+      options:
+        max-size: 10m
+        max-file: "3"
+
+volumes:
+  data:

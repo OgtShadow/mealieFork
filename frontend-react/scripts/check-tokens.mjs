@@ -8,12 +8,25 @@ const TOKENS = join(SRC, "theme", "tokens.css");
 const problems = [];
 
 const css = readFileSync(TOKENS, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+const DARK = "[data-mantine-color-scheme=\"dark\"]";
 const readBlock = (start) => {
-  const from = css.indexOf("{", css.indexOf(start)) + 1;
+  const at = css.startsWith(start) ? 0 : css.indexOf(`\n${start}`);
+  if (at < 0) throw new Error(`tokens.css has no ${start}`);
+  const from = css.indexOf("{", at) + 1;
   return Object.fromEntries([...css.slice(from, css.indexOf("}", from)).matchAll(/(--[\w-]+):\s*([^;]+);/g)].map(m => [m[1], m[2].trim()]));
 };
-const light = readBlock(":root {");
-const dark = readBlock("[data-mantine-color-scheme=\"dark\"] {");
+const light = readBlock(":root,");
+const dark = readBlock(`${DARK},`);
+const modes = [["light", light], ["dark", dark]];
+for (const color of new Set([...css.matchAll(/\n\[data-color="([\w-]+)"\] \{/g)].map(([, name]) => name).filter(name => name !== "basil"))) {
+  const own = readBlock(`[data-color="${color}"] {`);
+  const ownDark = readBlock(`${DARK}[data-color="${color}"],`);
+  for (const name of Object.keys({ ...own, ...ownDark })) {
+    if (!own[name] || !ownDark[name]) problems.push(`${color}: ${name} must be in both modes`);
+    if (!light[name]) problems.push(`${color}: unknown token ${name}`);
+  }
+  modes.push([`${color} light`, { ...light, ...own }], [`${color} dark`, { ...dark, ...ownDark }]);
+}
 
 // 1. Every color has a value in both modes, and dark mode adds no names of its own.
 for (const name of Object.keys(light)) {
@@ -45,7 +58,7 @@ const PAIRS = [
   ["border-strong", "surface", 3], ["border-strong", "bg", 3],
   ["focus", "bg", 3], ["focus", "surface", 3],
 ];
-for (const [mode, tokens] of [["light", light], ["dark", dark]]) {
+for (const [mode, tokens] of modes) {
   for (const [front, back, min] of PAIRS) {
     const [a, b] = [tokens[`--color-${front}`], tokens[`--color-${back}`]];
     if (![a, b].every(value => /^#[0-9a-f]{6}$/i.test(value ?? ""))) {
@@ -72,5 +85,5 @@ for (const file of files(SRC).filter(f => /\.(css|jsx?)$/.test(f) && f !== TOKEN
   });
 }
 
-console.log(problems.length ? problems.join("\n") : `OK: ${Object.keys(light).length} tokens`);
+console.log(problems.length ? problems.join("\n") : `OK: ${Object.keys(light).length} tokens, ${modes.length / 2} colors`);
 process.exitCode = problems.length ? 1 : 0;

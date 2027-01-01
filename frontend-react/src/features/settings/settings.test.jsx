@@ -106,7 +106,7 @@ test("changes what the AI service is told, and goes back to Mealie's text", asyn
   await userEvent.click(form.getByRole("button", { name: t("general.save") }));
   await waitFor(() => expect(sent).toHaveLength(2));
 
-  const open = () => userEvent.click(screen.getByRole("button", { name: t("home.prompts.edit", { name: t("home.prompts.build") }) }));
+  const open = () => userEvent.click(screen.getByRole("button", { name: new RegExp(`^${t("home.prompts.build")}`) }));
   const choose = async (mode) => {
     const dialog = within(await screen.findByRole("dialog"));
     await userEvent.click(dialog.getByRole("combobox", { name: t("home.prompts.mode") }));
@@ -130,4 +130,27 @@ test("changes what the AI service is told, and goes back to Mealie's text", asyn
     ["put", `${url}/recipes.build-recipe`, { mode: "override", content: "Make a recipe. Now." }],
     ["delete", `${url}/recipes.build-recipe`, null],
   ]);
+});
+
+test("shows only the settings that a person can use", async () => {
+  openApp("/user/profile");
+  const link = name => screen.queryByRole("link", { name: new RegExp(`^${t(name)}`) });
+  expect(await screen.findByRole("link", { name: new RegExp(`^${t("home.settings.appearance")}`) })).toBeTruthy();
+  expect(link("home.settings.plan-rules")).toBeTruthy();
+  expect(link("home.settings.household")).toBeNull();
+  expect(link("home.settings.admin")).toBeNull();
+  // Needs the advanced options
+  expect(link("settings.token.api-tokens")).toBeNull();
+});
+
+test("changes the main color and remembers it on the device", async () => {
+  openApp("/user/appearance");
+  const radio = async name => screen.findByRole("radio", { name: t(`home.settings.color-${name}`) });
+  expect((await radio("basil")).getAttribute("aria-checked")).toBe("true");
+  await userEvent.click(await radio("plum"));
+  expect((await radio("plum")).getAttribute("aria-checked")).toBe("true");
+  expect(document.documentElement.getAttribute("data-color")).toBe("plum");
+  expect(localStorage.getItem("mealie.color")).toBe("plum");
+  localStorage.removeItem("mealie.color");
+  document.documentElement.removeAttribute("data-color");
 });
