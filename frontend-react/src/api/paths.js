@@ -8,6 +8,15 @@ export function plannedRecipePath(groupSlug, { recipe, recipeScale = 1 }, cook =
 
 export const sharedRecipePath = (groupSlug, shareId) => `/g/${groupSlug}/shared/r/${shareId}`;
 
+/** Opens the form of a recipe, with `parse` also splits its plain ingredients */
+export const editRecipePath = (groupSlug, slug, parse = false) => `${recipePath(groupSlug, slug)}?edit=true${parse ? "&parse=true" : ""}`;
+
+/** A way to add a recipe: "url", "html", "ai", "bulk", "zip" or "new" */
+export const createRecipePath = (groupSlug, way) => `/g/${groupSlug}/r/create/${way}`;
+
+export const recipeAssetUrl = (recipe, fileName) =>
+  `${import.meta.env.BASE_URL}api/media/recipes/${recipe.id}/assets/${encodeURIComponent(fileName)}`;
+
 export const listPath = listId => `/shopping-lists/${listId}`;
 
 /** The list of recipes, for example with { tags: "id" } */

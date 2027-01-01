@@ -3,7 +3,7 @@ import { AppShell } from "./AppShell.jsx";
 import { HomeRedirect } from "./HomeRedirect.jsx";
 import { LoginPage } from "./LoginPage.jsx";
 import { NotFoundPage } from "./NotFoundPage.jsx";
-import { loadPlan, loadRecipe, loadRecipes, loadSharedRecipe, loadShopping, loadShoppingIndex, loadToday } from "./pages.js";
+import { loadCreateRecipe, loadPlan, loadRecipe, loadRecipes, loadSharedRecipe, loadShopping, loadShoppingIndex, loadToday } from "./pages.js";
 import { RequireSession } from "./RequireSession.jsx";
 import { RouteError } from "./RouteError.jsx";
 
@@ -16,6 +16,7 @@ function PlanRedirect() {
 
 const pages = [
   { path: "/g/:groupSlug", lazy: async () => ({ Component: (await loadRecipes()).RecipesPage }) },
+  { path: "/g/:groupSlug/r/create/:way?", lazy: async () => ({ Component: (await loadCreateRecipe()).CreatePage }) },
   { path: "/g/:groupSlug/r/:slug", lazy: async () => ({ Component: (await loadRecipe()).RecipePage }) },
   { path: "/g/:groupSlug/shared/r/:shareId", lazy: async () => ({ Component: (await loadSharedRecipe()).SharedRecipePage }) },
   { path: "/shopping-lists", lazy: async () => ({ Component: (await loadShoppingIndex()).ShoppingIndexPage }) },

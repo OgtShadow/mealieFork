@@ -1,6 +1,7 @@
 // One loader per page, shared by the router and by preloading in the navigation.
 export const loadRecipes = () => import("../features/recipes/RecipesPage.jsx");
 export const loadRecipe = () => import("../features/recipes/RecipePage.jsx");
+export const loadCreateRecipe = () => import("../features/recipes/create/CreatePage.jsx");
 export const loadSharedRecipe = () => import("../features/recipes/SharedRecipePage.jsx");
 export const loadShopping = () => import("../features/shopping/ShoppingPage.jsx");
 export const loadShoppingIndex = () => import("../features/shopping/ShoppingIndexPage.jsx");

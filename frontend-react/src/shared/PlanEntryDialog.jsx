@@ -1,10 +1,8 @@
 import { Button, Group, Modal, SegmentedControl, Select, Stack, Switch, Text, Textarea, TextInput } from "@mantine/core";
-import { useDebouncedValue } from "@mantine/hooks";
 import { useState } from "react";
 import { Link } from "react-router";
 import { useHousehold } from "../api/household.js";
 import { useRandomEntry, useSaveEntry } from "../api/mealplan.js";
-import { useRecipes } from "../api/recipes.js";
 import { formatDay, formatDays, formatWeekday, locale, t } from "../i18n/i18n.js";
 import { isDay, nextDays, weekStart } from "../lib/days.js";
 import { dayPlace, ENTRY_TYPES, weekPlace } from "../lib/mealPlan.js";
@@ -12,6 +10,7 @@ import { formatNumber } from "../lib/quantity.js";
 import { parseQuantity } from "../lib/shoppingItems.js";
 import { ErrorText } from "../ui/ErrorText.jsx";
 import { PageState } from "../ui/PageState.jsx";
+import { RecipeSelect } from "./RecipeSelect.jsx";
 
 const LAST_TYPE = "mealie.plan.type";
 
@@ -121,7 +120,7 @@ function EntryForm({ entry, fixedRecipe, startScale, startPlace, firstDay, onClo
         )}
         {withRecipe ? (
           <>
-            {fixedRecipe ? null : <RecipeSelect value={recipe} onChange={chooseRecipe} error={show("recipe")} />}
+            {fixedRecipe ? null : <RecipeSelect value={recipe} onChange={chooseRecipe} error={show("recipe")} data-autofocus />}
             <TextInput
               label={t(recipe?.recipeServings ? "home.plan.servings" : "home.plan.batches")}
               inputMode="decimal"
@@ -169,31 +168,3 @@ function EntryForm({ entry, fixedRecipe, startScale, startPlace, firstDay, onClo
 
 export const RandomError = ({ error }) =>
   <ErrorText>{t(error.response?.status === 404 ? "home.plan.no-match" : "home.recipe.save-failed")}</ErrorText>;
-
-/** Finds a recipe by its name on the server, because there can be thousands of them. */
-function RecipeSelect({ value, onChange, error }) {
-  const [search, setSearch] = useState(value?.name ?? "");
-  const [phrase] = useDebouncedValue(search.trim(), 300);
-  // The field shows the chosen name, which is not a search
-  const wanted = phrase === value?.name ? "" : phrase;
-  const query = useRecipes(wanted ? { search: wanted } : { orderBy: "name", orderDirection: "asc" });
-  const found = query.data?.pages.flatMap(page => page.items) ?? [];
-  const recipes = value && !found.some(({ id }) => id === value.id) ? [value, ...found] : found;
-  return (
-    <Select
-      label={t("general.recipe")}
-      placeholder={t("home.plan.find-recipe")}
-      data={recipes.map(({ id, name }) => ({ value: id, label: name }))}
-      value={value?.id ?? null}
-      onChange={id => onChange(recipes.find(recipe => recipe.id === id) ?? null)}
-      searchable
-      searchValue={search}
-      onSearchChange={setSearch}
-      // The server has already chosen the matching ones
-      filter={({ options }) => options.filter(option => option.value !== value?.id || !wanted)}
-      nothingFoundMessage={t(query.isError ? "home.error-title" : query.isFetching ? "home.loading" : "home.plan.no-recipes")}
-      error={error}
-      data-autofocus
-    />
-  );
-}

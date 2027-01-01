@@ -9,8 +9,8 @@ Ten skill opisuje, jak pisać kod w `frontend-react/`. Kolejność prac i decyzj
 `dev/plans/` (plik `FRONTEND_PLAN`). Gdy kod i skill się różnią, ustal, co jest prawdą, i popraw jedno z nich.
 
 **Stan:** działają logowanie hasłem, sesja, klient API, przepisy (lista z filtrami, widok, gotowanie, udostępnianie,
-przeglądanie bez konta), zakupy z kolejką zmian, plan posiłków i „Dziś”. Nie ma jeszcze OIDC, edycji
-przepisów, uprawnień, uruchamiania aplikacji bez sieci (PWA) ani Playwright; te części opisują ustalenia dla przyszłego kodu.
+przeglądanie bez konta, edycja, dodawanie i import), zakupy z kolejką zmian, plan posiłków i „Dziś”. Nie ma jeszcze OIDC, stron
+ustawień i administracji, uruchamiania aplikacji bez sieci (PWA) ani Playwright; te części opisują ustalenia dla przyszłego kodu.
 
 Uruchamianie w `frontend-react/`: `pnpm install`, potem `pnpm dev` (port 3001), `pnpm lint`, `pnpm test`,
 `pnpm build`. Node według `mise.toml`, co najmniej 22.22.2. `pnpm dev` przekazuje `/api` do `http://localhost:9000`
@@ -82,6 +82,7 @@ Kolejność na pasku jest stała: **Przepisy, Zakupy, Plan, Dziś**. Panelem gł
   są takie jak w starych linkach; opisuje je `lib/recipeFilters.js`. Sortowanie pamięta urządzenie.
 - Bez konta działają tylko udostępniony przepis oraz lista i przepisy grupy publicznej (`app/GuestAccess.jsx`).
 - Adresy `/r/create/url` i skróty z `mealie/routes/spa/manifest.py` otwiera system telefonu. Muszą działać.
+- `?edit=true` i `?parse=true` na adresie przepisu otwierają edycję, tak jak w starych linkach.
 - Strony ładuj przez `lazy`. Aplikacja musi działać też pod ścieżką inną niż `/` (`SUB_PATH`).
 
 ## 4. Tokeny i styl
@@ -157,7 +158,9 @@ frontend-react/src/
 - Gotowe w `ui/`: `PageTitle` (nagłówek strony i tytuł karty przeglądarki), `PageState` (ładowanie, błąd, brak
   dostępu), `Message` (pusty stan), `ErrorText` (błąd przy akcji), `ConfirmDialog` (pytanie przed
   usunięciem), `CopyButton` (kopiowanie, także bez https), `OrderList` (ustawianie kolejności), `Icon`. Powiadomienia dodaj tu przy pierwszym ekranie, który ich potrzebuje.
-- Gotowe w `shared/`: `RecipeGrid`, `RecipeImage`, `RecipeMeta`, `Days` i `DayRow` (dni planu), `PlanEntryDialog`
+- Edycja przepisu trzyma formularz jako teksty i nazwy (`lib/recipeDraft.js`). Nowe produkty, jednostki i tagi powstają
+  dopiero przy zapisie, a prawa do edycji podaje `useRecipeRights` z `api/recipeEdit.js`.
+- Gotowe w `shared/`: `RecipeSelect`, `RecipeGrid`, `RecipeImage`, `RecipeMeta`, `Days` i `DayRow` (dni planu), `PlanEntryDialog`
   (dodawanie i zmiana posiłku), `AddRecipesDialog` (dodawanie do listy zakupów), `ListSelect`, `SafeMarkdown` i `SafeInlineMarkdown`.
 - Strony dopisuj do `pages` w `app/router.jsx`: awaria jednej nie zabiera wtedy nawigacji. Test całej aplikacji
   zaczynaj od `openApp()` z `test/app.jsx` i `fakeServer()` z `test/server.js`.

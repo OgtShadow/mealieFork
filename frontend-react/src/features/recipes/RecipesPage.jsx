@@ -1,9 +1,11 @@
 import { Button, Group, Skeleton, Stack, Text, TextInput } from "@mantine/core";
 import { useDebouncedValue, useDisclosure, useLocalStorage } from "@mantine/hooks";
-import { mdiMagnify, mdiTune } from "@mdi/js";
+import { mdiMagnify, mdiPlus, mdiTune } from "@mdi/js";
 import { useState } from "react";
-import { useSearchParams } from "react-router";
+import { Link, useSearchParams } from "react-router";
+import { createRecipePath } from "../../api/paths.js";
 import { useFilterOptions, useRecipes } from "../../api/recipes.js";
+import { useSource } from "../../api/source.js";
 import { useUser } from "../../api/user.js";
 import { t } from "../../i18n/i18n.js";
 import { changeFilters, countFilters, readFilters, toQuery } from "../../lib/recipeFilters.js";
@@ -27,6 +29,7 @@ export function RecipesPage() {
   const [seed] = useState(() => String(Math.random()));
   const [filtersOpen, { toggle: toggleFilters }] = useDisclosure(false);
   const userId = useUser()?.id;
+  const { own, groupSlug } = useSource();
   const search = params.get("search") ?? "";
   const [phrase] = useDebouncedValue(search.trim(), 300);
   const filters = readFilters(params);
@@ -37,7 +40,10 @@ export function RecipesPage() {
 
   return (
     <Stack gap="lg">
-      <PageTitle>{t("home.nav.recipes")}</PageTitle>
+      <Group justify="space-between" gap="sm">
+        <PageTitle>{t("home.nav.recipes")}</PageTitle>
+        {own ? <Button component={Link} to={createRecipePath(groupSlug, "url")} leftSection={<Icon path={mdiPlus} />}>{t("home.import.add")}</Button> : null}
+      </Group>
       <Group gap="sm" align="flex-end">
         <TextInput
           type="search"
@@ -65,19 +71,19 @@ export function RecipesPage() {
               </Button>
             ) : null}
           </>
-        ) : <NoRecipes filtered={!!phrase || active > 0} onReset={() => setParams({}, { replace: true })} />}
+        ) : <NoRecipes own={own} filtered={!!phrase || active > 0} onReset={() => setParams({}, { replace: true })} />}
       </PageState>
     </Stack>
   );
 }
 
-function NoRecipes({ filtered, onReset }) {
-  if (!filtered) return <Message title={t("home.recipes.empty")} />;
+function NoRecipes({ own, filtered, onReset }) {
+  if (!filtered) return <Message title={t("home.recipes.empty")} text={own ? t("home.import.first") : null} />;
   return (
     <Message
       title={t("home.recipes.none-title")}
       text={t("home.recipes.none-text")}
-      action={<Button onClick={onReset}>{t("home.recipes.show-all")}</Button>}
+      action={<Button variant="outline" onClick={onReset}>{t("home.recipes.show-all")}</Button>}
     />
   );
 }

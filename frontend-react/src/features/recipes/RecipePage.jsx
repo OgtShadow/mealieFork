@@ -1,6 +1,6 @@
 import { Anchor, Button, Group, Stack } from "@mantine/core";
 import { useSessionStorage } from "@mantine/hooks";
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
 import { recipesPath } from "../../api/paths.js";
 import { useRecipe } from "../../api/recipes.js";
@@ -18,17 +18,25 @@ import { Amount } from "./Amount.jsx";
 import { Extras } from "./Extras.jsx";
 import { Ingredients } from "./Ingredients.jsx";
 import { Opinion } from "./Opinion.jsx";
+import { RecipeMenu } from "./RecipeMenu.jsx";
 import classes from "./RecipePage.module.css";
 import { ShareButton } from "./ShareButton.jsx";
 import { Steps } from "./Steps.jsx";
 import { useWakeLock } from "./useWakeLock.js";
 
+// Most visits only read a recipe
+const RecipeEditor = lazy(async () => ({ default: (await import("./editor/RecipeEditor.jsx")).RecipeEditor }));
+
 export function RecipePage() {
   const { slug } = useParams();
+  const { own } = useSource();
+  const [params] = useSearchParams();
+  // Links from the old frontend use ?edit=true and ?parse=true
+  const editing = own && (params.get("edit") === "true" || params.get("parse") === "true");
   return (
     <PageState query={useRecipe(slug)}>
       {recipe => recipe
-        ? <Recipe key={slug} recipe={recipe} />
+        ? editing ? <Suspense><RecipeEditor key={slug} recipe={recipe} /></Suspense> : <Recipe key={slug} recipe={recipe} />
         : <Message title={t("home.recipe.missing")} action={<Button component={Link} to="/">{t("home.nav.recipes")}</Button>} />}
     </PageState>
   );
@@ -74,6 +82,7 @@ export function Recipe({ recipe }) {
             {own && !cooking ? <AddToShopping key={scale} recipe={recipe} scale={scale} /> : null}
             {own && !cooking ? <AddToPlan recipe={recipe} scale={scale} /> : null}
             {own && !cooking ? <ShareButton recipe={recipe} /> : null}
+            {own && !cooking ? <RecipeMenu recipe={recipe} /> : null}
           </Group>
         </Stack>
       </header>
