@@ -17,5 +17,5 @@ echo "Dotychczasowe dane są w $before"
 
 on_data find /app/data -mindepth 1 -delete
 on_data tar -C /app/data -xzf - < "$archive"
-docker compose up -d --wait
+docker compose up -d --wait mealie
 echo "Przywrócono kopię."

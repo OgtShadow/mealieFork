@@ -1,0 +1,10 @@
+# Lets the model use an NVIDIA card. Needs the NVIDIA Container Toolkit on the server.
+services:
+  ai:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]

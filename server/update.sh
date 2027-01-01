@@ -20,7 +20,9 @@ main() {
   docker tag mealie-home:latest mealie-home:previous
   docker tag mealie-home:next mealie-home:latest
   docker image rm mealie-home:next > /dev/null
-  docker compose up -d --wait
+  # Mealie first: it must not wait for the model, which can still download
+  docker compose up -d --wait mealie
+  docker compose up -d
   echo "Zaktualizowano. Gdyby coś nie działało, zobacz „Powrót do poprzedniej wersji” w README.md."
 }
 main "$@"; exit

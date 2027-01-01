@@ -1,0 +1,27 @@
+# A model for the AI functions of Mealie that runs at home. Turn it on in .env, see "Model AI w domu" in README.md.
+services:
+  ai:
+    image: ollama/ollama:0.40.26
+    restart: unless-stopped
+    volumes:
+      - ai:/root/.ollama
+      - ./ai.sh:/ai.sh:ro
+    entrypoint: ["/bin/bash", "/ai.sh"]
+    environment:
+      AI_MODEL: ${AI_MODEL:?Set AI_MODEL in .env}
+      # Free the memory when nobody asks for some time
+      OLLAMA_KEEP_ALIVE: 10m
+    # No ports: only Mealie can reach it, at http://ai:11434/v1
+    healthcheck:
+      test: ["CMD-SHELL", "ollama show \"$$AI_MODEL\" > /dev/null"]
+      interval: 30s
+      # The first start downloads the model
+      start_period: 60m
+      start_interval: 5s
+    logging:
+      options:
+        max-size: 10m
+        max-file: "3"
+
+volumes:
+  ai:

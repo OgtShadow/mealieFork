@@ -20,6 +20,45 @@ Z zaznaczonym „Zapamiętaj mnie” urządzenie jest zalogowane aż do wylogowa
 otwierania aplikacji. Zgubiony telefon wylogujesz zmianą hasła w Mealie: kończy ona sesje tej osoby na wszystkich
 urządzeniach.
 
+## Model AI w domu
+
+Funkcje AI w Mealie mogą korzystać z modelu, który działa na tym serwerze. Treści nie wychodzą wtedy z domu i nie ma
+opłat. To dodatek: bez niego Mealie działa normalnie, a zamiast niego możesz wpisać w Mealie dowolną usługę zgodną
+z OpenAI.
+
+| Model | Dla kogo | Miejsce na dysku | Jeden produkt z listy |
+| --- | --- | --- | --- |
+| `gemma4:12b` | serwer z kartą NVIDIA, co najmniej 12 GB pamięci | 7,4 GB | ok. 0,4 s |
+| `gemma4:e4b` | karta z 8 GB pamięci albo sam procesor i 8 GB wolnej pamięci RAM | 6,6 GB | ok. 0,2 s z kartą, ok. 10 s bez karty |
+
+Czasy zmierzono na karcie RTX 5060 Ti i procesorze z 20 wątkami. Słabszy sprzęt będzie wolniejszy. Większy model
+lepiej zna rzadkie polskie nazwy. Sam program Ollama zajmuje na dysku dodatkowo około 9 GB.
+
+1. Jeśli serwer ma kartę NVIDIA, zainstaluj sterownik i
+   [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html).
+2. W `.env` odkomentuj `COMPOSE_FILE` (wiersz z `compose.gpu.yml` tylko dla karty), `COMPOSE_PATH_SEPARATOR`
+   i `AI_MODEL`. Wpisz model z tabeli.
+3. Uruchom `docker compose up -d`. Za pierwszym razem pobiera się model. Koniec pobierania poznasz po wierszu
+   „The model … is ready.” w `docker compose logs ai`.
+4. W Mealie otwórz ustawienia grupy, „Sztuczna inteligencja”, „Dodaj usługę AI” i wpisz:
+   - nazwa: dowolna, na przykład `Dom`,
+   - nazwa modelu: taka sama jak `AI_MODEL`,
+   - adres usługi: `http://ai:11434/v1`,
+   - klucz API: dowolny tekst, na przykład `dom`. Model go nie sprawdza, ale Mealie wymaga wpisu.
+5. Wybierz „Sprawdź połączenie”. Pierwsza odpowiedź może potrwać nawet dwie minuty, bo model się wczytuje.
+   Zapisz usługę i wybierz ją w polu „Do tekstów”. Oba modele czytają też zdjęcia, więc możesz ją wybrać w polu
+   „Do zdjęć”.
+
+Model zwalnia pamięć po 10 minutach bez pytań, a następne pytanie czeka kilka lub kilkanaście sekund na wczytanie.
+Model nie ma otwartego portu: korzysta z niego tylko Mealie. Kopie zapasowe go nie zawierają, bo można go pobrać
+jeszcze raz.
+
+- Zmiana modelu: zmień `AI_MODEL`, uruchom `docker compose up -d` i popraw nazwę modelu w Mealie. Stary model usuniesz
+  przez `docker compose exec ai ollama rm <nazwa>`.
+- Wyłączenie: zakomentuj te wiersze w `.env` i uruchom `docker compose up -d --remove-orphans`. Pobrane modele usuniesz
+  przez `docker volume rm mealie-home_ai`.
+- Gdy model nie odpowiada: `docker compose ps` i `docker compose logs --tail 50 ai`.
+
 ## Kopie zapasowe
 
 `./backup.sh` zapisuje bazę, zdjęcia i pliki w jednym archiwum i usuwa najstarsze kopie ponad limit z `.env`.
