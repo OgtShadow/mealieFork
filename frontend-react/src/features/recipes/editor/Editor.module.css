@@ -1,0 +1,77 @@
+.editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  max-width: var(--width-text);
+}
+
+/* Always within reach, because the form is long */
+.actions {
+  position: sticky;
+  bottom: calc(var(--size-nav) + env(safe-area-inset-bottom));
+  z-index: 1;
+  padding-block: var(--space-3);
+  border-top: var(--border-width) solid var(--color-border);
+  background: var(--color-bg);
+}
+
+.rows {
+  display: grid;
+  gap: var(--space-4);
+  margin: var(--space-4) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-2);
+  padding-bottom: var(--space-4);
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* A long chosen name must not make the field wider than the page */
+.fields > * {
+  min-width: 0;
+}
+
+.short {
+  flex: 1 1 5rem;
+}
+
+.middle {
+  flex: 2 1 8rem;
+}
+
+.wide {
+  flex: 1 1 100%;
+}
+
+.image {
+  width: 100%;
+  overflow: hidden;
+  max-width: 20rem;
+  border-radius: var(--radius-lg);
+}
+
+.asset {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  overflow-wrap: anywhere;
+}
+
+/* md in theme.js */
+@media (min-width: 60em) {
+  .actions {
+    bottom: 0;
+  }
+}

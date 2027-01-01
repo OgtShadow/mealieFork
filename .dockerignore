@@ -32,3 +32,6 @@ venv
 /mealie/frontend/
 
 crowdin.yml
+
+# Backups of the home server have private data
+server/

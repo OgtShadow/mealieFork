@@ -171,7 +171,7 @@
       "groupName": "node"
     },
     {
-      "description": "One PR per pnpm version across mise.toml, frontend/package.json (packageManager and devEngines), and the production image. Exempt from the npm dashboard approval so the pins stay in step.",
+      "description": "One PR per pnpm version across mise.toml, frontend-react/package.json (packageManager), and the production image. Exempt from the npm dashboard approval so the pins stay in step.",
       "matchDepNames": [
         "pnpm"
       ],

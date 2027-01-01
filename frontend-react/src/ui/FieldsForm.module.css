@@ -1,0 +1,6 @@
+/* Full width only on a phone, where the thumb looks for it. 40em is sm in theme.js */
+@media (min-width: 40em) {
+  .submit {
+    align-self: flex-start;
+  }
+}

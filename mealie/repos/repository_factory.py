@@ -18,6 +18,7 @@ from mealie.db.models.household.invite_tokens import GroupInviteToken
 from mealie.db.models.household.mealplan import GroupMealPlan, GroupMealPlanRules
 from mealie.db.models.household.preferences import HouseholdPreferencesModel
 from mealie.db.models.household.recipe_action import GroupRecipeAction
+from mealie.db.models.household.shopping_category import ShoppingCategory
 from mealie.db.models.household.shopping_list import (
     ShoppingList,
     ShoppingListItem,
@@ -239,6 +240,10 @@ class RepositoryMultiPurposeLabels(GroupRepositoryGeneric[MultiPurposeLabelOut, 
                 update(ShoppingListMultiPurposeLabel)
                 .where(ShoppingListMultiPurposeLabel.label_id == from_label)
                 .values(label_id=to_label)
+            )
+
+            self.session.execute(
+                update(ShoppingCategory).where(ShoppingCategory.label_id == from_label).values(label_id=to_label)
             )
 
             from_model = self._query_one(from_label)

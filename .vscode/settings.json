@@ -22,7 +22,7 @@
   "editor.formatOnSave": true,
   "eslint.useFlatConfig": true,
   "eslint.workingDirectories": [
-    "./frontend"
+    "./frontend-react"
   ],
   "files.exclude": {
     "**/__pycache__": true,

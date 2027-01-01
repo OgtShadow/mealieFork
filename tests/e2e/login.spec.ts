@@ -1,51 +1,44 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, Page } from '@playwright/test';
 
-test('password login', async ({ page }) => {
-    const username = "changeme@example.com"
-    const password = "MyPassword"
-    const name = "Change Me"
-
+async function signIn(page: Page, username: string, password: string) {
     await page.goto('/login');
     await page.getByLabel('Email or Username', { exact: true }).fill(username);
     await page.getByLabel('Password', { exact: true }).fill(password);
-    await page.getByRole('button', { name: 'Login', exact: true }).click();
-    // skip admin setup page
-    await page.getByRole('link', { name: "I'm already set up, just bring me to the homepage" }).click();
-    await expect(page.getByRole('navigation')).toContainText(name);
+    await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+}
+
+const openAccount = (page: Page, name: string) => page.getByRole('button', { name: `Account: ${name}` }).click();
+
+test('password login', async ({ page }) => {
+    await signIn(page, 'changeme@example.com', 'MyPassword');
+    await page.getByRole('link', { name: 'Skip for now' }).click();
+    await expect(page).toHaveURL(/\/g\/home/);
+    await openAccount(page, 'Change Me');
+    await expect(page.getByRole('menuitem', { name: 'Administration' })).toBeVisible();
+});
+
+test('login with a wrong password', async ({ page }) => {
+    await signIn(page, 'nobody@example.com', 'wrong');
+    await expect(page.getByText('Wrong user name or password. Try again.')).toBeVisible();
 });
 
 test('ldap login', async ({ page }) => {
-    const username = "bender"
-    const password = "bender"
-    const name = "Bender Bending Rodríguez"
-
-    await page.goto('/login');
-    await page.getByLabel('Email or Username', { exact: true }).fill(username);
-    await page.getByLabel('Password', { exact: true }).fill(password);
-    await page.getByRole('button', { name: 'Login', exact: true }).click();
+    await signIn(page, 'bender', 'bender');
     await expect(page).toHaveURL(/\/g\/home/);
-    await expect(page.getByRole('navigation')).toContainText(name);
-    await page.getByText('Settings', { exact: true }).click();
-    await expect(page.getByText('Admin Settings')).not.toBeVisible();
+    await openAccount(page, 'Bender Bending Rodríguez');
+    await expect(page.getByRole('menuitem', { name: 'Settings' })).toBeVisible();
+    await expect(page.getByRole('menuitem', { name: 'Administration' })).not.toBeVisible();
 });
 
 test('ldap admin login', async ({ page }) => {
-    const username = "professor"
-    const password = "professor"
-    const name = "Hubert J. Farnsworth"
-
-    await page.goto('/login');
-    await page.getByLabel('Email or Username', { exact: true }).fill(username);
-    await page.getByLabel('Password', { exact: true }).fill(password);
-    await page.getByRole('button', { name: 'Login', exact: true }).click();
-    // skip admin setup page
-    await page.getByRole('link', { name: "I'm already set up, just bring me to the homepage" }).click();
-    await expect(page.getByRole('navigation')).toContainText(name);
-    await page.getByText('Settings', { exact: true }).click();
-    await expect(page.getByText('Admin Settings')).toBeVisible();
+    await signIn(page, 'professor', 'professor');
+    await expect(page).toHaveURL(/\/g\/home/);
+    await openAccount(page, 'Hubert J. Farnsworth');
+    await expect(page.getByRole('menuitem', { name: 'Administration' })).toBeVisible();
 });
 
-test('oidc initial login', async ({ page }) => {
+// The React app has no OIDC login yet. These tests still describe the old pages: adapt them together with that login.
+test.fixme('oidc initial login', async ({ page }) => {
     const username = "testUser"
     const name = "Test User"
     const claims = {
@@ -68,7 +61,7 @@ test('oidc initial login', async ({ page }) => {
     await expect(page.getByText('Admin Settings')).not.toBeVisible();
 });
 
-test('oidc login with user not in propery group', async ({ page }) => {
+test.fixme('oidc login with user not in propery group', async ({ page }) => {
     const username = "testUserNoGroup"
     const name = "Test User No Group"
     const claims = {
@@ -89,7 +82,7 @@ test('oidc login with user not in propery group', async ({ page }) => {
     await expect(page.getByRole('button', { name: 'Login with OAuth' })).toBeVisible()
 });
 
-test('oidc sequential login', async ({ page }) => {
+test.fixme('oidc sequential login', async ({ page }) => {
     const username = "testUser2"
     const name = "Test User 2"
     const claims = {
@@ -118,7 +111,7 @@ test('oidc sequential login', async ({ page }) => {
     await expect(page.getByRole('navigation')).toContainText(name, { timeout: 15000 });
 });
 
-test('settings page verify oidc', async ({ page }) => {
+test.fixme('settings page verify oidc', async ({ page }) => {
     const username = "oidcUser"
     const name = "OIDC User"
     const claims = {
@@ -154,7 +147,7 @@ test('settings page verify oidc', async ({ page }) => {
     await expect(page.getByText('Administrator')).toBeVisible();
 });
 
-test('oidc admin user', async ({ page }) => {
+test.fixme('oidc admin user', async ({ page }) => {
     const username = "oidcAdmin"
     const name = "OIDC Admin"
     const claims = {

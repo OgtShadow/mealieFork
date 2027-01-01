@@ -7,18 +7,17 @@ FROM node:26@sha256:92161bd46fb90ae229ff170d73c37f231bb152f52d2264b72b8ac5d00c76
 # renovate: datasource=npm depName=pnpm
 RUN npm install --global pnpm@12.31.0
 
-WORKDIR /frontend
+WORKDIR /frontend-react
 
-COPY frontend .
-
-# The lang files import the seeded ingredient unit names, which live with the backend rather
-# than in frontend/. Copy them to the same path they occupy in the repo, so the relative import
-# in app/lang/locales/*.ts resolves identically here and in local dev.
-COPY mealie/repos/seed/resources/units/locales /mealie/repos/seed/resources/units/locales
-
+COPY frontend-react/package.json frontend-react/pnpm-lock.yaml ./
 RUN pnpm clean-install
 
-RUN pnpm generate
+COPY frontend-react .
+# The app imports Mealie's own texts and names of foods from here, at the same paths as in the repo
+COPY frontend/app/lang/messages /frontend/app/lang/messages
+COPY mealie/repos/seed/resources/foods/locales /mealie/repos/seed/resources/foods/locales
+
+RUN pnpm build
 
 ###############################################
 # Base Image - Python
@@ -67,7 +66,7 @@ COPY uv.lock pyproject.toml ./
 COPY mealie ./mealie
 
 # Copy frontend to package it into the wheel
-COPY --from=frontend-builder /frontend/dist ./mealie/frontend
+COPY --from=frontend-builder /frontend-react/dist ./mealie/frontend
 
 # Build the source and binary package
 RUN uv build --out-dir dist
@@ -128,6 +127,8 @@ RUN . $VENV_PATH/bin/activate \
 FROM python-base AS production
 ENV PRODUCTION=true
 ENV TESTING=false
+# The color of the installed app, see --color-primary in frontend-react/src/theme/tokens.css
+ENV THEME_LIGHT_PRIMARY="#2e6b4a"
 
 ARG COMMIT
 ENV GIT_COMMIT_HASH=$COMMIT

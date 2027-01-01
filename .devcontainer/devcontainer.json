@@ -7,7 +7,7 @@
     "context": ".."
   },
   "mounts": [
-    "source=mealie-devcontainer-workspace,target=/workspaces/mealie/frontend/node_modules,type=volume",
+    "source=mealie-devcontainer-workspace,target=/workspaces/mealie/frontend-react/node_modules,type=volume",
     "source=mealie-venv,target=/workspaces/mealie/.venv,type=volume",
     "source=mealie-bashhistory,target=/home/vscode/commandhistory,type=volume",
     "source=mealie-gh-config,target=/home/vscode/.config/gh,type=volume"
@@ -27,21 +27,19 @@
         "ms-python.pylint",
         "ms-python.python",
         "ms-python.vscode-pylance",
-        "streetsidesoftware.code-spell-checker-cspell-bundled-dictionaries",
-        "Vue.volar"
+        "streetsidesoftware.code-spell-checker-cspell-bundled-dictionaries"
       ]
     }
   },
   // Use 'forwardPorts' to make a list of ports inside the container available locally.
   "forwardPorts": [
-    3000,
+    3001,
     8000, // used by mkdocs
     9000,
     9091, // used by docker production
-    51204, // used for test coverage report
-    24678 // used by nuxt when hot-reloading using polling
+    51204 // used for test coverage report
   ],
-  "onCreateCommand": "sudo chown vscode:vscode /workspaces/mealie/.venv /workspaces/mealie/frontend/node_modules && mise install && mise run setup --force",
+  "onCreateCommand": "sudo chown vscode:vscode /workspaces/mealie/.venv /workspaces/mealie/frontend-react/node_modules && mise install && mise run setup --force",
   "remoteUser": "vscode",
   "features": {
     "ghcr.io/devcontainers/features/github-cli:1": {},
@@ -50,7 +48,7 @@
     }
   },
   "appPort": [
-    "3000:3000",
+    "3001:3001",
     "9000:9000"
   ]
 }

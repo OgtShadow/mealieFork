@@ -1,0 +1,240 @@
+/*
+ * Design tokens: the only place in the new frontend where raw colors and sizes are defined.
+ * Rules for using them: .claude/skills/mealie-frontend/SKILL.md
+ * After a change run: node frontend-react/scripts/check-tokens.mjs
+ */
+
+:root,
+[data-color="basil"] {
+  color-scheme: light;
+
+  /* Surfaces and text */
+  --color-bg: #f5f8f5;
+  --color-surface: #ffffff;
+  --color-surface-hover: #edf3ee;
+  --color-text: #1b2921;
+  --color-text-muted: #566860;
+  --color-border: #d9e2db; /* decorative lines only */
+  --color-border-strong: #74877b; /* edges of inputs and checkboxes */
+
+  /* Brand */
+  --color-primary: #2e6b4a;
+  --color-primary-hover: #245539;
+  --color-on-primary: #ffffff;
+  --color-primary-soft: #e2eee6; /* selected items, image placeholders */
+  --color-accent: #e3a32e; /* ratings and small marks, never text */
+  --color-on-accent: #1b2921;
+
+  /* Status */
+  --color-danger: #b3372f;
+  --color-danger-hover: #962c25;
+  --color-on-danger: #ffffff;
+  --color-danger-soft: #fbe9e7;
+  --color-success: #2f7038;
+  --color-success-soft: #e4f1e5;
+  --color-warning: #935000;
+  --color-warning-soft: #fcefdc;
+  --color-info: #2b6c93;
+  --color-info-soft: #e4eff6;
+
+  /* Interaction */
+  --color-focus: #1d5fa8;
+  --color-overlay: rgb(16 26 20 / 55%);
+
+  /* Spacing, 4px grid */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+
+  /* Typography */
+  --font-body: system-ui, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, Consolas, monospace;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem; /* also the minimum in cooking mode */
+  --text-xl: 1.625rem;
+  --text-2xl: 2.125rem;
+  --leading-tight: 1.25;
+  --leading-normal: 1.5;
+  --weight-normal: 400;
+  --weight-medium: 500;
+  --weight-bold: 650;
+
+  /* Shape */
+  --radius-sm: 0.375rem; /* checkboxes, badges */
+  --radius-md: 0.5rem; /* buttons, inputs */
+  --radius-lg: 0.75rem; /* cards, dialogs */
+  --border-width: 1px;
+  --focus-width: 3px;
+  --shadow-overlay: 0 8px 28px rgb(16 26 20 / 18%); /* menus and dialogs only */
+
+  /* Sizes */
+  --size-touch: 2.75rem; /* 44px, minimum touch target */
+  --size-nav: 3.75rem;
+  --size-icon: 1.5rem;
+  --width-text: 44rem; /* recipe steps, forms */
+  --width-page: 77rem;
+
+  /* Motion */
+  --duration-fast: 120ms;
+  --duration-normal: 200ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Layers */
+  --layer-nav: 100;
+  --layer-dialog: 200;
+  --layer-toast: 400;
+}
+
+[data-mantine-color-scheme="dark"],
+[data-mantine-color-scheme="dark"] [data-color="basil"] {
+  color-scheme: dark;
+
+  --color-bg: #121814;
+  --color-surface: #1b231e;
+  --color-surface-hover: #253029;
+  --color-text: #e8efe9;
+  --color-text-muted: #a3b3a8;
+  --color-border: #2e3a32;
+  --color-border-strong: #74877b;
+
+  --color-primary: #7cc49a;
+  --color-primary-hover: #95d2ae;
+  --color-on-primary: #0e1a13;
+  --color-primary-soft: #25372c;
+  --color-accent: #e9b44c;
+  --color-on-accent: #0e1a13;
+
+  --color-danger: #f08a80;
+  --color-danger-hover: #f5a59d;
+  --color-on-danger: #2b0d0a;
+  --color-danger-soft: #3d2320;
+  --color-success: #86c98d;
+  --color-success-soft: #20351f;
+  --color-warning: #f0a860;
+  --color-warning-soft: #3a2a18;
+  --color-info: #84bde0;
+  --color-info-soft: #1e303c;
+
+  --color-focus: #9ccbf0;
+  --color-overlay: rgb(0 0 0 / 65%);
+  --shadow-overlay: 0 8px 28px rgb(0 0 0 / 50%);
+}
+
+/*
+ * Other main colors, for people who do not want the green one. Each one has its own surfaces and texts, so that
+ * the page does not stay green. Status colors are the same everywhere.
+ * theme/color.js puts data-color on <html>. On another element it shows a sample of the color.
+ */
+[data-color="plum"] {
+  --color-bg: #f9f6f8;
+  --color-surface: #ffffff;
+  --color-surface-hover: #f3ecf0;
+  --color-text: #2a1b23;
+  --color-text-muted: #6b5861;
+  --color-border: #e5dae0;
+  --color-border-strong: #8b7480;
+  --color-primary: #7a3352;
+  --color-primary-hover: #602640;
+  --color-on-primary: #ffffff;
+  --color-primary-soft: #f5e6ed;
+}
+
+[data-mantine-color-scheme="dark"][data-color="plum"],
+[data-mantine-color-scheme="dark"] [data-color="plum"] {
+  --color-bg: #181316;
+  --color-surface: #231c20;
+  --color-surface-hover: #30272c;
+  --color-text: #f1e8ec;
+  --color-text-muted: #b8a6af;
+  --color-border: #3a2f35;
+  --color-border-strong: #8b7480;
+  --color-primary: #dc9cba;
+  --color-primary-hover: #e7b5cc;
+  --color-on-primary: #2a0f1c;
+  --color-primary-soft: #3d2531;
+}
+
+[data-color="orange"] {
+  --color-bg: #f9f7f4;
+  --color-surface: #ffffff;
+  --color-surface-hover: #f4eee7;
+  --color-text: #29211a;
+  --color-text-muted: #685c50;
+  --color-border: #e6ddd3;
+  --color-border-strong: #8a7868;
+  --color-primary: #a64b07;
+  --color-primary-hover: #873b03;
+  --color-on-primary: #ffffff;
+  --color-primary-soft: #fbeadb;
+}
+
+[data-mantine-color-scheme="dark"][data-color="orange"],
+[data-mantine-color-scheme="dark"] [data-color="orange"] {
+  --color-bg: #181410;
+  --color-surface: #231d18;
+  --color-surface-hover: #302821;
+  --color-text: #f2ebe4;
+  --color-text-muted: #b9aa9c;
+  --color-border: #3a3028;
+  --color-border-strong: #8a7868;
+  --color-primary: #f0a35e;
+  --color-primary-hover: #f5b87f;
+  --color-on-primary: #2a1503;
+  --color-primary-soft: #40291a;
+}
+
+[data-color="blue"] {
+  --color-bg: #f4f8fa;
+  --color-surface: #ffffff;
+  --color-surface-hover: #eaf1f5;
+  --color-text: #18262e;
+  --color-text-muted: #52656f;
+  --color-border: #d6e1e7;
+  --color-border-strong: #708592;
+  --color-primary: #0b6a9c;
+  --color-primary-hover: #08547d;
+  --color-on-primary: #ffffff;
+  --color-primary-soft: #e0eff8;
+}
+
+[data-mantine-color-scheme="dark"][data-color="blue"],
+[data-mantine-color-scheme="dark"] [data-color="blue"] {
+  --color-bg: #10171b;
+  --color-surface: #192227;
+  --color-surface-hover: #243037;
+  --color-text: #e6eef2;
+  --color-text-muted: #a0b2bc;
+  --color-border: #2c3a42;
+  --color-border-strong: #708592;
+  --color-primary: #7cc3ea;
+  --color-primary-hover: #9bd2f1;
+  --color-on-primary: #06202f;
+  --color-primary-soft: #1c3442;
+}
+
+/* Paper is white, whatever the screen theme is. The double name wins over the dark and colored ones. */
+@media print {
+  :root:root {
+    --color-bg: #ffffff;
+    --color-surface: #ffffff;
+    --color-text: #000000;
+    --color-text-muted: #444444;
+    --color-border: #bbbbbb;
+    --color-primary: #000000;
+    --color-primary-soft: #ffffff;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-normal: 0ms;
+  }
+}

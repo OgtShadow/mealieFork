@@ -1,0 +1,48 @@
+.meal {
+  overflow: hidden;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.body {
+  padding: var(--space-4);
+}
+
+.text {
+  white-space: pre-line;
+}
+
+.week {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.week li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-block: var(--space-3);
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+/* sm in theme.js */
+@media (min-width: 40em) {
+  .withImage {
+    display: grid;
+    grid-template-columns: 18rem minmax(0, 1fr);
+  }
+
+  /* The image fills the height of the card */
+  .withImage > :first-child {
+    aspect-ratio: auto;
+  }
+
+  .body {
+    align-self: center;
+    padding: var(--space-5);
+  }
+}

@@ -245,6 +245,9 @@ blocked, rather than using it for every import.
 
 ### Theming
 
+!!! warning
+    The React frontend of this fork takes its colors from `frontend-react/src/theme/tokens.css`. Of the variables below it uses only `THEME_LIGHT_PRIMARY`, as the color of the installed app.
+
 Setting the following environmental variables will change the theme of the frontend. Note that the themes are the same for all users. This is a break-change when migration from v0.x.x -> 1.x.x.
 
 !!! info

@@ -1,0 +1,67 @@
+/* Corrections to Mantine that its theme object cannot express. Keep this file short. */
+
+.mantine-Input-input,
+.mantine-Checkbox-input:not(:checked) {
+  border-color: var(--color-border-strong);
+  background-color: var(--color-surface);
+}
+
+.mantine-Input-input[data-error] {
+  border-color: var(--color-danger);
+}
+
+.mantine-Card-root,
+.mantine-Popover-dropdown,
+.mantine-Menu-dropdown,
+.mantine-Select-dropdown,
+.mantine-Autocomplete-dropdown,
+.mantine-MultiSelect-dropdown,
+.mantine-TagsInput-dropdown,
+.mantine-Modal-content,
+.mantine-Modal-header {
+  background-color: var(--color-surface);
+}
+
+.mantine-Menu-item:where([data-hovered], :hover, :focus) {
+  background-color: var(--color-surface-hover);
+}
+
+/* A switch that is off must be visible too */
+.mantine-Switch-input:not(:checked, :disabled) + .mantine-Switch-track {
+  border-color: var(--color-border-strong);
+  background-color: var(--color-border-strong);
+}
+
+.mantine-Badge-root {
+  text-transform: none;
+}
+
+.mantine-Badge-root[data-variant="filled"] {
+  color: var(--color-on-primary);
+}
+
+:focus-visible {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* Keeps a focused element clear of the fixed navigation */
+html {
+  scroll-padding-block: var(--size-nav);
+}
+
+/* On paper there is nothing to press. Mantine's own classes would win without !important. */
+@media print {
+  button,
+  form,
+  .mantine-Button-root,
+  [data-portal] {
+    display: none !important;
+  }
+
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+}

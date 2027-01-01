@@ -45,8 +45,8 @@ jobs:
           for file in $FILES; do
             if [[ "$file" == "pyproject.toml" ]] || \
                [[ "$file" == "uv.lock" ]] || \
-               [[ "$file" == "frontend/package.json" ]] || \
-               [[ "$file" == "frontend/pnpm-lock.yaml" ]] || \
+               [[ "$file" == "frontend-react/package.json" ]] || \
+               [[ "$file" == "frontend-react/pnpm-lock.yaml" ]] || \
                [[ "$file" == "mise.toml" ]] || \
                [[ "$file" == "tests/e2e/package.json" ]] || \
                [[ "$file" == "tests/e2e/pnpm-lock.yaml" ]] || \

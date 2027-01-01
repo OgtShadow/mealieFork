@@ -23,7 +23,7 @@ SMTP_PORT = "1025"
 SMTP_FROM_NAME = "MealieDev"
 SMTP_FROM_EMAIL = "mealie@example.com"
 SMTP_AUTH_STRATEGY = "NONE"
-BASE_URL = "http://localhost:3000"
+BASE_URL = "http://localhost:3001"
 # Local overrides; listed after the defaults so they take precedence
 _.file = [".dev.env", ".env"]
 
@@ -43,8 +43,8 @@ run = ["uv sync --extra pgsql --group dev", "uv run pre-commit install"]
 
 [tasks."setup:ui"]
 description = "Install frontend dependencies"
-dir = "frontend"
-sources = ["frontend/package.json", "frontend/pnpm-lock.yaml"]
+dir = "frontend-react"
+sources = ["frontend-react/package.json", "frontend-react/pnpm-lock.yaml"]
 outputs = { auto = true }
 run = "pnpm install"
 
@@ -169,33 +169,28 @@ uv build --out-dir dist
 
 [tasks."py:package:copy-frontend"]
 hide = true
-depends = ["ui:generate"]
-run = ["rm -rf mealie/frontend", "cp -a frontend/dist mealie/frontend"]
+depends = ["ui:build"]
+run = ["rm -rf mealie/frontend", "cp -a frontend-react/dist mealie/frontend"]
 
 [tasks.ui]
 description = "Run the frontend dev server"
-dir = "frontend"
-run = "pnpm run dev --no-fork"
+dir = "frontend-react"
+run = "pnpm dev"
 
 [tasks."ui:build"]
-description = "Build the frontend in frontend/dist"
-dir = "frontend"
+description = "Build the frontend in frontend-react/dist"
+depends = ["setup:ui"]
+dir = "frontend-react"
 run = "pnpm build"
 
-[tasks."ui:generate"]
-description = "Generate a static frontend in frontend/dist"
-depends = ["setup:ui"]
-dir = "frontend"
-run = "pnpm generate"
-
 [tasks."ui:lint"]
-description = "Lint the frontend"
-dir = "frontend"
-run = "pnpm lint --max-warnings=0"
+description = "Lint the frontend and check the design tokens"
+dir = "frontend-react"
+run = ["pnpm lint --max-warnings=0", "pnpm check:tokens"]
 
 [tasks."ui:test"]
 description = "Run the frontend tests"
-dir = "frontend"
+dir = "frontend-react"
 run = "pnpm test"
 
 [tasks."ui:check"]

@@ -83,7 +83,7 @@ Now you're ready to start the servers. You'll need two shells open, One for the 
 
 ### Frontend
 
-We use vue-i18n package for internationalization. Translations are stored in json format located in [frontend/app/lang/messages](https://github.com/mealie-recipes/mealie/tree/mealie-next/frontend/app/lang/messages).
+We use the `@intlify/core-base` package for internationalization. The frontend has Polish and English. Texts of this fork are in `frontend-react/src/i18n/`. Texts that come from Mealie are in [frontend/app/lang/messages](https://github.com/mealie-recipes/mealie/tree/mealie-next/frontend/app/lang/messages).
 
 ### Backend
 

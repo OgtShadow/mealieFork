@@ -1,0 +1,12 @@
+.text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.photo {
+  display: block;
+  max-width: 100%;
+  max-height: 60vh;
+  margin-top: var(--space-2);
+  border-radius: var(--radius-md);
+}

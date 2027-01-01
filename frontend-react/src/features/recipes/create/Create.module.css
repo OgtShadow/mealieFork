@@ -1,0 +1,21 @@
+.ways,
+.reports {
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.way {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-touch);
+}
+
+.reports li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-block: var(--space-2);
+  border-bottom: var(--border-width) solid var(--color-border);
+}

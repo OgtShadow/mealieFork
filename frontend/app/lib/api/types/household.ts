@@ -287,6 +287,39 @@ export interface SetPermissions {
   canInvite?: boolean;
   canOrganize?: boolean;
 }
+export interface ShoppingCategoriesOut {
+  categories: ShoppingCategoryOut[];
+  rules: ShoppingCategoryRuleOut[];
+}
+export interface ShoppingCategoryOut {
+  id: string;
+  name: string;
+  color: string;
+  position: number;
+  department: string | null;
+  labelId: string | null;
+}
+export interface ShoppingCategoryRuleOut {
+  id: string;
+  phrase: string;
+  categoryId: string;
+}
+export interface ShoppingCategoryCreate {
+  name: string;
+  color?: string;
+  department?: string | null;
+  labelId?: string | null;
+}
+export interface ShoppingCategoryRuleSet {
+  phrase: string;
+  categoryId: string;
+}
+export interface ShoppingCategoryUpdate {
+  name: string;
+  color?: string;
+  department?: string | null;
+  labelId?: string | null;
+}
 export interface ShoppingListAddRecipeParams {
   recipeIncrementQuantity?: number;
   recipeIngredients?: RecipeIngredient[] | null;
