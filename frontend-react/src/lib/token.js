@@ -1,40 +1,16 @@
 const COOKIE = "mealie.access_token";
-const UNTIL_CLOSE = "mealie.until_close";
 
-const readCookie = name => document.cookie.split("; ").find(part => part.startsWith(`${name}=`))?.slice(name.length + 1);
-
-/** Without `maxAge` the cookie disappears when the browser closes. */
-function writeCookie(name, value, maxAge) {
-  // In a frame the server sets a partitioned cookie, and only the same attributes change it
-  const secure = window.location.protocol === "https:";
-  const embedded = secure && window.self !== window.top;
-  document.cookie = `${name}=${value}; Path=/${maxAge === undefined ? "" : `; Max-Age=${maxAge}`}; SameSite=${embedded ? "None" : "Lax"}${secure ? "; Secure" : ""}${embedded ? "; Partitioned" : ""}`;
-}
-
-/** The session token. The server sets this cookie, the app only reads, shortens and removes it. */
+/** The session token. The server sets this cookie, the app only reads and removes it. */
 export function readToken() {
-  const value = readCookie(COOKIE);
+  const value = document.cookie.split("; ").find(part => part.startsWith(`${COOKIE}=`))?.slice(COOKIE.length + 1);
   return value ? decodeURIComponent(value) : null;
 }
 
 export function removeToken() {
-  writeCookie(COOKIE, "", 0);
-  writeCookie(UNTIL_CLOSE, "", 0);
-}
-
-/**
- * Ends the session when the browser closes. For a login at another service only the server's settings decide how long
- * the cookie stays, so the app shortens it here. The mark tells all tabs to do it again after each refresh.
- */
-export function forgetOnClose() {
-  writeCookie(UNTIL_CLOSE, "1");
-  shortenToken();
-}
-
-/** Call after the server has set a new cookie. */
-export function shortenToken() {
-  const value = readCookie(COOKIE);
-  if (value && readCookie(UNTIL_CLOSE)) writeCookie(COOKIE, value);
+  // In a frame the server sets a partitioned cookie, and only the same attributes remove it
+  const secure = window.location.protocol === "https:";
+  const embedded = secure && window.self !== window.top;
+  document.cookie = `${COOKIE}=; Path=/; Max-Age=0; SameSite=${embedded ? "None" : "Lax"}${secure ? "; Secure" : ""}${embedded ? "; Partitioned" : ""}`;
 }
 
 /**
