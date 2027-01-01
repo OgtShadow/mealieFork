@@ -15,7 +15,7 @@ test.each(["pl", "en"])("the dictionary knows every product of the catalog: %s",
 test.each([
   ["frozen", "ciasto filo"], ["bakery", "ciasto do pizzy"], ["drinks", "piwo imbirowe"], ["produce", "kiełek fasoli"], ["spices", "papryka aleppo"],
   ["spices", "nasiono kopru włoskiego"], ["canned", "masło jabłkowe"], ["canned", "karczoch konserwowy"], ["canned", "marynowana cytryna"],
-  ["canned", "zielone chili pokrojone w kostkę"], ["sauces", "syrop z agawy"], ["produce", "papryczka jalapeño"], ["spices", "płatek chili"],
+  ["canned", "zielone chili pokrojone w kostkę"], ["sauces", "syrop z agawy"], ["produce", "papryczka jalapeño"], ["spices", "płatek chili"], ["dairy", "kaszkawał"], ["alcohol", "miodu pitnego"],
 ])("%s: %s", (department, name) => {
   expect(findDepartment(name, "pl")?.department).toBe(department);
 });
