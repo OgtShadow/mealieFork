@@ -82,6 +82,25 @@ def test_seed_foods_second_locale_is_not_skipped(api_client: TestClient, unique_
     assert (danish_names - english_names) <= food_names
 
 
+def test_seed_foods_with_own_labels(api_client: TestClient, unique_user_fn_scoped: TestUser):
+    """The Polish file groups foods by shop department, so its labels differ from the English ones."""
+    unique_user = unique_user_fn_scoped
+    database = unique_user.repos
+
+    resp = api_client.post(api_routes.groups_seeders_foods, json={"locale": "pl-PL"}, headers=unique_user.token)
+    assert resp.status_code == 200
+
+    labels = database.group_multi_purpose_labels.page_all(PaginationQuery(page=1, per_page=-1)).items
+    assert {label.name for label in labels} == seeded_label_names("pl-PL")
+
+    foods = {food.name: food for food in database.ingredient_foods.page_all(PaginationQuery(page=1, per_page=-1)).items}
+    assert set(foods) == seeded_food_names("pl-PL")
+    assert all(food.label for food in foods.values())
+    # moved to another label than in the English file
+    assert foods["tofu"].label.name == "Nabiał i jajka"
+    assert foods["cebula"].plural_name == "cebule"
+
+
 def test_seed_units(api_client: TestClient, unique_user: TestUser):
     database = unique_user.repos
 

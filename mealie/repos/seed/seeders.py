@@ -103,9 +103,10 @@ class IngredientFoodsSeeder(AbstractSeeder):
         # de-duplicate on the localized name rather than the English seed key, otherwise seeding
         # a second locale skips every food whose English key already exists in the group
         seen_foods_names = {food.name for food in self.get_all_foods()}
-        for label_key, values in self.load_file(file).items():
+        # a locale can group the foods in its own way, so look for the source food under every label
+        source_foods = {key: food for label in self.source_data.values() for key, food in label["foods"].items()}
+        for values in self.load_file(file).values():
             label_out = self.get_label(values["name"])
-            source_foods = self.source_data.get(label_key, {}).get("foods", {})
 
             for food_key, attributes in values["foods"].items():
                 name = attributes["name"]

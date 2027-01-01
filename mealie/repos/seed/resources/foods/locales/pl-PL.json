@@ -1,6 +1,6 @@
 {
   "produce": {
-    "name": "Produkty świeże",
+    "name": "Warzywa i owoce",
     "foods": {
       "garlic": {
         "name": "czosnek",
@@ -19,12 +19,12 @@
         "plural_name": "marchewki"
       },
       "scallion": {
-        "name": "Cebula dymka",
-        "plural_name": "Cebule dymki"
+        "name": "cebula dymka",
+        "plural_name": "cebule dymki"
       },
       "zucchini": {
         "name": "cukinia",
-        "plural_name": "Cukinie"
+        "plural_name": "cukinie"
       },
       "potato": {
         "name": "ziemniak",
@@ -48,7 +48,7 @@
       },
       "avocado": {
         "name": "awokado",
-        "plural_name": "awokado"
+        "plural_name": ""
       },
       "shallot": {
         "name": "szalotka",
@@ -80,7 +80,7 @@
       },
       "broccoli": {
         "name": "brokuł",
-        "plural_name": ""
+        "plural_name": "brokuły"
       },
       "heart of palm": {
         "name": "serce palmy",
@@ -92,7 +92,7 @@
       },
       "cauliflower": {
         "name": "kalafior",
-        "plural_name": ""
+        "plural_name": "kalafiory"
       },
       "cabbage": {
         "name": "kapusta",
@@ -100,7 +100,7 @@
       },
       "asparagus": {
         "name": "szparag",
-        "plural_name": ""
+        "plural_name": "szparagi"
       },
       "kale": {
         "name": "jarmuż",
@@ -136,15 +136,11 @@
       },
       "brussels sprout": {
         "name": "brukselka",
-        "plural_name": "brukselka"
+        "plural_name": ""
       },
       "fennel": {
         "name": "koper włoski",
         "plural_name": ""
-      },
-      "sun dried tomato": {
-        "name": "suszony pomidor",
-        "plural_name": "suszone pomidory"
       },
       "radish": {
         "name": "rzodkiewka",
@@ -179,8 +175,8 @@
         "plural_name": ""
       },
       "spaghetti squash": {
-        "name": "dynia spaghetti",
-        "plural_name": "dynia makaronowa"
+        "name": "dynia makaronowa",
+        "plural_name": "dynie makaronowe"
       },
       "napa cabbage": {
         "name": "kapusta pekińska",
@@ -246,25 +242,17 @@
         "name": "pomarańcza",
         "plural_name": "pomarańcze"
       },
-      "raisin": {
-        "name": "rodzynka",
-        "plural_name": "rodzynki"
-      },
       "pineapple": {
         "name": "ananas",
         "plural_name": "ananasy"
       },
       "mango": {
         "name": "mango",
-        "plural_name": "mango"
+        "plural_name": ""
       },
       "peach": {
         "name": "brzoskwinia",
         "plural_name": "brzoskwinie"
-      },
-      "date": {
-        "name": "daktyl",
-        "plural_name": "daktyle"
       },
       "coconut": {
         "name": "kokos",
@@ -292,7 +280,7 @@
       },
       "kiwi": {
         "name": "kiwi",
-        "plural_name": "kiwi"
+        "plural_name": ""
       },
       "grapefruit": {
         "name": "grejpfrut",
@@ -334,21 +322,17 @@
         "name": "pieczarka portobello",
         "plural_name": "pieczarki portobello"
       },
-      "pea": {
-        "name": "groszek",
-        "plural_name": "groszki"
-      },
       "green bean": {
         "name": "fasolka szparagowa",
-        "plural_name": "fasolka szparagowa"
+        "plural_name": ""
       },
       "snow pea": {
         "name": "groszek cukrowy",
-        "plural_name": "groszek cukrowy"
+        "plural_name": ""
       },
       "snap pea": {
         "name": "groszek snap",
-        "plural_name": "groszek cukrowy"
+        "plural_name": ""
       },
       "bean sprout": {
         "name": "kiełek fasoli",
@@ -400,7 +384,7 @@
       },
       "chive": {
         "name": "szczypiorek",
-        "plural_name": "szczypiorek"
+        "plural_name": ""
       },
       "mint": {
         "name": "mięta",
@@ -415,545 +399,182 @@
         "plural_name": ""
       },
       "mushroom": {
-        "name": "mushroom",
-        "plural_name": "mushrooms"
+        "name": "grzyb",
+        "plural_name": "grzyby"
       },
       "corn": {
-        "name": "corn",
-        "plural_name": ""
+        "name": "kukurydza",
+        "plural_name": "kukurydze"
       },
       "green onion": {
-        "name": "green onion",
-        "plural_name": "green onions"
-      },
-      "lemon juice": {
-        "name": "lemon juice",
+        "name": "zielona cebulka",
         "plural_name": ""
       },
-      "lime juice": {
-        "name": "lime juice",
+      "roasted red pepper": {
+        "name": "pieczona czerwona papryka",
+        "plural_name": "pieczone czerwone papryki"
+      },
+      "thyme": {
+        "name": "tymianek",
+        "plural_name": ""
+      },
+      "paprika": {
+        "name": "papryka",
+        "plural_name": ""
+      },
+      "rosemary": {
+        "name": "rozmaryn",
+        "plural_name": ""
+      },
+      "dill": {
+        "name": "koperek",
+        "plural_name": ""
+      },
+      "sage": {
+        "name": "szałwia",
+        "plural_name": ""
+      },
+      "coriander": {
+        "name": "kolendra",
         "plural_name": ""
       }
     }
   },
-  "grains": {
-    "name": "Ziarna",
+  "bakery": {
+    "name": "Pieczywo",
     "foods": {
-      "rolled oat": {
-        "name": "płatek owsiany",
-        "plural_name": "płatki owsiane"
+      "pie crust": {
+        "name": "spód do ciasta",
+        "plural_name": "spody do ciasta"
       },
-      "rice": {
-        "name": "ryż",
+      "pizza dough": {
+        "name": "ciasto do pizzy",
         "plural_name": ""
       },
-      "quinoa": {
-        "name": "quinoa",
+      "dumpling wrapper": {
+        "name": "ciasto na pierogi",
         "plural_name": ""
       },
-      "basmati rice": {
-        "name": "ryż basmati",
+      "bread": {
+        "name": "chleb",
         "plural_name": ""
       },
-      "brown rice": {
-        "name": "ryż brązowy",
+      "flour tortilla": {
+        "name": "tortilla pszenna",
+        "plural_name": "tortille pszenne"
+      },
+      "corn tortilla": {
+        "name": "tortilla kukurydziana",
+        "plural_name": "tortille kukurydziane"
+      },
+      "baguette": {
+        "name": "bagietka",
+        "plural_name": "bagietki"
+      },
+      "pita": {
+        "name": "chleb pita",
+        "plural_name": "chleby pita"
+      },
+      "sourdough bread": {
+        "name": "chleb na zakwasie",
         "plural_name": ""
       },
-      "risotto rice": {
-        "name": "ryż do risotto",
+      "crouton": {
+        "name": "grzanka",
+        "plural_name": "grzanki"
+      },
+      "english muffin": {
+        "name": "angielska bułeczka śniadaniowa",
+        "plural_name": "angielskie bułeczki śniadaniowe"
+      },
+      "brioche": {
+        "name": "brioszka",
+        "plural_name": "brioszki"
+      },
+      "rye bread": {
+        "name": "chleb żytni",
         "plural_name": ""
       },
-      "couscous": {
-        "name": "kuskus",
+      "naan": {
+        "name": "chleb naan",
+        "plural_name": "naany"
+      },
+      "taco shell": {
+        "name": "skorupka do taco",
+        "plural_name": "skorupki do taco"
+      },
+      "bagel": {
+        "name": "bajgiel",
+        "plural_name": "bajgle"
+      },
+      "croissant": {
+        "name": "rogalik",
+        "plural_name": "rogaliki"
+      },
+      "hawaiian roll": {
+        "name": "słodka bułeczka hawajska",
+        "plural_name": "słodkie bułeczki hawajskie"
+      },
+      "challah": {
+        "name": "chałka",
         "plural_name": ""
       },
-      "wild rice": {
-        "name": "dziki ryż",
+      "bao bun": {
+        "name": "bułeczka bao",
+        "plural_name": "bułeczki bao"
+      },
+      "chleb razowy": {
+        "name": "chleb razowy",
         "plural_name": ""
       },
-      "semolina": {
-        "name": "semolina",
+      "chleb tostowy": {
+        "name": "chleb tostowy",
         "plural_name": ""
       },
-      "jasmine rice": {
-        "name": "ryż jasminowy",
-        "plural_name": ""
+      "bułka": {
+        "name": "bułka",
+        "plural_name": "bułki"
       },
-      "polenta": {
-        "name": "polenta",
-        "plural_name": ""
+      "bułka grahamka": {
+        "name": "bułka grahamka",
+        "plural_name": "bułki grahamki"
       },
-      "granola cereal": {
-        "name": "granola",
-        "plural_name": ""
+      "kajzerka": {
+        "name": "kajzerka",
+        "plural_name": "kajzerki"
       },
-      "bulgur": {
-        "name": "bulgur",
-        "plural_name": ""
+      "rogal": {
+        "name": "rogal",
+        "plural_name": "rogale"
       },
-      "barley": {
-        "name": "jęczmień",
-        "plural_name": ""
+      "drożdżówka": {
+        "name": "drożdżówka",
+        "plural_name": "drożdżówki"
       },
-      "steel cut oat": {
-        "name": "owies cięty",
-        "plural_name": "owies cięty"
+      "pączek": {
+        "name": "pączek",
+        "plural_name": "pączki"
       },
-      "millet": {
-        "name": "proso",
-        "plural_name": ""
+      "croissant (pl)": {
+        "name": "croissant",
+        "plural_name": "croissanty"
       },
-      "sushi rice": {
-        "name": "ryż do sushi",
-        "plural_name": ""
+      "tortilla": {
+        "name": "tortilla",
+        "plural_name": "tortille"
       },
-      "hominy": {
-        "name": "hominy",
-        "plural_name": ""
+      "ciabatta": {
+        "name": "ciabatta",
+        "plural_name": "ciabatty"
       },
-      "chickpea": {
-        "name": "ciecierzyca",
-        "plural_name": "ciecierzyca"
-      },
-      "black bean": {
-        "name": "czarna fasola",
-        "plural_name": "czarna fasola"
-      },
-      "kidney bean": {
-        "name": "fasola kidney",
-        "plural_name": "fasola kidney"
-      },
-      "white bean": {
-        "name": "biała fasola",
-        "plural_name": "biała fasola"
-      },
-      "lentil": {
-        "name": "soczewica",
-        "plural_name": "soczewice"
-      },
-      "pinto bean": {
-        "name": "fasola pinto",
-        "plural_name": "fasola pinto"
-      },
-      "red lentil": {
-        "name": "czerwona soczewica",
-        "plural_name": "czerwona soczewica"
-      },
-      "cannellini bean": {
-        "name": "fasola cannellini",
-        "plural_name": "fasola cannellini"
-      },
-      "black-eyed pea": {
-        "name": "fasola czarnooka",
-        "plural_name": "fasola czarnooka"
-      },
-      "split pea": {
-        "name": "groch łuskany",
-        "plural_name": "groch łuskany"
-      },
-      "mung bean": {
-        "name": "fasola mung",
-        "plural_name": "fasola mung"
-      },
-      "spaghetti": {
-        "name": "spaghetti",
-        "plural_name": ""
-      },
-      "macaroni": {
-        "name": "makaron rurki",
-        "plural_name": ""
-      },
-      "egg noodle": {
-        "name": "makaron jajeczny",
-        "plural_name": "makaron jajeczny"
-      },
-      "spiral pasta": {
-        "name": "makaron spiralny",
-        "plural_name": ""
-      },
-      "lasagna noodle": {
-        "name": "płat lasagne",
-        "plural_name": "płaty lasagne"
-      },
-      "linguine": {
-        "name": "linguine",
-        "plural_name": ""
-      },
-      "fettuccine": {
-        "name": "fettuccine",
-        "plural_name": ""
-      },
-      "orzo": {
-        "name": "orzo",
-        "plural_name": ""
-      },
-      "pasta shell": {
-        "name": "makaron muszelki",
-        "plural_name": "makaron muszelki"
-      },
-      "noodle": {
-        "name": "makaron",
-        "plural_name": "makarony"
-      },
-      "tortellini": {
-        "name": "tortellini",
-        "plural_name": ""
-      },
-      "rice noodle": {
-        "name": "makaron ryżowy",
-        "plural_name": "makaron ryżowy"
-      },
-      "rigatoni": {
-        "name": "rigatoni",
-        "plural_name": ""
-      },
-      "gnocchi": {
-        "name": "gnocchi",
-        "plural_name": ""
-      },
-      "ramen noodle": {
-        "name": "makaron ramen",
-        "plural_name": "makaron ramen"
-      },
-      "soba noodle": {
-        "name": "makaron soba",
-        "plural_name": "makaron soba"
-      },
-      "ravioli": {
-        "name": "ravioli",
-        "plural_name": ""
-      },
-      "udon noodle": {
-        "name": "makaron udon",
-        "plural_name": "makaron udon"
-      },
-      "manicotti": {
-        "name": "manicotti",
-        "plural_name": ""
-      },
-      "farro": {
-        "name": "farro",
-        "plural_name": ""
-      },
-      "pasta": {
-        "name": "pasta",
-        "plural_name": ""
-      },
-      "penne": {
-        "name": "penne",
-        "plural_name": ""
-      },
-      "farfalle": {
-        "name": "farfalle",
+      "pieczywo chrupkie": {
+        "name": "pieczywo chrupkie",
         "plural_name": ""
       }
     }
   },
-  "meat": {
-    "name": "Mięso",
-    "foods": {
-      "ground beef": {
-        "name": "mielona wołowina",
-        "plural_name": ""
-      },
-      "beef steak": {
-        "name": "stek wołowy",
-        "plural_name": "steki wołowe"
-      },
-      "pork chop": {
-        "name": "kotlet schabowy",
-        "plural_name": "kotlety schabowe"
-      },
-      "pork loin": {
-        "name": "schab",
-        "plural_name": "schab"
-      },
-      "beef roast": {
-        "name": "pieczeń wołowa",
-        "plural_name": "pieczenie wołowe"
-      },
-      "ground pork": {
-        "name": "mielona wieprzowina",
-        "plural_name": ""
-      },
-      "beef stew meat": {
-        "name": "wołowina na gulasz",
-        "plural_name": ""
-      },
-      "pork fillet": {
-        "name": "polędwiczka wieprzowa",
-        "plural_name": "polędwiczki wieprzowe"
-      },
-      "pork shoulder": {
-        "name": "łopatka wieprzowa",
-        "plural_name": ""
-      },
-      "ground lamb": {
-        "name": "mielona jagnięcina",
-        "plural_name": ""
-      },
-      "pork rib": {
-        "name": "żeberko wieprzowe",
-        "plural_name": "żeberka wieprzowe"
-      },
-      "beef sirloin": {
-        "name": "rostbef wołowy",
-        "plural_name": "polędwica wołowa"
-      },
-      "brisket": {
-        "name": "mostek wołowy",
-        "plural_name": ""
-      },
-      "leg of lamb": {
-        "name": "udziec jagnięcy",
-        "plural_name": "udźce jagnięce"
-      },
-      "beef short rib": {
-        "name": "żeberko wołowe",
-        "plural_name": "żeberka wołowe"
-      },
-      "pork belly": {
-        "name": "boczek wieprzowy",
-        "plural_name": ""
-      },
-      "lamb chop": {
-        "name": "kotlet jagnięcy",
-        "plural_name": "kotlety jagnięce"
-      },
-      "venison": {
-        "name": "dziczyzna",
-        "plural_name": ""
-      },
-      "oxtail": {
-        "name": "ogon wołowy",
-        "plural_name": "ogony wołowe"
-      },
-      "chicken breast": {
-        "name": "pierś z kurczaka",
-        "plural_name": "piersi z kurczaka"
-      },
-      "chicken thigh": {
-        "name": "udko z kurczaka",
-        "plural_name": "udka z kurczaka"
-      },
-      "ground turkey": {
-        "name": "mielony indyk",
-        "plural_name": ""
-      },
-      "whole chicken": {
-        "name": "cały kurczak",
-        "plural_name": "całe kurczaki"
-      },
-      "whole turkey": {
-        "name": "cały indyk",
-        "plural_name": "całe indyki"
-      },
-      "chicken leg": {
-        "name": "udko z kurczaka",
-        "plural_name": "udka z kurczaka"
-      },
-      "chicken wing": {
-        "name": "skrzydełko z kurczaka",
-        "plural_name": "skrzydełka z kurczaka"
-      },
-      "turkey breast": {
-        "name": "pierś indyka",
-        "plural_name": "piersi indyka"
-      },
-      "ground chicken": {
-        "name": "zmielone mięso z kurczaka",
-        "plural_name": ""
-      },
-      "rotisserie chicken": {
-        "name": "kurczak z rożna",
-        "plural_name": "kurczaki z rożna"
-      },
-      "duck": {
-        "name": "kaczka",
-        "plural_name": "kaczki"
-      },
-      "chicken liver": {
-        "name": "wątroba z kurczaka",
-        "plural_name": "wątróbki z kurczaka"
-      },
-      "cornish hen": {
-        "name": "kurczak kornwalijski",
-        "plural_name": "kurczaki kornwalijskie"
-      },
-      "veal": {
-        "name": "veal",
-        "plural_name": ""
-      },
-      "chicken": {
-        "name": "chicken",
-        "plural_name": ""
-      },
-      "beef": {
-        "name": "beef",
-        "plural_name": ""
-      },
-      "pork": {
-        "name": "pork",
-        "plural_name": ""
-      },
-      "lamb": {
-        "name": "lamb",
-        "plural_name": ""
-      },
-      "turkey": {
-        "name": "turkey",
-        "plural_name": ""
-      }
-    }
-  },
-  "meat-products": {
-    "name": "Produkty mięsne",
-    "foods": {
-      "bacon": {
-        "name": "boczek",
-        "plural_name": ""
-      },
-      "ham": {
-        "name": "szynka",
-        "plural_name": ""
-      },
-      "prosciutto": {
-        "name": "prosciutto",
-        "plural_name": ""
-      },
-      "sausage": {
-        "name": "kiełbasa",
-        "plural_name": "kiełbasy"
-      },
-      "pepperoni": {
-        "name": "pepperoni",
-        "plural_name": "pepperonis"
-      },
-      "chorizo": {
-        "name": "chorizo",
-        "plural_name": ""
-      },
-      "pancetta": {
-        "name": "pancetta",
-        "plural_name": ""
-      },
-      "breakfast sausage": {
-        "name": "kiełbaska śniadaniowa",
-        "plural_name": "kiełbaski śniadaniowe"
-      },
-      "hot dog": {
-        "name": "parówka",
-        "plural_name": "hot dogi"
-      },
-      "salami": {
-        "name": "salami",
-        "plural_name": ""
-      },
-      "kielbasa": {
-        "name": "kiełbasa",
-        "plural_name": ""
-      },
-      "corned beef": {
-        "name": "corned beef",
-        "plural_name": ""
-      }
-    }
-  },
-  "seafood": {
-    "name": "Owoce morza",
-    "foods": {
-      "bonito flake": {
-        "name": "płatek bonito",
-        "plural_name": "płatki bonito"
-      },
-      "salmon": {
-        "name": "łosoś",
-        "plural_name": ""
-      },
-      "smoked salmon": {
-        "name": "łosoś wędzony",
-        "plural_name": ""
-      },
-      "cod": {
-        "name": "dorsz",
-        "plural_name": ""
-      },
-      "tilapia": {
-        "name": "tilapia",
-        "plural_name": ""
-      },
-      "halibut": {
-        "name": "halibut",
-        "plural_name": ""
-      },
-      "trout": {
-        "name": "pstrąg",
-        "plural_name": ""
-      },
-      "catfish": {
-        "name": "sum",
-        "plural_name": ""
-      },
-      "sardine": {
-        "name": "sardynka",
-        "plural_name": "sardynki"
-      },
-      "haddock": {
-        "name": "łupacz",
-        "plural_name": ""
-      },
-      "shrimp": {
-        "name": "krewetka",
-        "plural_name": ""
-      },
-      "crab": {
-        "name": "krab",
-        "plural_name": "kraby"
-      },
-      "scallop": {
-        "name": "przegrzebek",
-        "plural_name": "przegrzebki"
-      },
-      "mussel": {
-        "name": "małż",
-        "plural_name": "małże"
-      },
-      "clam": {
-        "name": "małż",
-        "plural_name": "małże"
-      },
-      "squid": {
-        "name": "kałamarnica",
-        "plural_name": ""
-      },
-      "nori": {
-        "name": "nori",
-        "plural_name": ""
-      },
-      "lobster": {
-        "name": "homar",
-        "plural_name": "homary"
-      },
-      "oyster": {
-        "name": "ostryga",
-        "plural_name": "ostrygi"
-      },
-      "octopus": {
-        "name": "ośmiornica",
-        "plural_name": "ośmiornice"
-      },
-      "fish": {
-        "name": "fish",
-        "plural_name": ""
-      },
-      "tuna": {
-        "name": "tuna",
-        "plural_name": ""
-      }
-    }
-  },
-  "dairy-products": {
-    "name": "Nabiał",
+  "dairy": {
+    "name": "Nabiał i jajka",
     "foods": {
       "parmesan cheese": {
         "name": "parmezan",
@@ -1087,10 +708,6 @@
         "name": "mieszanka mleka i śmietanki",
         "plural_name": ""
       },
-      "sweetened condensed milk": {
-        "name": "słodzone mleko skondensowane",
-        "plural_name": ""
-      },
       "kefir": {
         "name": "kefir",
         "plural_name": ""
@@ -1100,123 +717,818 @@
         "plural_name": ""
       },
       "egg white": {
-        "name": "egg white",
-        "plural_name": "egg whites"
+        "name": "białko jajka",
+        "plural_name": "białka jajek"
       },
       "egg yolk": {
-        "name": "egg yolk",
-        "plural_name": "egg yolks"
+        "name": "żółtko jajka",
+        "plural_name": "żółtka jajek"
+      },
+      "yeast": {
+        "name": "drożdże",
+        "plural_name": ""
+      },
+      "tofu": {
+        "name": "tofu",
+        "plural_name": ""
+      },
+      "extra firm tofu": {
+        "name": "tofu twarde",
+        "plural_name": ""
+      },
+      "silken tofu": {
+        "name": "tofu jedwabiste",
+        "plural_name": ""
+      },
+      "tempeh": {
+        "name": "tempeh",
+        "plural_name": ""
+      },
+      "seitan": {
+        "name": "seitan",
+        "plural_name": ""
+      },
+      "nutritional yeast": {
+        "name": "drożdże odżywcze",
+        "plural_name": ""
+      },
+      "vegan cheese": {
+        "name": "ser wegański",
+        "plural_name": ""
       }
     }
   },
-  "baked-goods": {
-    "name": "Wyroby piekarnicze",
+  "meat": {
+    "name": "Mięso i wędliny",
     "foods": {
-      "pie crust": {
-        "name": "spód do ciasta",
-        "plural_name": "spody do ciasta"
+      "ground beef": {
+        "name": "mielona wołowina",
+        "plural_name": ""
       },
+      "beef steak": {
+        "name": "stek wołowy",
+        "plural_name": "steki wołowe"
+      },
+      "pork chop": {
+        "name": "kotlet schabowy",
+        "plural_name": "kotlety schabowe"
+      },
+      "pork loin": {
+        "name": "schab",
+        "plural_name": ""
+      },
+      "beef roast": {
+        "name": "pieczeń wołowa",
+        "plural_name": "pieczenie wołowe"
+      },
+      "ground pork": {
+        "name": "mielona wieprzowina",
+        "plural_name": ""
+      },
+      "beef stew meat": {
+        "name": "wołowina na gulasz",
+        "plural_name": ""
+      },
+      "pork fillet": {
+        "name": "polędwiczka wieprzowa",
+        "plural_name": "polędwiczki wieprzowe"
+      },
+      "pork shoulder": {
+        "name": "łopatka wieprzowa",
+        "plural_name": ""
+      },
+      "ground lamb": {
+        "name": "mielona jagnięcina",
+        "plural_name": ""
+      },
+      "pork rib": {
+        "name": "żeberko wieprzowe",
+        "plural_name": "żeberka wieprzowe"
+      },
+      "beef sirloin": {
+        "name": "rostbef wołowy",
+        "plural_name": "rostbefy wołowe"
+      },
+      "brisket": {
+        "name": "mostek wołowy",
+        "plural_name": ""
+      },
+      "leg of lamb": {
+        "name": "udziec jagnięcy",
+        "plural_name": "udźce jagnięce"
+      },
+      "beef short rib": {
+        "name": "żeberko wołowe",
+        "plural_name": "żeberka wołowe"
+      },
+      "pork belly": {
+        "name": "boczek wieprzowy",
+        "plural_name": ""
+      },
+      "lamb chop": {
+        "name": "kotlet jagnięcy",
+        "plural_name": "kotlety jagnięce"
+      },
+      "venison": {
+        "name": "dziczyzna",
+        "plural_name": ""
+      },
+      "oxtail": {
+        "name": "ogon wołowy",
+        "plural_name": "ogony wołowe"
+      },
+      "chicken breast": {
+        "name": "pierś z kurczaka",
+        "plural_name": "piersi z kurczaka"
+      },
+      "chicken thigh": {
+        "name": "udo z kurczaka",
+        "plural_name": "uda z kurczaka"
+      },
+      "ground turkey": {
+        "name": "mielony indyk",
+        "plural_name": ""
+      },
+      "whole chicken": {
+        "name": "cały kurczak",
+        "plural_name": "całe kurczaki"
+      },
+      "whole turkey": {
+        "name": "cały indyk",
+        "plural_name": "całe indyki"
+      },
+      "chicken leg": {
+        "name": "udko z kurczaka",
+        "plural_name": "udka z kurczaka"
+      },
+      "chicken wing": {
+        "name": "skrzydełko z kurczaka",
+        "plural_name": "skrzydełka z kurczaka"
+      },
+      "turkey breast": {
+        "name": "pierś indyka",
+        "plural_name": "piersi indyka"
+      },
+      "ground chicken": {
+        "name": "zmielone mięso z kurczaka",
+        "plural_name": ""
+      },
+      "rotisserie chicken": {
+        "name": "kurczak z rożna",
+        "plural_name": "kurczaki z rożna"
+      },
+      "duck": {
+        "name": "kaczka",
+        "plural_name": "kaczki"
+      },
+      "chicken liver": {
+        "name": "wątroba z kurczaka",
+        "plural_name": "wątróbki z kurczaka"
+      },
+      "cornish hen": {
+        "name": "kurczak kornwalijski",
+        "plural_name": "kurczaki kornwalijskie"
+      },
+      "veal": {
+        "name": "cielęcina",
+        "plural_name": ""
+      },
+      "chicken": {
+        "name": "kurczak",
+        "plural_name": "kurczaki"
+      },
+      "beef": {
+        "name": "wołowina",
+        "plural_name": ""
+      },
+      "pork": {
+        "name": "wieprzowina",
+        "plural_name": ""
+      },
+      "lamb": {
+        "name": "jagnięcina",
+        "plural_name": ""
+      },
+      "turkey": {
+        "name": "indyk",
+        "plural_name": "indyki"
+      },
+      "bacon": {
+        "name": "boczek",
+        "plural_name": ""
+      },
+      "ham": {
+        "name": "szynka",
+        "plural_name": ""
+      },
+      "prosciutto": {
+        "name": "prosciutto",
+        "plural_name": ""
+      },
+      "sausage": {
+        "name": "kiełbasa",
+        "plural_name": "kiełbasy"
+      },
+      "pepperoni": {
+        "name": "pepperoni",
+        "plural_name": "pepperonis"
+      },
+      "chorizo": {
+        "name": "chorizo",
+        "plural_name": ""
+      },
+      "pancetta": {
+        "name": "pancetta",
+        "plural_name": ""
+      },
+      "breakfast sausage": {
+        "name": "kiełbaska śniadaniowa",
+        "plural_name": "kiełbaski śniadaniowe"
+      },
+      "hot dog": {
+        "name": "parówka",
+        "plural_name": "parówki"
+      },
+      "salami": {
+        "name": "salami",
+        "plural_name": ""
+      },
+      "corned beef": {
+        "name": "peklowana wołowina",
+        "plural_name": ""
+      },
+      "lard": {
+        "name": "smalec",
+        "plural_name": ""
+      },
+      "duck fat": {
+        "name": "tłuszcz kaczki",
+        "plural_name": ""
+      },
+      "mięso mielone": {
+        "name": "mięso mielone",
+        "plural_name": ""
+      },
+      "pierś z indyka": {
+        "name": "pierś z indyka",
+        "plural_name": ""
+      }
+    }
+  },
+  "fish": {
+    "name": "Ryby",
+    "foods": {
+      "bonito flake": {
+        "name": "płatek bonito",
+        "plural_name": "płatki bonito"
+      },
+      "salmon": {
+        "name": "łosoś",
+        "plural_name": ""
+      },
+      "smoked salmon": {
+        "name": "łosoś wędzony",
+        "plural_name": ""
+      },
+      "cod": {
+        "name": "dorsz",
+        "plural_name": ""
+      },
+      "tilapia": {
+        "name": "tilapia",
+        "plural_name": ""
+      },
+      "halibut": {
+        "name": "halibut",
+        "plural_name": ""
+      },
+      "trout": {
+        "name": "pstrąg",
+        "plural_name": ""
+      },
+      "catfish": {
+        "name": "sum",
+        "plural_name": ""
+      },
+      "haddock": {
+        "name": "łupacz",
+        "plural_name": ""
+      },
+      "shrimp": {
+        "name": "krewetka",
+        "plural_name": ""
+      },
+      "crab": {
+        "name": "krab",
+        "plural_name": "kraby"
+      },
+      "scallop": {
+        "name": "przegrzebek",
+        "plural_name": "przegrzebki"
+      },
+      "mussel": {
+        "name": "omułek",
+        "plural_name": "omułki"
+      },
+      "clam": {
+        "name": "małż",
+        "plural_name": "małże"
+      },
+      "squid": {
+        "name": "kałamarnica",
+        "plural_name": ""
+      },
+      "nori": {
+        "name": "nori",
+        "plural_name": ""
+      },
+      "lobster": {
+        "name": "homar",
+        "plural_name": "homary"
+      },
+      "oyster": {
+        "name": "ostryga",
+        "plural_name": "ostrygi"
+      },
+      "octopus": {
+        "name": "ośmiornica",
+        "plural_name": "ośmiornice"
+      },
+      "fish": {
+        "name": "ryba",
+        "plural_name": "ryby"
+      },
+      "clam juice": {
+        "name": "sok z małży",
+        "plural_name": ""
+      }
+    }
+  },
+  "frozen": {
+    "name": "Mrożonki",
+    "foods": {
       "puff pastry": {
         "name": "ciasto francuskie",
-        "plural_name": "ciastka francuskie"
-      },
-      "pizza dough": {
-        "name": "ciasto do pizzy",
-        "plural_name": ""
+        "plural_name": "ciasta francuskie"
       },
       "phyllo": {
         "name": "ciasto filo",
         "plural_name": ""
       },
-      "dumpling wrapper": {
-        "name": "ciasto na pierogi",
-        "plural_name": "dumpling wrappers"
+      "ice cream": {
+        "name": "lód",
+        "plural_name": ""
+      },
+      "frytki": {
+        "name": "frytki",
+        "plural_name": ""
+      },
+      "pierogi": {
+        "name": "pierogi",
+        "plural_name": ""
+      },
+      "pizza mrożona": {
+        "name": "pizza mrożona",
+        "plural_name": "pizze mrożone"
+      },
+      "lody": {
+        "name": "lody",
+        "plural_name": ""
+      },
+      "mrożone warzywa": {
+        "name": "mrożone warzywa",
+        "plural_name": ""
+      },
+      "mrożone owoce": {
+        "name": "mrożone owoce",
+        "plural_name": ""
+      },
+      "mrożone truskawki": {
+        "name": "mrożone truskawki",
+        "plural_name": ""
+      },
+      "mrożony szpinak": {
+        "name": "mrożony szpinak",
+        "plural_name": ""
+      },
+      "warzywa na patelnię": {
+        "name": "warzywa na patelnię",
+        "plural_name": ""
+      },
+      "kopytka": {
+        "name": "kopytka",
+        "plural_name": ""
+      },
+      "knedle": {
+        "name": "knedle",
+        "plural_name": ""
+      },
+      "kluski śląskie": {
+        "name": "kluski śląskie",
+        "plural_name": ""
+      },
+      "pyzy": {
+        "name": "pyzy",
+        "plural_name": ""
+      },
+      "uszka": {
+        "name": "uszka",
+        "plural_name": ""
+      },
+      "kostki lodu": {
+        "name": "kostki lodu",
+        "plural_name": ""
+      }
+    }
+  },
+  "dry": {
+    "name": "Produkty sypkie",
+    "foods": {
+      "raisin": {
+        "name": "rodzynka",
+        "plural_name": "rodzynki"
+      },
+      "date": {
+        "name": "daktyl",
+        "plural_name": "daktyle"
+      },
+      "rolled oat": {
+        "name": "płatek owsiany",
+        "plural_name": "płatki owsiane"
+      },
+      "rice": {
+        "name": "ryż",
+        "plural_name": ""
+      },
+      "quinoa": {
+        "name": "quinoa",
+        "plural_name": ""
+      },
+      "basmati rice": {
+        "name": "ryż basmati",
+        "plural_name": ""
+      },
+      "brown rice": {
+        "name": "ryż brązowy",
+        "plural_name": ""
+      },
+      "risotto rice": {
+        "name": "ryż do risotto",
+        "plural_name": ""
+      },
+      "couscous": {
+        "name": "kuskus",
+        "plural_name": ""
+      },
+      "wild rice": {
+        "name": "dziki ryż",
+        "plural_name": ""
+      },
+      "semolina": {
+        "name": "semolina",
+        "plural_name": ""
+      },
+      "jasmine rice": {
+        "name": "ryż jasminowy",
+        "plural_name": ""
+      },
+      "polenta": {
+        "name": "polenta",
+        "plural_name": ""
+      },
+      "granola cereal": {
+        "name": "granola",
+        "plural_name": ""
+      },
+      "bulgur": {
+        "name": "bulgur",
+        "plural_name": ""
+      },
+      "barley": {
+        "name": "jęczmień",
+        "plural_name": ""
+      },
+      "steel cut oat": {
+        "name": "owies cięty",
+        "plural_name": ""
+      },
+      "millet": {
+        "name": "proso",
+        "plural_name": ""
+      },
+      "sushi rice": {
+        "name": "ryż do sushi",
+        "plural_name": ""
+      },
+      "hominy": {
+        "name": "hominy",
+        "plural_name": ""
+      },
+      "chickpea": {
+        "name": "ciecierzyca",
+        "plural_name": ""
+      },
+      "black bean": {
+        "name": "czarna fasola",
+        "plural_name": ""
+      },
+      "kidney bean": {
+        "name": "czerwona fasola",
+        "plural_name": ""
+      },
+      "white bean": {
+        "name": "biała fasola",
+        "plural_name": ""
+      },
+      "lentil": {
+        "name": "soczewica",
+        "plural_name": "soczewice"
+      },
+      "pinto bean": {
+        "name": "fasola pinto",
+        "plural_name": ""
+      },
+      "red lentil": {
+        "name": "czerwona soczewica",
+        "plural_name": ""
+      },
+      "cannellini bean": {
+        "name": "fasola cannellini",
+        "plural_name": ""
+      },
+      "black-eyed pea": {
+        "name": "fasola czarnooka",
+        "plural_name": ""
+      },
+      "split pea": {
+        "name": "groch łuskany",
+        "plural_name": ""
+      },
+      "mung bean": {
+        "name": "fasola mung",
+        "plural_name": ""
+      },
+      "spaghetti": {
+        "name": "spaghetti",
+        "plural_name": ""
+      },
+      "macaroni": {
+        "name": "makaron rurki",
+        "plural_name": ""
+      },
+      "egg noodle": {
+        "name": "makaron jajeczny",
+        "plural_name": ""
+      },
+      "spiral pasta": {
+        "name": "makaron spiralny",
+        "plural_name": ""
+      },
+      "lasagna noodle": {
+        "name": "płat lasagne",
+        "plural_name": "płaty lasagne"
+      },
+      "linguine": {
+        "name": "linguine",
+        "plural_name": ""
+      },
+      "fettuccine": {
+        "name": "fettuccine",
+        "plural_name": ""
+      },
+      "orzo": {
+        "name": "orzo",
+        "plural_name": ""
+      },
+      "pasta shell": {
+        "name": "makaron muszelki",
+        "plural_name": ""
+      },
+      "noodle": {
+        "name": "makaron",
+        "plural_name": "makarony"
+      },
+      "tortellini": {
+        "name": "tortellini",
+        "plural_name": ""
+      },
+      "rice noodle": {
+        "name": "makaron ryżowy",
+        "plural_name": ""
+      },
+      "rigatoni": {
+        "name": "rigatoni",
+        "plural_name": ""
+      },
+      "gnocchi": {
+        "name": "gnocchi",
+        "plural_name": ""
+      },
+      "ramen noodle": {
+        "name": "makaron ramen",
+        "plural_name": ""
+      },
+      "soba noodle": {
+        "name": "makaron soba",
+        "plural_name": ""
+      },
+      "ravioli": {
+        "name": "ravioli",
+        "plural_name": ""
+      },
+      "udon noodle": {
+        "name": "makaron udon",
+        "plural_name": ""
+      },
+      "manicotti": {
+        "name": "manicotti",
+        "plural_name": ""
+      },
+      "farro": {
+        "name": "farro",
+        "plural_name": ""
+      },
+      "penne": {
+        "name": "penne",
+        "plural_name": ""
+      },
+      "farfalle": {
+        "name": "farfalle",
+        "plural_name": ""
       },
       "rice paper": {
         "name": "papier ryżowy",
         "plural_name": ""
       },
-      "bread": {
-        "name": "chleb",
-        "plural_name": ""
-      },
       "bread crumb": {
         "name": "bułka tarta",
-        "plural_name": "bułka tarta"
+        "plural_name": ""
       },
       "panko": {
         "name": "bułka tarta panko",
         "plural_name": ""
       },
-      "flour tortilla": {
-        "name": "tortilla pszenna",
-        "plural_name": "tortilie pszenne"
+      "bean": {
+        "name": "fasola",
+        "plural_name": "fasole"
       },
-      "corn tortilla": {
-        "name": "tortilla kukurydziana",
-        "plural_name": "tortilie kukurydziane"
-      },
-      "baguette": {
-        "name": "bagietka",
-        "plural_name": "bagietki"
-      },
-      "pita": {
-        "name": "chleb pita",
-        "plural_name": "pita"
-      },
-      "sourdough bread": {
-        "name": "chleb na zakwasie",
+      "sugar": {
+        "name": "cukier",
         "plural_name": ""
       },
-      "crouton": {
-        "name": "grzanka",
-        "plural_name": "grzanki"
-      },
-      "english muffin": {
-        "name": "angielska bułeczka śniadaniowa",
-        "plural_name": "angielskie bułeczki śniadaniowe"
-      },
-      "brioche": {
-        "name": "brioche",
+      "brown sugar": {
+        "name": "cukier brązowy",
         "plural_name": ""
       },
-      "rye bread": {
-        "name": "chleb żytni",
+      "confectioners sugar": {
+        "name": "cukier puder",
         "plural_name": ""
       },
-      "naan": {
-        "name": "chleb naan",
-        "plural_name": "naany"
-      },
-      "taco shell": {
-        "name": "skorupka do taco",
-        "plural_name": "skorupki do taco"
-      },
-      "bagel": {
-        "name": "bajgiel",
-        "plural_name": "bajgle"
-      },
-      "croissant": {
-        "name": "rogalik",
-        "plural_name": "rogaliki"
-      },
-      "hawaiian roll": {
-        "name": "słodka bułeczka hawajska",
-        "plural_name": "słodkie bułeczki hawajskie"
-      },
-      "challah": {
-        "name": "chałka",
+      "molasses": {
+        "name": "melasa",
         "plural_name": ""
       },
-      "bao bun": {
-        "name": "bułeczka bao",
-        "plural_name": "bułeczki bao"
+      "stevia": {
+        "name": "stewia",
+        "plural_name": ""
+      },
+      "jaggery": {
+        "name": "jaggery",
+        "plural_name": ""
+      },
+      "flour": {
+        "name": "mąka",
+        "plural_name": ""
+      },
+      "cornstarch": {
+        "name": "skrobia kukurydziana",
+        "plural_name": ""
+      },
+      "whole-wheat flour": {
+        "name": "mąka pełnoziarnista",
+        "plural_name": ""
+      },
+      "almond flour": {
+        "name": "mąka migdałowa",
+        "plural_name": ""
+      },
+      "self-raising flour": {
+        "name": "mąka samorosnąca",
+        "plural_name": ""
+      },
+      "shredded coconut": {
+        "name": "wiórki kokosowe",
+        "plural_name": ""
+      },
+      "cornmeal": {
+        "name": "kasza kukurydziana",
+        "plural_name": ""
+      },
+      "cake flour": {
+        "name": "mąka tortowa",
+        "plural_name": ""
+      },
+      "bread flour": {
+        "name": "mąka chlebowa",
+        "plural_name": ""
+      },
+      "potato starch": {
+        "name": "skrobia ziemniaczana",
+        "plural_name": ""
+      },
+      "buckwheat flour": {
+        "name": "mąka gryczana",
+        "plural_name": ""
+      },
+      "masa harina": {
+        "name": "masa harina",
+        "plural_name": ""
+      },
+      "matzo meal": {
+        "name": "mączka macy",
+        "plural_name": ""
+      },
+      "walnut": {
+        "name": "orzech włoski",
+        "plural_name": "orzechy włoskie"
+      },
+      "pecan": {
+        "name": "pekan",
+        "plural_name": "pekany"
+      },
+      "almond": {
+        "name": "migdał",
+        "plural_name": "migdały"
+      },
+      "sesame seed": {
+        "name": "ziarno sezamu",
+        "plural_name": "nasiona sezamu"
+      },
+      "cashew": {
+        "name": "nerkowiec",
+        "plural_name": "nerkowce"
+      },
+      "pine nut": {
+        "name": "orzech piniowy",
+        "plural_name": "orzechy piniowe"
+      },
+      "pistachio": {
+        "name": "pistacja",
+        "plural_name": "pistacje"
+      },
+      "peanut": {
+        "name": "orzeszek ziemny",
+        "plural_name": "orzeszki ziemne"
+      },
+      "chia": {
+        "name": "nasienie chia",
+        "plural_name": ""
+      },
+      "pumpkin seed": {
+        "name": "pestka dyni",
+        "plural_name": "pestki dyni"
+      },
+      "hazelnut": {
+        "name": "orzech laskowy",
+        "plural_name": "orzechy laskowe"
+      },
+      "sunflower seed": {
+        "name": "ziarno słonecznika",
+        "plural_name": "nasiona słonecznika"
+      },
+      "popcorn": {
+        "name": "popcorn",
+        "plural_name": ""
+      },
+      "nut": {
+        "name": "orzech",
+        "plural_name": "orzechy"
       }
     }
   },
-  "canned-goods": {
-    "name": "Konserwy",
+  "canned": {
+    "name": "Przetwory i konserwy",
     "foods": {
+      "sun dried tomato": {
+        "name": "suszony pomidor",
+        "plural_name": "suszone pomidory"
+      },
+      "pea": {
+        "name": "groszek",
+        "plural_name": "groszki"
+      },
+      "sardine": {
+        "name": "sardynka",
+        "plural_name": "sardynki"
+      },
+      "tuna": {
+        "name": "tuńczyk",
+        "plural_name": "tuńczyki"
+      },
+      "sweetened condensed milk": {
+        "name": "słodzone mleko skondensowane",
+        "plural_name": ""
+      },
       "canned tomato": {
         "name": "pomidor w puszce",
         "plural_name": "pomidory w puszce"
@@ -1231,7 +1543,7 @@
       },
       "canned chickpea": {
         "name": "ciecierzyca z puszki",
-        "plural_name": "ciecieżyca z puszki"
+        "plural_name": ""
       },
       "black olive": {
         "name": "czarna oliwka",
@@ -1239,7 +1551,7 @@
       },
       "canned black bean": {
         "name": "czarna fasola z puszki",
-        "plural_name": "czarna fasola z puszki"
+        "plural_name": ""
       },
       "canned pumpkin": {
         "name": "dynia konserwowa",
@@ -1259,15 +1571,11 @@
       },
       "chipotle in adobo": {
         "name": "chipotle w sosie adobo",
-        "plural_name": "chipotles in adobo"
+        "plural_name": ""
       },
       "canned anchovy": {
         "name": "anchois z puszki",
-        "plural_name": "anchois z puszki"
-      },
-      "roasted red pepper": {
-        "name": "pieczona czerwona papryka",
-        "plural_name": "pieczone czerwone papryki"
+        "plural_name": ""
       },
       "canned artichoke": {
         "name": "karczoch konserwowy",
@@ -1278,16 +1586,16 @@
         "plural_name": ""
       },
       "canned kidney bean": {
-        "name": "fasola kidney z puszki",
-        "plural_name": "fasola czerwona z puszki"
+        "name": "czerwona fasola z puszki",
+        "plural_name": ""
       },
       "refried bean": {
-        "name": "fasola refried",
-        "plural_name": "smażona pasta z fasoli"
+        "name": "smażona pasta z fasoli",
+        "plural_name": ""
       },
       "canned whole tomato": {
         "name": "całe pomidory w puszce",
-        "plural_name": "całe pomidory w puszcze"
+        "plural_name": ""
       },
       "sweet pickle relish": {
         "name": "słodki relish z ogórków",
@@ -1319,7 +1627,7 @@
       },
       "baked bean": {
         "name": "fasola w sosie pomidorowym",
-        "plural_name": "pieczona fasola"
+        "plural_name": ""
       },
       "canned salmon": {
         "name": "łosoś z puszki",
@@ -1327,7 +1635,7 @@
       },
       "canned clam": {
         "name": "małże z puszki",
-        "plural_name": "canned clams"
+        "plural_name": ""
       },
       "canned baby corn": {
         "name": "mini kukurydza z puszki",
@@ -1335,39 +1643,15 @@
       },
       "canned sardine": {
         "name": "sardynki z puszki",
-        "plural_name": "canned sardines"
+        "plural_name": ""
       },
       "aquafaba": {
         "name": "aquafaba",
         "plural_name": ""
       },
-      "chicken broth": {
-        "name": "bulion z kurczaka",
-        "plural_name": ""
-      },
-      "vegetable broth": {
-        "name": "bulion warzywny",
-        "plural_name": ""
-      },
-      "chicken stock": {
-        "name": "wywar z kurczaka",
-        "plural_name": ""
-      },
-      "beef broth": {
-        "name": "bulion wołowy",
-        "plural_name": ""
-      },
-      "beef stock": {
-        "name": "wywar wołowy",
-        "plural_name": ""
-      },
       "cream of mushroom": {
         "name": "zupa krem z grzybów",
         "plural_name": ""
-      },
-      "bouillon cube": {
-        "name": "kostka rosołowa",
-        "plural_name": "kostki rosołowe"
       },
       "cream of chicken": {
         "name": "zupa krem z kurczaka",
@@ -1381,39 +1665,79 @@
         "name": "zupa krem z selera",
         "plural_name": ""
       },
-      "clam juice": {
-        "name": "sok z małży",
-        "plural_name": ""
-      },
-      "dashi": {
-        "name": "dashi",
-        "plural_name": ""
-      },
       "olive": {
-        "name": "olive",
-        "plural_name": "olives"
+        "name": "oliwka",
+        "plural_name": "oliwki"
       },
-      "bean": {
-        "name": "bean",
-        "plural_name": "beans"
+      "preserved lemon": {
+        "name": "marynowana cytryna",
+        "plural_name": "marynowane cytryny"
       },
-      "stock": {
-        "name": "stock",
+      "peanut butter": {
+        "name": "masło orzechowe",
         "plural_name": ""
       },
-      "broth": {
-        "name": "broth",
+      "tomato paste": {
+        "name": "koncentrat pomidorowy",
+        "plural_name": ""
+      },
+      "hummus": {
+        "name": "hummus",
+        "plural_name": ""
+      },
+      "almond butter": {
+        "name": "masło migdałowe",
+        "plural_name": ""
+      },
+      "honey": {
+        "name": "miód",
+        "plural_name": ""
+      },
+      "applesauce": {
+        "name": "mus jabłkowy",
+        "plural_name": ""
+      },
+      "chocolate hazelnut spread": {
+        "name": "krem czekoladowo-orzechowy",
+        "plural_name": ""
+      },
+      "jam": {
+        "name": "dżem",
+        "plural_name": ""
+      },
+      "orange marmalade": {
+        "name": "marmolada pomarańczowa",
+        "plural_name": ""
+      },
+      "apple butter": {
+        "name": "masło jabłkowe",
+        "plural_name": ""
+      },
+      "lemon curd": {
+        "name": "krem cytrynowy",
+        "plural_name": ""
+      },
+      "dulce de leche": {
+        "name": "dulce de leche",
+        "plural_name": ""
+      },
+      "coconut milk": {
+        "name": "mleko kokosowe",
+        "plural_name": ""
+      },
+      "coconut cream": {
+        "name": "krem kokosowy",
         "plural_name": ""
       }
     }
   },
-  "frozen-foods": {
-    "name": "Mrożonki",
-    "foods": {}
-  },
-  "condiments": {
-    "name": "Dodatki smakowe",
+  "sauces": {
+    "name": "Sosy i oleje",
     "foods": {
+      "dashi": {
+        "name": "dashi",
+        "plural_name": ""
+      },
       "soy sauce": {
         "name": "sos sojowy",
         "plural_name": ""
@@ -1490,10 +1814,6 @@
         "name": "sambal oelek",
         "plural_name": ""
       },
-      "preserved lemon": {
-        "name": "marynowana cytryna",
-        "plural_name": "marynowane cytryny"
-      },
       "thai sweet chili sauce": {
         "name": "tajski słodki sos chili",
         "plural_name": ""
@@ -1504,14 +1824,6 @@
       },
       "ponzu": {
         "name": "ponzu",
-        "plural_name": ""
-      },
-      "peanut butter": {
-        "name": "masło orzechowe",
-        "plural_name": ""
-      },
-      "tomato paste": {
-        "name": "koncentrat pomidorowy",
         "plural_name": ""
       },
       "tomato sauce": {
@@ -1542,10 +1854,6 @@
         "name": "sos hoisin",
         "plural_name": ""
       },
-      "hummus": {
-        "name": "hummus",
-        "plural_name": ""
-      },
       "enchilada sauce": {
         "name": "sos enchilada",
         "plural_name": ""
@@ -1572,10 +1880,6 @@
       },
       "white miso": {
         "name": "białe miso",
-        "plural_name": ""
-      },
-      "almond butter": {
-        "name": "masło migdałowe",
         "plural_name": ""
       },
       "mayonnaise": {
@@ -1626,8 +1930,84 @@
         "name": "syrop z agawy",
         "plural_name": ""
       },
-      "honey": {
-        "name": "honey",
+      "mustard powder": {
+        "name": "musztarda w proszku",
+        "plural_name": ""
+      },
+      "thai red curry paste": {
+        "name": "tajska pasta czerwonego curry",
+        "plural_name": ""
+      },
+      "tom yum paste": {
+        "name": "pasta tom yum",
+        "plural_name": ""
+      },
+      "liquid smoke": {
+        "name": "płynny dym",
+        "plural_name": ""
+      },
+      "shortening": {
+        "name": "tłuszcz do pieczenia",
+        "plural_name": ""
+      },
+      "olive oil": {
+        "name": "oliwa z oliwek",
+        "plural_name": ""
+      },
+      "vegetable oil": {
+        "name": "olej roślinny",
+        "plural_name": ""
+      },
+      "canola oil": {
+        "name": "olej rzepakowy",
+        "plural_name": ""
+      },
+      "coconut oil": {
+        "name": "olej kokosowy",
+        "plural_name": ""
+      },
+      "cooking spray": {
+        "name": "spray do smażenia",
+        "plural_name": ""
+      },
+      "sesame oil": {
+        "name": "olej sezamowy",
+        "plural_name": ""
+      },
+      "avocado oil": {
+        "name": "olej z awokado",
+        "plural_name": ""
+      },
+      "peanut oil": {
+        "name": "olej arachidowy",
+        "plural_name": ""
+      },
+      "chili oil": {
+        "name": "olej chili",
+        "plural_name": ""
+      },
+      "truffle oil": {
+        "name": "olej truflowy",
+        "plural_name": ""
+      },
+      "oil": {
+        "name": "olej",
+        "plural_name": "oleje"
+      },
+      "maple syrup": {
+        "name": "syrop klonowy",
+        "plural_name": ""
+      },
+      "corn syrup": {
+        "name": "syrop kukurydziany",
+        "plural_name": ""
+      },
+      "caramel sauce": {
+        "name": "sos karmelowy",
+        "plural_name": ""
+      },
+      "mirin": {
+        "name": "mirin",
         "plural_name": ""
       }
     }
@@ -1635,6 +2015,38 @@
   "spices": {
     "name": "Przyprawy",
     "foods": {
+      "chicken broth": {
+        "name": "bulion z kurczaka",
+        "plural_name": ""
+      },
+      "vegetable broth": {
+        "name": "bulion warzywny",
+        "plural_name": ""
+      },
+      "chicken stock": {
+        "name": "wywar z kurczaka",
+        "plural_name": ""
+      },
+      "beef broth": {
+        "name": "bulion wołowy",
+        "plural_name": ""
+      },
+      "beef stock": {
+        "name": "wywar wołowy",
+        "plural_name": ""
+      },
+      "bouillon cube": {
+        "name": "kostka rosołowa",
+        "plural_name": "kostki rosołowe"
+      },
+      "stock": {
+        "name": "bulion",
+        "plural_name": "buliony"
+      },
+      "broth": {
+        "name": "rosół",
+        "plural_name": ""
+      },
       "cayenne pepper": {
         "name": "pieprz cayenne",
         "plural_name": ""
@@ -1645,10 +2057,6 @@
       },
       "cumin": {
         "name": "kmin rzymski",
-        "plural_name": ""
-      },
-      "thyme": {
-        "name": "tymianek",
         "plural_name": ""
       },
       "garlic powder": {
@@ -1671,14 +2079,6 @@
         "name": "chili w proszku",
         "plural_name": ""
       },
-      "paprika": {
-        "name": "papryka",
-        "plural_name": ""
-      },
-      "rosemary": {
-        "name": "rozmaryn",
-        "plural_name": ""
-      },
       "bay leaf": {
         "name": "liść laurowy",
         "plural_name": "liście laurowe"
@@ -1699,10 +2099,6 @@
         "name": "imbir mielony",
         "plural_name": ""
       },
-      "dill": {
-        "name": "koperek",
-        "plural_name": ""
-      },
       "green cardamom": {
         "name": "kardamon zielony",
         "plural_name": ""
@@ -1711,25 +2107,17 @@
         "name": "papryka wędzona",
         "plural_name": ""
       },
-      "sage": {
-        "name": "szałwia",
-        "plural_name": ""
-      },
-      "coriander": {
-        "name": "kolendra",
-        "plural_name": ""
-      },
       "allspice": {
         "name": "ziele angielskie",
         "plural_name": ""
       },
       "peppercorn": {
         "name": "pieprz ziarnisty",
-        "plural_name": "peppercorns"
+        "plural_name": ""
       },
       "mustard seed": {
         "name": "nasiona gorczycy",
-        "plural_name": "mustard seeds"
+        "plural_name": ""
       },
       "white pepper": {
         "name": "biały pieprz",
@@ -1769,7 +2157,7 @@
       },
       "guajillo pepper": {
         "name": "papryka guajillo",
-        "plural_name": "guajillo peppers"
+        "plural_name": "papryki guajillo"
       },
       "galangal": {
         "name": "galangal",
@@ -1795,10 +2183,6 @@
         "name": "przyprawa do ciasta dyniowego",
         "plural_name": ""
       },
-      "mustard powder": {
-        "name": "musztarda w proszku",
-        "plural_name": ""
-      },
       "taco seasoning": {
         "name": "przyprawa do taco",
         "plural_name": ""
@@ -1815,10 +2199,6 @@
         "name": "chaat masala",
         "plural_name": ""
       },
-      "thai red curry paste": {
-        "name": "tajska pasta czerwonego curry",
-        "plural_name": ""
-      },
       "za'atar": {
         "name": "za'atar",
         "plural_name": ""
@@ -1831,146 +2211,32 @@
         "name": "furikake",
         "plural_name": ""
       },
-      "tom yum paste": {
-        "name": "pasta tom yum",
-        "plural_name": ""
-      },
       "old bay seasoning": {
         "name": "przyprawa Old Bay",
         "plural_name": ""
       },
-      "liquid smoke": {
-        "name": "płynny dym",
-        "plural_name": ""
-      },
       "salt": {
-        "name": "salt",
+        "name": "sól",
         "plural_name": ""
       },
       "kosher salt": {
-        "name": "kosher salt",
+        "name": "sól koszerna",
         "plural_name": ""
       },
       "sea salt": {
-        "name": "sea salt",
+        "name": "sól morska",
         "plural_name": ""
       },
       "flaky salt": {
-        "name": "flaky salt",
+        "name": "sól w płatkach",
         "plural_name": ""
       },
       "black pepper": {
-        "name": "black pepper",
-        "plural_name": ""
-      }
-    }
-  },
-  "oils": {
-    "name": "Oils",
-    "foods": {
-      "shortening": {
-        "name": "tłuszcz do pieczenia",
+        "name": "pieprz czarny",
         "plural_name": ""
       },
-      "olive oil": {
-        "name": "oliwa z oliwek",
-        "plural_name": ""
-      },
-      "vegetable oil": {
-        "name": "olej roślinny",
-        "plural_name": ""
-      },
-      "canola oil": {
-        "name": "olej rzepakowy",
-        "plural_name": ""
-      },
-      "coconut oil": {
-        "name": "olej kokosowy",
-        "plural_name": ""
-      },
-      "cooking spray": {
-        "name": "spray do smażenia",
-        "plural_name": ""
-      },
-      "sesame oil": {
-        "name": "olej sezamowy",
-        "plural_name": ""
-      },
-      "avocado oil": {
-        "name": "olej z awokado",
-        "plural_name": ""
-      },
-      "peanut oil": {
-        "name": "olej arachidowy",
-        "plural_name": ""
-      },
-      "lard": {
-        "name": "smalec",
-        "plural_name": ""
-      },
-      "chili oil": {
-        "name": "olej chili",
-        "plural_name": ""
-      },
-      "truffle oil": {
-        "name": "olej truflowy",
-        "plural_name": ""
-      },
-      "duck fat": {
-        "name": "tłuszcz kaczki",
-        "plural_name": ""
-      },
-      "oil": {
-        "name": "oil",
-        "plural_name": ""
-      }
-    }
-  },
-  "baking": {
-    "name": "Baking",
-    "foods": {
       "cocoa": {
         "name": "kakao",
-        "plural_name": ""
-      },
-      "baking chocolate": {
-        "name": "czekolada do pieczenia",
-        "plural_name": ""
-      },
-      "sugar": {
-        "name": "cukier",
-        "plural_name": ""
-      },
-      "brown sugar": {
-        "name": "cukier brązowy",
-        "plural_name": ""
-      },
-      "confectioners sugar": {
-        "name": "cukier puder",
-        "plural_name": ""
-      },
-      "maple syrup": {
-        "name": "syrop klonowy",
-        "plural_name": ""
-      },
-      "corn syrup": {
-        "name": "syrop kukurydziany",
-        "plural_name": ""
-      },
-      "molasses": {
-        "name": "melasa",
-        "plural_name": ""
-      },
-      "stevia": {
-        "name": "stewia",
-        "plural_name": ""
-      },
-      "jaggery": {
-        "name": "jaggery",
-        "plural_name": ""
-      },
-      "flour": {
-        "name": "mąka",
         "plural_name": ""
       },
       "vanilla extract": {
@@ -1985,68 +2251,12 @@
         "name": "soda oczyszczona",
         "plural_name": ""
       },
-      "cornstarch": {
-        "name": "skrobia kukurydziana",
-        "plural_name": ""
-      },
-      "yeast": {
-        "name": "drożdże",
-        "plural_name": ""
-      },
-      "chocolate chip": {
-        "name": "kawałek czekolady",
-        "plural_name": "kawałki czekolady"
-      },
-      "whole-wheat flour": {
-        "name": "mąka pełnoziarnista",
-        "plural_name": ""
-      },
-      "almond flour": {
-        "name": "mąka migdałowa",
-        "plural_name": ""
-      },
-      "self-raising flour": {
-        "name": "mąka samorosnąca",
-        "plural_name": ""
-      },
-      "shredded coconut": {
-        "name": "wiórki kokosowe",
-        "plural_name": ""
-      },
-      "cornmeal": {
-        "name": "kasza kukurydziana",
-        "plural_name": ""
-      },
       "gelatin": {
         "name": "żelatyna",
         "plural_name": ""
       },
-      "cake flour": {
-        "name": "mąka tortowa",
-        "plural_name": ""
-      },
       "cream of tartar": {
         "name": "kamień winny",
-        "plural_name": ""
-      },
-      "bread flour": {
-        "name": "mąka chlebowa",
-        "plural_name": ""
-      },
-      "potato starch": {
-        "name": "skrobia ziemniaczana",
-        "plural_name": ""
-      },
-      "buckwheat flour": {
-        "name": "mąka gryczana",
-        "plural_name": ""
-      },
-      "masa harina": {
-        "name": "masa harina",
-        "plural_name": ""
-      },
-      "matzo meal": {
-        "name": "mączka macy",
         "plural_name": ""
       },
       "almond extract": {
@@ -2072,8 +2282,16 @@
     }
   },
   "sweets": {
-    "name": "Słodycze",
+    "name": "Słodycze i przekąski",
     "foods": {
+      "baking chocolate": {
+        "name": "czekolada do pieczenia",
+        "plural_name": ""
+      },
+      "chocolate chip": {
+        "name": "kawałek czekolady",
+        "plural_name": "kawałki czekolady"
+      },
       "dark chocolate": {
         "name": "gorzka czekolada",
         "plural_name": ""
@@ -2086,32 +2304,12 @@
         "name": "pianka marshmallow",
         "plural_name": "pianki marshmallow"
       },
-      "applesauce": {
-        "name": "mus jabłkowy",
-        "plural_name": ""
-      },
       "white chocolate": {
         "name": "biała czekolada",
         "plural_name": ""
       },
-      "chocolate hazelnut spread": {
-        "name": "krem czekoladowo-orzechowy",
-        "plural_name": ""
-      },
-      "caramel sauce": {
-        "name": "sos karmelowy",
-        "plural_name": ""
-      },
       "marshmallow creme": {
         "name": "krem z pianek marshmallow",
-        "plural_name": ""
-      },
-      "jam": {
-        "name": "dżem",
-        "plural_name": ""
-      },
-      "orange marmalade": {
-        "name": "marmolada pomarańczowa",
         "plural_name": ""
       },
       "cookie": {
@@ -2121,75 +2319,6 @@
       "lady finger": {
         "name": "biszkopt",
         "plural_name": "biszkopty"
-      },
-      "apple butter": {
-        "name": "masło jabłkowe",
-        "plural_name": ""
-      },
-      "ice cream": {
-        "name": "lód",
-        "plural_name": ""
-      },
-      "lemon curd": {
-        "name": "krem cytrynowy",
-        "plural_name": ""
-      },
-      "dulce de leche": {
-        "name": "dulce de leche",
-        "plural_name": ""
-      }
-    }
-  },
-  "snacks": {
-    "name": "Przekąski",
-    "foods": {
-      "walnut": {
-        "name": "orzech włoski",
-        "plural_name": "orzechy włoskie"
-      },
-      "pecan": {
-        "name": "pekan",
-        "plural_name": "pekany"
-      },
-      "almond": {
-        "name": "migdał",
-        "plural_name": "migdały"
-      },
-      "sesame seed": {
-        "name": "ziarno sezamu",
-        "plural_name": "nasiona sezamu"
-      },
-      "cashew": {
-        "name": "nerkowiec",
-        "plural_name": "nerkowce"
-      },
-      "pine nut": {
-        "name": "orzech piniowy",
-        "plural_name": "orzechy piniowe"
-      },
-      "pistachio": {
-        "name": "pistacja",
-        "plural_name": "pistacje"
-      },
-      "peanut": {
-        "name": "orzeszek ziemny",
-        "plural_name": "orzeszki ziemne"
-      },
-      "chia": {
-        "name": "nasienie chia",
-        "plural_name": ""
-      },
-      "pumpkin seed": {
-        "name": "pestka dyni",
-        "plural_name": "pestki dyni"
-      },
-      "hazelnut": {
-        "name": "orzech laskowy",
-        "plural_name": "orzechy laskowe"
-      },
-      "sunflower seed": {
-        "name": "ziarno słonecznika",
-        "plural_name": "nasiona słonecznika"
       },
       "graham cracker": {
         "name": "herbatnik graham",
@@ -2201,29 +2330,73 @@
       },
       "tortilla chip": {
         "name": "chipsy tortilla",
-        "plural_name": "tortilla chips"
+        "plural_name": ""
       },
       "pretzel": {
         "name": "precel",
         "plural_name": "precle"
       },
-      "popcorn": {
-        "name": "popcorn",
-        "plural_name": ""
-      },
       "potato chip": {
         "name": "chipsy ziemniaczane",
-        "plural_name": "chipsy ziemniaczane"
+        "plural_name": ""
       },
-      "nut": {
-        "name": "nut",
-        "plural_name": "nuts"
+      "czekolada mleczna": {
+        "name": "czekolada mleczna",
+        "plural_name": ""
+      },
+      "baton": {
+        "name": "baton",
+        "plural_name": "batony"
+      },
+      "cukierek": {
+        "name": "cukierek",
+        "plural_name": "cukierki"
+      },
+      "herbatnik": {
+        "name": "herbatnik",
+        "plural_name": "herbatniki"
+      },
+      "wafelek": {
+        "name": "wafelek",
+        "plural_name": "wafelki"
+      },
+      "chipsy": {
+        "name": "chipsy",
+        "plural_name": ""
+      },
+      "paluszki": {
+        "name": "paluszki",
+        "plural_name": ""
+      },
+      "żelki": {
+        "name": "żelki",
+        "plural_name": ""
+      },
+      "guma do żucia": {
+        "name": "guma do żucia",
+        "plural_name": "gumy do żucia"
+      },
+      "lizak": {
+        "name": "lizak",
+        "plural_name": "lizaki"
+      },
+      "chrupki kukurydziane": {
+        "name": "chrupki kukurydziane",
+        "plural_name": ""
       }
     }
   },
-  "beverages": {
+  "drinks": {
     "name": "Napoje",
     "foods": {
+      "lemon juice": {
+        "name": "sok z cytryny",
+        "plural_name": ""
+      },
+      "lime juice": {
+        "name": "sok z limonki",
+        "plural_name": ""
+      },
       "orange juice": {
         "name": "sok pomarańczowy",
         "plural_name": ""
@@ -2265,7 +2438,83 @@
         "plural_name": ""
       },
       "water": {
-        "name": "water",
+        "name": "woda",
+        "plural_name": "wody"
+      },
+      "almond milk": {
+        "name": "mleko migdałowe",
+        "plural_name": ""
+      },
+      "soy milk": {
+        "name": "mleko sojowe",
+        "plural_name": ""
+      },
+      "oat milk": {
+        "name": "mleko owsiane",
+        "plural_name": ""
+      },
+      "woda gazowana": {
+        "name": "woda gazowana",
+        "plural_name": ""
+      },
+      "woda niegazowana": {
+        "name": "woda niegazowana",
+        "plural_name": ""
+      },
+      "cola": {
+        "name": "cola",
+        "plural_name": ""
+      },
+      "tonik": {
+        "name": "tonik",
+        "plural_name": ""
+      },
+      "lemoniada": {
+        "name": "lemoniada",
+        "plural_name": ""
+      },
+      "oranżada": {
+        "name": "oranżada",
+        "plural_name": ""
+      },
+      "kompot": {
+        "name": "kompot",
+        "plural_name": ""
+      },
+      "herbata zielona": {
+        "name": "herbata zielona",
+        "plural_name": ""
+      },
+      "herbata owocowa": {
+        "name": "herbata owocowa",
+        "plural_name": ""
+      },
+      "kawa mielona": {
+        "name": "kawa mielona",
+        "plural_name": ""
+      },
+      "kawa ziarnista": {
+        "name": "kawa ziarnista",
+        "plural_name": ""
+      },
+      "kawa zbożowa": {
+        "name": "kawa zbożowa",
+        "plural_name": ""
+      },
+      "kapsułki do kawy": {
+        "name": "kapsułki do kawy",
+        "plural_name": ""
+      },
+      "syrop malinowy": {
+        "name": "syrop malinowy",
+        "plural_name": ""
+      },
+      "napój owsiany": {
+        "name": "napój owsiany",
+        "plural_name": ""
+      },
+      "napój izotoniczny": {
+        "name": "napój izotoniczny",
         "plural_name": ""
       }
     }
@@ -2317,10 +2566,6 @@
         "name": "brandy",
         "plural_name": ""
       },
-      "mirin": {
-        "name": "mirin",
-        "plural_name": ""
-      },
       "coffee liqueur": {
         "name": "likier kawowy",
         "plural_name": ""
@@ -2346,73 +2591,359 @@
         "plural_name": ""
       },
       "wine": {
-        "name": "wine",
+        "name": "wino",
+        "plural_name": "wina"
+      },
+      "piwo bezalkoholowe": {
+        "name": "piwo bezalkoholowe",
+        "plural_name": ""
+      },
+      "prosecco": {
+        "name": "prosecco",
+        "plural_name": ""
+      },
+      "likier": {
+        "name": "likier",
+        "plural_name": ""
+      },
+      "cydr": {
+        "name": "cydr",
         "plural_name": ""
       }
     }
   },
-  "health-foods": {
-    "name": "Zdrowa żywność",
+  "baby": {
+    "name": "Dla dziecka",
     "foods": {
-      "coconut milk": {
-        "name": "mleko kokosowe",
+      "pieluchy": {
+        "name": "pieluchy",
         "plural_name": ""
       },
-      "almond milk": {
-        "name": "mleko migdałowe",
+      "chusteczki nawilżane": {
+        "name": "chusteczki nawilżane",
         "plural_name": ""
       },
-      "tofu": {
-        "name": "tofu",
+      "mleko modyfikowane": {
+        "name": "mleko modyfikowane",
         "plural_name": ""
       },
-      "coconut cream": {
-        "name": "krem kokosowy",
+      "kaszka dla dzieci": {
+        "name": "kaszka dla dzieci",
+        "plural_name": "kaszki dla dzieci"
+      },
+      "słoiczek dla dzieci": {
+        "name": "słoiczek dla dzieci",
+        "plural_name": "słoiczki dla dzieci"
+      },
+      "mus dla dzieci": {
+        "name": "mus dla dzieci",
+        "plural_name": "musy dla dzieci"
+      },
+      "krem na odparzenia": {
+        "name": "krem na odparzenia",
         "plural_name": ""
       },
-      "soy milk": {
-        "name": "mleko sojowe",
+      "smoczek": {
+        "name": "smoczek",
+        "plural_name": "smoczki"
+      }
+    }
+  },
+  "hygiene": {
+    "name": "Higiena",
+    "foods": {
+      "papier toaletowy": {
+        "name": "papier toaletowy",
         "plural_name": ""
       },
-      "extra firm tofu": {
-        "name": "tofu twarde",
+      "chusteczki higieniczne": {
+        "name": "chusteczki higieniczne",
         "plural_name": ""
       },
-      "silken tofu": {
-        "name": "tofu jedwabiste",
+      "mydło": {
+        "name": "mydło",
+        "plural_name": "mydła"
+      },
+      "mydło w płynie": {
+        "name": "mydło w płynie",
         "plural_name": ""
       },
-      "tempeh": {
-        "name": "tempeh",
+      "żel pod prysznic": {
+        "name": "żel pod prysznic",
         "plural_name": ""
       },
-      "oat milk": {
-        "name": "mleko owsiane",
+      "szampon": {
+        "name": "szampon",
+        "plural_name": "szampony"
+      },
+      "odżywka do włosów": {
+        "name": "odżywka do włosów",
         "plural_name": ""
       },
-      "seitan": {
-        "name": "seitan",
+      "pasta do zębów": {
+        "name": "pasta do zębów",
+        "plural_name": "pasty do zębów"
+      },
+      "szczoteczka do zębów": {
+        "name": "szczoteczka do zębów",
+        "plural_name": "szczoteczki do zębów"
+      },
+      "nić dentystyczna": {
+        "name": "nić dentystyczna",
         "plural_name": ""
       },
-      "nutritional yeast": {
-        "name": "drożdże odżywcze",
+      "płyn do ust": {
+        "name": "płyn do ust",
         "plural_name": ""
       },
-      "vegan cheese": {
-        "name": "ser wegański",
+      "dezodorant": {
+        "name": "dezodorant",
+        "plural_name": "dezodoranty"
+      },
+      "antyperspirant": {
+        "name": "antyperspirant",
+        "plural_name": "antyperspiranty"
+      },
+      "krem do rąk": {
+        "name": "krem do rąk",
+        "plural_name": ""
+      },
+      "krem do twarzy": {
+        "name": "krem do twarzy",
+        "plural_name": ""
+      },
+      "krem do opalania": {
+        "name": "krem do opalania",
+        "plural_name": ""
+      },
+      "balsam do ciała": {
+        "name": "balsam do ciała",
+        "plural_name": ""
+      },
+      "maszynka do golenia": {
+        "name": "maszynka do golenia",
+        "plural_name": "maszynki do golenia"
+      },
+      "pianka do golenia": {
+        "name": "pianka do golenia",
+        "plural_name": ""
+      },
+      "podpaski": {
+        "name": "podpaski",
+        "plural_name": ""
+      },
+      "tampony": {
+        "name": "tampony",
+        "plural_name": ""
+      },
+      "wkładki higieniczne": {
+        "name": "wkładki higieniczne",
+        "plural_name": ""
+      },
+      "patyczki do uszu": {
+        "name": "patyczki do uszu",
+        "plural_name": ""
+      },
+      "płatki kosmetyczne": {
+        "name": "płatki kosmetyczne",
+        "plural_name": ""
+      },
+      "płyn do demakijażu": {
+        "name": "płyn do demakijażu",
+        "plural_name": ""
+      },
+      "zmywacz do paznokci": {
+        "name": "zmywacz do paznokci",
+        "plural_name": ""
+      },
+      "plastry": {
+        "name": "plastry",
+        "plural_name": ""
+      },
+      "witaminy": {
+        "name": "witaminy",
         "plural_name": ""
       }
     }
   },
   "household": {
-    "name": "Artykuły domowe",
-    "foods": {}
-  },
-  "other": {
-    "name": "Inne",
+    "name": "Chemia i dom",
     "foods": {
-      "ice": {
-        "name": "ice",
+      "płyn do naczyń": {
+        "name": "płyn do naczyń",
+        "plural_name": ""
+      },
+      "tabletki do zmywarki": {
+        "name": "tabletki do zmywarki",
+        "plural_name": ""
+      },
+      "sól do zmywarki": {
+        "name": "sól do zmywarki",
+        "plural_name": ""
+      },
+      "nabłyszczacz do zmywarki": {
+        "name": "nabłyszczacz do zmywarki",
+        "plural_name": ""
+      },
+      "proszek do prania": {
+        "name": "proszek do prania",
+        "plural_name": ""
+      },
+      "żel do prania": {
+        "name": "żel do prania",
+        "plural_name": ""
+      },
+      "kapsułki do prania": {
+        "name": "kapsułki do prania",
+        "plural_name": ""
+      },
+      "płyn do płukania tkanin": {
+        "name": "płyn do płukania tkanin",
+        "plural_name": ""
+      },
+      "odplamiacz": {
+        "name": "odplamiacz",
+        "plural_name": ""
+      },
+      "płyn do podłóg": {
+        "name": "płyn do podłóg",
+        "plural_name": ""
+      },
+      "płyn do szyb": {
+        "name": "płyn do szyb",
+        "plural_name": ""
+      },
+      "płyn uniwersalny": {
+        "name": "płyn uniwersalny",
+        "plural_name": ""
+      },
+      "mleczko do czyszczenia": {
+        "name": "mleczko do czyszczenia",
+        "plural_name": ""
+      },
+      "żel do WC": {
+        "name": "żel do WC",
+        "plural_name": ""
+      },
+      "kostka do WC": {
+        "name": "kostka do WC",
+        "plural_name": "kostki do WC"
+      },
+      "odkamieniacz": {
+        "name": "odkamieniacz",
+        "plural_name": ""
+      },
+      "worki na śmieci": {
+        "name": "worki na śmieci",
+        "plural_name": ""
+      },
+      "woreczki strunowe": {
+        "name": "woreczki strunowe",
+        "plural_name": ""
+      },
+      "woreczki na mrożonki": {
+        "name": "woreczki na mrożonki",
+        "plural_name": ""
+      },
+      "gąbka": {
+        "name": "gąbka",
+        "plural_name": "gąbki"
+      },
+      "ściereczka": {
+        "name": "ściereczka",
+        "plural_name": "ściereczki"
+      },
+      "ręcznik papierowy": {
+        "name": "ręcznik papierowy",
+        "plural_name": "ręczniki papierowe"
+      },
+      "serwetki": {
+        "name": "serwetki",
+        "plural_name": ""
+      },
+      "papier do pieczenia": {
+        "name": "papier do pieczenia",
+        "plural_name": ""
+      },
+      "folia aluminiowa": {
+        "name": "folia aluminiowa",
+        "plural_name": ""
+      },
+      "folia spożywcza": {
+        "name": "folia spożywcza",
+        "plural_name": ""
+      },
+      "rękawiczki gumowe": {
+        "name": "rękawiczki gumowe",
+        "plural_name": ""
+      },
+      "bateria": {
+        "name": "bateria",
+        "plural_name": "baterie"
+      },
+      "żarówka": {
+        "name": "żarówka",
+        "plural_name": "żarówki"
+      },
+      "świeczka": {
+        "name": "świeczka",
+        "plural_name": "świeczki"
+      },
+      "zapałki": {
+        "name": "zapałki",
+        "plural_name": ""
+      },
+      "filtry do kawy": {
+        "name": "filtry do kawy",
+        "plural_name": ""
+      },
+      "filtr do wody": {
+        "name": "filtr do wody",
+        "plural_name": "filtry do wody"
+      },
+      "wykałaczki": {
+        "name": "wykałaczki",
+        "plural_name": ""
+      },
+      "odświeżacz powietrza": {
+        "name": "odświeżacz powietrza",
+        "plural_name": "odświeżacze powietrza"
+      }
+    }
+  },
+  "pets": {
+    "name": "Dla zwierząt",
+    "foods": {
+      "karma dla psa": {
+        "name": "karma dla psa",
+        "plural_name": ""
+      },
+      "karma dla kota": {
+        "name": "karma dla kota",
+        "plural_name": ""
+      },
+      "mokra karma dla kota": {
+        "name": "mokra karma dla kota",
+        "plural_name": ""
+      },
+      "przysmaki dla psa": {
+        "name": "przysmaki dla psa",
+        "plural_name": ""
+      },
+      "przysmaki dla kota": {
+        "name": "przysmaki dla kota",
+        "plural_name": ""
+      },
+      "żwirek dla kota": {
+        "name": "żwirek dla kota",
+        "plural_name": ""
+      },
+      "karma dla ryb": {
+        "name": "karma dla ryb",
+        "plural_name": ""
+      },
+      "siano dla królika": {
+        "name": "siano dla królika",
         "plural_name": ""
       }
     }
