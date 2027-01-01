@@ -52,7 +52,7 @@ React 19 with JavaScript, Vite, Mantine, React Router, and TanStack Query. The s
 - `src/api/mealie/` is a copy of `frontend/app/lib/api/`, made by `frontend-react/scripts/copy-api-client.mjs`. Do not edit it by hand
 - Colors and sizes come only from `src/theme/tokens.css`
 
-**This fork removed the Vue frontend.** `frontend/` keeps only what upstream merges update for us: `frontend/app/lang/messages/` (Mealie's texts) and `frontend/app/lib/api/` (API client and generated types). When a merge brings back other files there, delete them.
+**This fork removed the Vue frontend.** `frontend/` keeps only `frontend/app/lang/messages/` (Mealie's texts) and `frontend/app/lib/api/` (API client and generated types).
 
 ## Essential Commands (mise tasks in mise.toml)
 
@@ -129,7 +129,7 @@ mise run docker:prod                # Build and run production Docker compose
    - Use `api_client` fixture for integration tests
    - Follow existing patterns in `tests/integration_tests/`, `tests/unit_tests/`, and `tests/multitenant_tests/`
    - An unexpected Python warning fails the test (`filterwarnings` in `pyproject.toml`)
-   - Never hardcode non-English translated strings in assertions; Crowdin can change them at any time. Read the expected value with `get_all_translations(key)[locale]` (`mealie/lang/providers.py`) and assert it differs from the English string
+   - Never hardcode non-English translated strings in assertions. Read the expected value with `get_all_translations(key)[locale]` (`mealie/lang/providers.py`) and assert it differs from the English string
 
 ### Frontend
 
@@ -137,7 +137,7 @@ mise run docker:prod                # Build and run production Docker compose
 
 2. **New code is JavaScript**, without type checks. Take field names from the types in `frontend/app/lib/api/types/`, not from memory
 
-3. **Translations:** New texts of this fork go to `frontend-react/src/i18n/pl.json` and `en.json`, always to both. Do not change `frontend/app/lang/messages/`. Backend strings are in `mealie/lang/messages/`: modify only `en-US`, Crowdin manages the rest
+3. **Translations:** New texts of this fork go to `frontend-react/src/i18n/pl.json` and `en.json`, always to both. Backend strings are in `mealie/lang/messages/`: change `en-US` and `pl-PL`, nobody updates the other languages
 
 4. **User HTML** only through `<SafeMarkdown>` or `<SafeInlineMarkdown>`; the linter checks it
 
@@ -204,8 +204,7 @@ Read `CONTRIBUTING.md` first. Its "Writing Style" section sets the rules for PR 
 - Does every feature and piece of information work without hover? Tooltips and hover-only controls can supplement the UI but must never be the only way to reach something (see "Tooltips and Hover" in `CONTRIBUTING.md`).
 
 **Translations:**
-- Were only `en-US` locale files modified for new translation strings?
-- Verify no other locale files (managed by Crowdin) were touched
+- Do new strings have both English and Polish texts?
 
 **Database Changes:**
 - Are Alembic migrations included for schema changes?
@@ -224,13 +223,13 @@ Read `CONTRIBUTING.md` first. Its "Writing Style" section sets the rules for PR 
 - **Repository context:** Repos are group/household-scoped - passing wrong IDs causes 404s, and passing `None` removes the filter
 - **Session handling:** Don't create sessions manually, use dependency injection or `session_context()`
 - **Schema changes require codegen:** After changing Pydantic models, run `mise run dev:generate`
-- **Translation files:** Only modify `en-US` locale files - all other locales are managed by Crowdin
+- **Basic products:** `mealie/repos/seed/resources/foods/locales/pl-PL.json` uses the departments of the shopping list. Change it together with `frontend-react/src/lib/departments.js`; a test compares them
 - **Dev containers:** This project uses VS Code dev containers - leverage the pre-configured environment
 - **Task commands:** Use `mise run` tasks instead of direct tool invocation for consistency
 
 ## Project Skills
 
-This repository is a fork of `mealie-recipes/mealie`; the default branch is `mealie-next`. The skills are in `.claude/skills/`. Read the matching one before you start:
+This repository started as a fork of `mealie-recipes/mealie` and is now developed on its own: it takes no updates from there and sends no pull requests. The backend can be changed like any other part. The default branch is `mealie-next`. The skills are in `.claude/skills/`. Read the matching one before you start:
 
 | Skill | Use it to |
 |---|---|

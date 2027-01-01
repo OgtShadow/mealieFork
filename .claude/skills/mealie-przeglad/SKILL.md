@@ -40,7 +40,7 @@ Przy okazji zapisuj błędy, martwy kod i odstępstwa od `AGENTS.md`, a zwłaszc
 - zapytania działające tylko na SQLite albo tylko na Postgresie.
 
 Pomiń pliki generowane, tłumaczenia inne niż `en-US.json` i wydane migracje. Bez zysku na żadnej ścieżce niczego
-nie zmieniaj: każda różnica względem upstreamu utrudnia synchronizację forka. Brak znalezisk to też dobry wynik.
+nie zmieniaj. Brak znalezisk to też dobry wynik.
 
 ## 3. Podział
 
@@ -52,7 +52,7 @@ nie zmieniaj: każda różnica względem upstreamu utrudnia synchronizację fork
 | Wymaga pomiaru na dużej bazie, żeby ocenić, czy pomaga albo nie szkodzi | propozycja, chyba że równoważność widać z kodu |
 
 Lukę bezpieczeństwa zgłoś autorowi w czacie i nie opisuj jej w publicznym pliku, commicie ani PR-ze, dopóki autor nie
-zdecyduje; dla upstreamu obowiązuje `SECURITY.md`. W razie wątpliwości: propozycja.
+zdecyduje. W razie wątpliwości: propozycja.
 
 ## 4. Poprawki
 

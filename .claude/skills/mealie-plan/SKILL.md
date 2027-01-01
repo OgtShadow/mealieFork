@@ -16,10 +16,7 @@ autor czyta, edytuje i do którego wraca w trakcie — nie odpowiedź w czacie.
 2. **Sprawdź, czy to już istnieje**: `docs/docs/documentation/getting-started/features.md`, plany
    w `dev/plans/` i `dev/plans/done/`. Jeśli funkcja jest tam pozycją — odwołuj się do jej ID i do
    odpowiedzi autora.
-3. **Ustal, dokąd funkcja trafi**: tylko do forka czy także do upstreamu (`mealie-recipes/mealie`).
-   Upstream wymaga zgody opiekuna na nową funkcję i braku otwartego PR-a o tym samym. Gdy autor tego nie
-   powiedział, wpisz to jako decyzję `D1`.
-4. Zasady i architektura: `AGENTS.md`; teksty UI i podpowiedzi: `CONTRIBUTING.md`; sprawdzanie
+3. Zasady i architektura: `AGENTS.md`; teksty UI i podpowiedzi: `CONTRIBUTING.md`; sprawdzanie
    w przeglądarce: skill `frontend-e2e`.
 
 ## 2. Gdzie zapisać

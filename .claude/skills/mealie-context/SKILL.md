@@ -39,9 +39,8 @@ dopiero wtedy, gdy żaden nie pasuje, i dodaj go do tabeli „Project Skills” 
 
 Dla każdej linii: *czy bez niej typowe zadanie poszłoby źle?* Jeśli nie, przenieś ją do skilla albo usuń.
 
-- `AGENTS.md` pochodzi z upstreamu Mealie i zmienia się tam niezależnie. Każda przeróbka grozi konfliktem przy
-  synchronizacji, więc swobodnie skracaj tylko to, co dopisał fork. W tekście upstreamu poprawiaj zdania
-  nieprawdziwe, a większe cięcia zaproponuj autorowi.
+- `AGENTS.md` powstał w oryginalnym Mealie, ale projekt rozwija się już osobno, więc poprawiaj go swobodnie.
+  Większe cięcia zaproponuj autorowi.
 - Cel: plik nie rośnie. Nowa zasada zastępuje starą albo jest jednym zdaniem.
 - Bez list plików i testów, które da się znaleźć wyszukiwaniem, i bez opisów powtarzających skill lub
   `CONTRIBUTING.md`.

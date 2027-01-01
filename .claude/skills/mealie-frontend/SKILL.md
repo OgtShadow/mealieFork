@@ -27,9 +27,10 @@ dodajesz zależność. Gdy oba mówią co innego, obowiązuje ten.
 
 ## 1. Najważniejsze zasady
 
-1. **W `frontend/` zostały tylko pliki z upstreamu**: `app/lang/messages/` (teksty Mealie) i `app/lib/api/` (źródło
+1. **W `frontend/` zostały tylko pliki oryginalnego Mealie**: `app/lang/messages/` (teksty Mealie) i `app/lib/api/` (źródło
    klienta API). Nie zmieniaj ich ręcznie.
-2. **Backend się nie zmienia.** Jedyny wyjątek to własny moduł kategorii zakupów (`shopping_categor*`). Gdy ekran potrzebuje czegoś, czego API nie daje, zaproponuj to autorowi.
+2. **Backend można zmieniać**, gdy funkcja tego wymaga. Zakaz dotyczył tylko przebudowy wyglądu. Zmiana bazy, uprawnień albo
+   kształtu odpowiedzi API to nadal decyzja autora; zasady i testy backendu są w `AGENTS.md`.
 3. **Kolory i rozmiary tylko z tokenów** (§4).
 4. **Obecne adresy muszą działać**: ludzie mają zapisane i udostępnione linki (§3).
 5. **Najpierw telefon**, potem komputer. Wszystko działa dotykiem i z klawiatury, bez najeżdżania kursorem.
@@ -54,7 +55,7 @@ Nowa zależność wymaga powodu: najpierw sprawdź, czy nie ma tego Mantine albo
 ### JavaScript bez typów
 
 - Klient API w `src/api/mealie/` to kopia `frontend/app/lib/api/` i zostaje w `.ts` razem z typami generowanymi z backendu. Vite je
-  usuwa, nikt ich nie sprawdza, a edytor dalej podpowiada pola. Dzięki temu zmiany API z upstreamu można przenosić
+  usuwa, nikt ich nie sprawdza, a edytor dalej podpowiada pola. Po zmianie API przenieś ją
   skryptem `node frontend-react/scripts/copy-api-client.mjs`. Nie edytuj tej kopii ręcznie: skrypt ją nadpisuje.
   Funkcje Nuxta, których używa kopia, zastępuje `src/api/nuxt.js`.
 - Skoro nikt nie sprawdza typów, pilnują nas testy i proste zasady: nazwy pól bierz z typów API, a nie z pamięci;
@@ -314,9 +315,6 @@ git show 5861eead3:frontend/app/pages/group/index.vue
 3. Przenieś czystą logikę z testami, a resztę napisz na nowo.
 
 Według zaleceń przyjętych przez autora nie przenosimy ogłoszeń, publicznej rejestracji i stron debugowania.
-
-Po pobraniu zmian z upstreamu konflikty w `frontend/` poza `app/lang/messages/` i `app/lib/api/` rozwiązuj przez
-usunięcie plików. Potem uruchom `node frontend-react/scripts/copy-api-client.mjs`.
 
 ## 12. Testy i kontrola przed oddaniem
 
