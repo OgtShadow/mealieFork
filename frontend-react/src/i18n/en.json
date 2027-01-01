@@ -123,7 +123,31 @@
       "search": "Search the list",
       "close-search": "Close the search",
       "found": "Nothing matches | Found {n} item | Found {n} items",
-      "uncheck-text": "No items | {n} item will go back to the items to buy. | {n} items will go back to the items to buy."
+      "uncheck-text": "No items | {n} item will go back to the items to buy. | {n} items will go back to the items to buy.",
+      "category": "Category",
+      "category-remembered": "“{phrase}” will go here next time, too.",
+      "own-categories": "Own categories",
+      "own-categories-text": "The products sort themselves into the departments of a shop, and the app remembers your corrections. Only your view of the lists changes, the others in your household see them as before.",
+      "turn-on": "Turn on",
+      "departments": {
+        "produce": "Fruit and vegetables",
+        "bakery": "Bakery",
+        "dairy": "Dairy and eggs",
+        "meat": "Meat",
+        "fish": "Fish",
+        "frozen": "Frozen food",
+        "dry": "Dry food",
+        "canned": "Preserves and cans",
+        "sauces": "Sauces and oils",
+        "spices": "Spices",
+        "sweets": "Sweets and snacks",
+        "drinks": "Drinks",
+        "alcohol": "Alcohol",
+        "baby": "Baby",
+        "hygiene": "Hygiene",
+        "household": "Cleaning and home",
+        "pets": "Pets"
+      }
     },
     "plan": {
       "today": "Today",

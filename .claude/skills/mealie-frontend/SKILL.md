@@ -210,6 +210,10 @@ export function usePlanDay(date) {
 - Nie pobieraj całej listy (`perPage: -1`), gdy ekran pokazuje jej część.
 - Zmianę pokazuj od razu, przed odpowiedzią serwera, tylko tam, gdzie liczy się szybkość (odhaczanie zakupów),
   i cofaj ją po błędzie.
+- Kategoria na liście zakupów nie jest zapisana w produkcie. Każdy widzi własny układ: liczy go `useCategories(list)` z
+  `api/shoppingCategories.js`, a bez własnych kategorii układ idzie według etykiet. Nie czytaj `item.label` w nowych widokach listy.
+  Poprawki kategorii czekają w tej samej kolejce co zmiany produktów (`type: "rule"`). Źle rozpoznany produkt dopisz do
+  `lib/departments.js` i do testu.
 - `useEffect` służy do synchronizacji z czymś poza Reactem. Nie pobieraj nim danych i nie licz nim wartości, którą
   da się wyliczyć podczas renderowania.
 

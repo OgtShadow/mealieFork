@@ -1,6 +1,7 @@
 /**
  * Changes of shopping items that wait for the server. There is at most one for each item:
  * { listId, itemId, type: "create" | "update" | "delete", changes, rev, rejected }
+ * The corrections of categories wait in the same queue: { listId: null, type: "rule", changes: { phrase, categoryId } }.
  *
  * `changes` has only the changed fields, so a change that waited for an hour does not undo what another
  * person did in the meantime. `rev` tells whether the user changed the item again while it was sent.

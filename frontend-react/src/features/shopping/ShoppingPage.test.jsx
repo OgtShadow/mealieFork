@@ -9,12 +9,14 @@ import { openApp } from "../../test/app.jsx";
 import { fakeServer, makeToken, setCookie } from "../../test/server.js";
 
 const LISTS = "/api/households/shopping/lists";
+const CATEGORIES = "/api/households/shopping/categories";
 const ITEMS = "/api/households/shopping/items";
 let items;
 let down;
 let refused;
 let recipes;
 let calls;
+let categories;
 
 /** A server that keeps one list. `down` cuts the connection, `refused` makes it refuse every change. */
 beforeEach(() => {
@@ -24,12 +26,22 @@ beforeEach(() => {
   startSession();
   [down, refused] = [false, false];
   recipes = [];
+  categories = { categories: [], rules: [] };
   items = [{ id: "milk", note: "milk", quantity: 1, checked: false, position: 0 }];
   calls = fakeServer(({ method, url, data }) => {
     if (url === "/api/users/self") return [200, { id: "u1", username: "anna", groupSlug: "home" }];
     if (!url.startsWith("/api/households/shopping")) return [200, {}];
     if (down) return [0];
     if (url === `${LISTS}/l1`) return [200, { id: "l1", name: "Shop", listItems: items, labelSettings: [], recipeReferences: recipes }];
+    if (url.startsWith(CATEGORIES)) {
+      if (method === "post") categories = { categories: JSON.parse(data).map((category, position) => ({ ...category, id: category.department, position })), rules: [] };
+      if (method === "put") {
+        const rule = JSON.parse(data);
+        if (!categories.categories.some(({ id }) => id === rule.categoryId)) return [404];
+        categories = { ...categories, rules: [{ ...rule, id: "rule" }] };
+      }
+      return [200, categories];
+    }
     if (method === "get" && url.startsWith(ITEMS)) {
       const item = items.find(({ id }) => url.endsWith(id));
       return item ? [200, item] : [404];
@@ -168,4 +180,65 @@ test("takes a recipe off only after the server knows what is in the cart", async
   await removeSoup();
   await waitFor(() => expect(recipes).toEqual([]));
   expect(items).toMatchObject([{ id: "milk", checked: true }]);
+});
+
+const groupOf = name => screen.getByRole("checkbox", { name }).closest("section").querySelector("h2").textContent;
+const DEPARTMENT = department => t(`home.shopping.departments.${department}`);
+
+test("own categories sort the list, and nobody else notices", async () => {
+  items = [...items, { id: "soap", note: "soap", quantity: 0, checked: false, position: 1, label: { id: "x", name: "Label" } }];
+  openApp("/shopping-lists/l1");
+  await screen.findByRole("checkbox", { name: /milk/ });
+  expect(groupOf(/milk/)).toBe(t("home.shopping.other"));
+  expect(groupOf(/soap/)).toBe("Label");
+
+  await openMenuItem(t("home.shopping.own-categories"));
+  await userEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: t("home.shopping.turn-on") }));
+  await waitFor(() => expect(groupOf(/milk/)).toBe(DEPARTMENT("dairy")));
+  expect(groupOf(/soap/)).toBe(DEPARTMENT("hygiene"));
+  expect(calls.filter(call => call.startsWith("put"))).toEqual([]);
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  await userEvent.click(screen.getByRole("button", { name: t("home.shopping.lists") }));
+  expect(await screen.findByRole("menuitem", { name: t("home.shopping.copy") })).toBeTruthy();
+  expect(screen.queryByRole("menuitem", { name: t("home.shopping.own-categories") })).toBeNull();
+});
+
+const OWN = { categories: [{ id: "a", name: "Aisle", position: 0, department: "dairy" }, { id: "b", name: "Breakfast", position: 1 }], rules: [] };
+const moveMilk = async () => {
+  await userEvent.click(await screen.findByRole("button", { name: t("home.shopping.edit-item", { name: "milk" }) }));
+  const editor = await screen.findByRole("dialog");
+  await userEvent.click(within(editor).getByRole("combobox", { name: t("home.shopping.category") }));
+  await userEvent.click(await screen.findByRole("option", { name: "Breakfast" }));
+  expect(within(editor).getByText(t("home.shopping.category-remembered", { phrase: "milk" }))).toBeTruthy();
+  await userEvent.click(within(editor).getByRole("button", { name: t("general.save") }));
+};
+
+test("a correction works without a connection and for the next product", async () => {
+  categories = OWN;
+  openApp("/shopping-lists/l1");
+  await waitFor(() => expect(groupOf(/milk/)).toBe("Aisle"));
+  down = true;
+  await moveMilk();
+  await waitFor(() => expect(groupOf(/milk/)).toBe("Breakfast"));
+  await add("fresh milk 2 l");
+  expect(groupOf(/fresh milk/)).toBe("Breakfast");
+  expect(readQueue("u1")).toHaveLength(2);
+
+  down = false;
+  window.dispatchEvent(new Event("online"));
+  await waitFor(() => expect(readQueue("u1")).toEqual([]));
+  expect(categories.rules).toMatchObject([{ phrase: "milk", categoryId: "b" }]);
+  expect(items[0]).not.toHaveProperty("labelId");
+  expect(groupOf(/fresh milk/)).toBe("Breakfast");
+});
+
+test("a correction to a category that another device removed goes away quietly", async () => {
+  categories = OWN;
+  openApp("/shopping-lists/l1");
+  await waitFor(() => expect(groupOf(/milk/)).toBe("Aisle"));
+  categories = { ...OWN, categories: [OWN.categories[0]] };
+  await moveMilk();
+  await waitFor(() => expect(readQueue("u1")).toEqual([]));
+  await waitFor(() => expect(groupOf(/milk/)).toBe("Aisle"));
+  expect(screen.queryByText(t("home.shopping.rejected", 1))).toBeNull();
 });

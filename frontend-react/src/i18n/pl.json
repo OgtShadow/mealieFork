@@ -123,7 +123,31 @@
       "search": "Szukaj na liście",
       "close-search": "Zamknij szukanie",
       "found": "Nic nie pasuje | Znaleziono {n} produkt | Znaleziono {n} produkty | Znaleziono {n} produktów",
-      "uncheck-text": "Brak produktów | Na listę do kupienia wróci {n} produkt. | Na listę do kupienia wrócą {n} produkty. | Na listę do kupienia wróci {n} produktów."
+      "uncheck-text": "Brak produktów | Na listę do kupienia wróci {n} produkt. | Na listę do kupienia wrócą {n} produkty. | Na listę do kupienia wróci {n} produktów.",
+      "category": "Kategoria",
+      "category-remembered": "„{phrase}” będzie tu trafiać także następnym razem.",
+      "own-categories": "Własne kategorie",
+      "own-categories-text": "Produkty same ułożą się w działy sklepu, a aplikacja zapamięta Twoje poprawki. Zmieni się tylko Twój widok list, inni domownicy zobaczą je jak dotąd.",
+      "turn-on": "Włącz",
+      "departments": {
+        "produce": "Warzywa i owoce",
+        "bakery": "Pieczywo",
+        "dairy": "Nabiał i jajka",
+        "meat": "Mięso i wędliny",
+        "fish": "Ryby",
+        "frozen": "Mrożonki",
+        "dry": "Produkty sypkie",
+        "canned": "Przetwory i konserwy",
+        "sauces": "Sosy i oleje",
+        "spices": "Przyprawy",
+        "sweets": "Słodycze i przekąski",
+        "drinks": "Napoje",
+        "alcohol": "Alkohol",
+        "baby": "Dla dziecka",
+        "hygiene": "Higiena",
+        "household": "Chemia i dom",
+        "pets": "Dla zwierząt"
+      }
     },
     "plan": {
       "today": "Dziś",

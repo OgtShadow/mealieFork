@@ -2,7 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useSyncExternalStore } from "react";
 import { applyChanges, readFailure } from "../lib/shoppingChanges.js";
 import { findOne, unwrap } from "./client.js";
-import { listOptions, shopping } from "./shoppingClient.js";
+import { CATEGORIES_URL, categoriesOptions, listOptions, shopping, shoppingRequests } from "./shoppingClient.js";
 import { finish, readQueue, reject, useQueue } from "./shoppingQueue.js";
 import { useUser } from "./user.js";
 
@@ -38,6 +38,12 @@ async function send(client, userId) {
   for (let waiting = next(); waiting; waiting = next()) {
     tried.add(waiting.rev);
     try {
+      if (waiting.type === "rule") {
+        await sendRule(client, waiting.changes);
+        finish(userId, waiting);
+        setConnected(true);
+        continue;
+      }
       await sendOne(waiting);
       const { queryKey } = listOptions(waiting.listId);
       // An answer that is on its way does not know about this change yet
@@ -67,6 +73,15 @@ async function sendOne({ listId, itemId, type, changes }) {
   if (current) return unwrap(shopping.items.updateOne(itemId, { ...current, ...changes }));
   if (type === "create") return unwrap(shopping.items.createOne({ ...changes, id: itemId, shoppingListId: listId }));
   // Another person removed the item, so there is nothing to change
+}
+
+async function sendRule(client, rule) {
+  const { queryKey } = categoriesOptions;
+  const set = await findOne(shoppingRequests.put(`${CATEGORIES_URL}/rules`, rule));
+  await client.cancelQueries({ queryKey });
+  if (set) client.setQueryData(queryKey, set);
+  // The user removed the category on another device, so there is nothing to remember
+  else await client.invalidateQueries({ queryKey });
 }
 
 /** Keeps sending the waiting changes, on every page. Use it once, in the shell of the app. */

@@ -1,8 +1,9 @@
 import { Button, Group, Modal, Stack, Text } from "@mantine/core";
 import { useState } from "react";
+import { useCategories } from "../../api/shoppingCategories.js";
 import { useItemActions, useOrderLabels } from "../../api/shopping.js";
 import { t } from "../../i18n/i18n.js";
-import { arrangeItems, moveItems } from "../../lib/shoppingItems.js";
+import { moveItems } from "../../lib/shoppingItems.js";
 import { ErrorText } from "../../ui/ErrorText.jsx";
 import { OrderList } from "../../ui/OrderList.jsx";
 import { itemText } from "./itemText.js";
@@ -42,7 +43,8 @@ function Labels({ list, onDone }) {
 }
 
 function Items({ list, onDone }) {
-  const [groups, setGroups] = useState(() => arrangeItems(list.listItems, list.labelSettings).groups);
+  const { arrange } = useCategories(list);
+  const [groups, setGroups] = useState(() => arrange(list.listItems).groups);
   const actions = useItemActions(list);
   const save = () => {
     groups.flatMap(({ items }) => moveItems(items)).forEach(({ item, position }) => actions.update(item, { position }));

@@ -4,12 +4,14 @@ const byChange = (a, b) => (b.updatedAt ?? "").localeCompare(a.updatedAt ?? "");
 /**
  * Sorts the items for the shop: { groups: [{ label, items }], inCart }.
  * The labels keep the order that people set for the list, and the items without a label go last.
+ * `labelOf` gives the label of an item, or the user's own category.
  */
-export function arrangeItems(items, labelSettings = []) {
+export function arrangeItems(items, labelSettings = [], labelOf = item => item.label) {
   const order = new Map(labelSettings.map(({ labelId, position }) => [labelId, position]));
   const waiting = items.filter(item => !item.checked).toSorted(byPosition);
-  const groups = [...Map.groupBy(waiting, item => item.label?.id ?? null)]
-    .map(([id, group]) => ({ label: id && group[0].label, items: group }))
+  const labels = new Map(waiting.map(item => [item, labelOf(item) ?? null]));
+  const groups = [...Map.groupBy(waiting, item => labels.get(item)?.id ?? null)]
+    .map(([id, group]) => ({ label: id && labels.get(group[0]), items: group }))
     .toSorted((a, b) => !a.label - !b.label || (order.get(a.label?.id) ?? Infinity) - (order.get(b.label?.id) ?? Infinity) || 0);
   return { groups, inCart: items.filter(item => item.checked).toSorted(byChange) };
 }

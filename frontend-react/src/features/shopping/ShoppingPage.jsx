@@ -3,10 +3,11 @@ import { useDisclosure } from "@mantine/hooks";
 import { mdiClose, mdiMagnify, mdiPencilOutline } from "@mdi/js";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
+import { useCategories, useRememberCategory } from "../../api/shoppingCategories.js";
 import { rememberList, useItemActions, useShoppingList, useSyncState } from "../../api/shopping.js";
 import { locale, t } from "../../i18n/i18n.js";
 import { ingredientParts } from "../../lib/quantity.js";
-import { arrangeItems, matches } from "../../lib/shoppingItems.js";
+import { matches } from "../../lib/shoppingItems.js";
 import { SafeInlineMarkdown } from "../../shared/SafeMarkdown.jsx";
 import { ConfirmDialog } from "../../ui/ConfirmDialog.jsx";
 import { Icon } from "../../ui/Icon.jsx";
@@ -29,6 +30,8 @@ export function ShoppingPage() {
 
 function ShoppingList({ list, offline }) {
   const actions = useItemActions(list);
+  const own = useCategories(list);
+  const rememberCategory = useRememberCategory();
   const [editedId, setEditedId] = useState(null);
   // null: the search is closed
   const [search, setSearch] = useState(null);
@@ -37,7 +40,7 @@ function ShoppingList({ list, offline }) {
   const isFound = item =>
     matches([itemText(item), ...(item.recipeReferences ?? []).map(({ recipeId }) => recipeNames.get(recipeId))].join(" "), search.trim());
   const shown = searching ? list.listItems.filter(isFound) : list.listItems;
-  const { groups, inCart } = arrangeItems(shown, list.labelSettings);
+  const { groups, inCart } = own.arrange(shown);
   const left = list.listItems.filter(item => !item.checked).length;
   const listProps = { recipeNames, onEdit: setEditedId, onCheck: (item, checked) => actions.update(item, { checked }) };
 
@@ -88,7 +91,9 @@ function ShoppingList({ list, offline }) {
       <ItemEditor
         item={list.listItems.find(item => item.id === editedId)}
         labels={list.labelSettings.map(({ label }) => label)}
-        onSave={(changes) => {
+        own={own}
+        onSave={(changes, category) => {
+          if (category) rememberCategory(category.item, category.id);
           if (Object.keys(changes).length > 0) actions.update({ id: editedId }, changes);
           setEditedId(null);
         }}

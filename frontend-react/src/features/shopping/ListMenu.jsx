@@ -3,6 +3,7 @@ import { mdiChevronDown } from "@mdi/js";
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { listPath } from "../../api/paths.js";
+import { useCategories } from "../../api/shoppingCategories.js";
 import { useCreateList, useDeleteList, useShoppingLists, useUpdateList } from "../../api/shopping.js";
 import { t } from "../../i18n/i18n.js";
 import { ConfirmDialog } from "../../ui/ConfirmDialog.jsx";
@@ -11,6 +12,7 @@ import { Icon } from "../../ui/Icon.jsx";
 import { CopyDialog } from "./CopyDialog.jsx";
 import { OrderDialog } from "./OrderDialog.jsx";
 import { OwnerDialog } from "./OwnerDialog.jsx";
+import { StartCategories } from "./StartCategories.jsx";
 
 /** Switches between the lists and changes them. */
 export function ListMenu({ list }) {
@@ -18,6 +20,9 @@ export function ListMenu({ list }) {
   const [dialog, setDialog] = useState(null);
   const navigate = useNavigate();
   const remove = useDeleteList();
+  const { isOwn, isEmpty } = useCategories(list);
+  // The order of the labels changes nothing for someone with own categories
+  const canOrderLabels = !isOwn && list.labelSettings.length > 1;
   const close = () => setDialog(null);
   const waiting = list.listItems.filter(item => !item.checked).length;
 
@@ -33,9 +38,10 @@ export function ListMenu({ list }) {
           </Menu.RadioGroup>
           <Menu.Divider />
           {waiting > 1 ? <Menu.Item onClick={() => setDialog("items")}>{t("home.shopping.order-items")}</Menu.Item> : null}
-          {list.labelSettings.length > 1 ? <Menu.Item onClick={() => setDialog("labels")}>{t("shopping-list.reorder-labels")}</Menu.Item> : null}
+          {canOrderLabels ? <Menu.Item onClick={() => setDialog("labels")}>{t("shopping-list.reorder-labels")}</Menu.Item> : null}
           {waiting > 0 ? <Menu.Item onClick={() => setDialog("copy")}>{t("home.shopping.copy")}</Menu.Item> : null}
-          {waiting > 0 || list.labelSettings.length > 1 ? <Menu.Divider /> : null}
+          {isEmpty ? <Menu.Item onClick={() => setDialog("categories")}>{t("home.shopping.own-categories")}</Menu.Item> : null}
+          {waiting > 0 || canOrderLabels || isEmpty ? <Menu.Divider /> : null}
           <Menu.Item onClick={() => setDialog("new")}>{t("shopping-list.new-list")}</Menu.Item>
           <Menu.Item onClick={() => setDialog("rename")}>{t("home.shopping.rename")}</Menu.Item>
           <Menu.Item onClick={() => setDialog("owner")}>{t("home.shopping.change-owner")}</Menu.Item>
@@ -52,6 +58,7 @@ export function ListMenu({ list }) {
       </Modal>
       <OrderDialog list={list} what={dialog === "labels" || dialog === "items" ? dialog : null} onClose={close} />
       <CopyDialog list={list} opened={dialog === "copy"} onClose={close} />
+      <StartCategories opened={dialog === "categories"} onClose={close} />
       <OwnerDialog list={list} opened={dialog === "owner"} onClose={close} />
       <ConfirmDialog
         opened={dialog === "delete"}

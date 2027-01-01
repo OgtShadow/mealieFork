@@ -18,6 +18,16 @@ const join = (words, form) => words.map(word => word[form]).join(" ");
 /** The product without its amount: "2 kg Ziemniaków" gives "ziemniaków". Use it as the phrase of a rule. */
 export const phraseOf = text => join(readWords(text), "raw");
 
+/** What the item is, without the amount and the note of a recipe ingredient */
+export const productName = item => item.food?.name ?? item.note ?? "";
+
+/** The rules with the waiting corrections from the queue on top. */
+export function applyRules(rules, queue) {
+  const waiting = queue.filter(({ type }) => type === "rule").map(({ changes }) => changes);
+  const changed = new Set(waiting.map(({ phrase }) => simplify(phrase)));
+  return [...waiting, ...rules.filter(({ phrase }) => !changed.has(simplify(phrase)))];
+}
+
 /** True for two forms of one word, such as "bułka" and "bułek". When unsure it says no. */
 function sameWord({ raw: a, simple }, { raw: b, simple: other }) {
   if (simple === other) return true;
@@ -72,8 +82,16 @@ function searchDictionary(words, language) {
     .toSorted(compare)[0];
 }
 
+const known = new Map();
 /** The department of a product: { department, size, place, length }, or undefined when it is not certain. */
 export function findDepartment(text, language) {
+  // A list asks for the same products again and again
+  const key = `${language}:${text}`;
+  if (!known.has(key)) known.set(key, searchDepartment(text, language));
+  return known.get(key);
+}
+
+function searchDepartment(text, language) {
   const words = readWords(text);
   const own = language === "en" ? "en" : "pl";
   const found = searchDictionary(words, own);
@@ -88,7 +106,7 @@ export function findDepartment(text, language) {
  * `categories`: [{ id, department, labelId }], `rules`: [{ phrase, categoryId }] made from the corrections of that person.
  */
 export function chooseCategory(item, { categories, rules }, language) {
-  const text = item.food?.name ?? item.note ?? "";
+  const text = productName(item);
   const words = readWords(text);
   const byId = id => categories.find(category => category.id === id);
   const byLabel = label => label && categories.find(category => category.labelId === label.id);
